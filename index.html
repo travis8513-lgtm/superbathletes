@@ -84,6 +84,39 @@
     </div>
   </section>
 
+  <!-- SHOP -->
+  <div class="card">
+    <h2>Shop Super Bathletes</h2>
+    <p class="note">Place an order below. Kory will email you to confirm and send payment instructions.</p>
+    <div id="merch-list"></div>
+    <div class="row">
+      <div><label>Item</label><select id="mo-item"></select></div>
+      <div><label>Quantity</label><input id="mo-qty" type="number" min="1" max="50" value="1"></div>
+      <div><label>Size (if it has one)</label><input id="mo-size" placeholder="e.g. Youth M, Adult L"></div>
+    </div>
+    <div class="row">
+      <div><label>Your name</label><input id="mo-name"></div>
+      <div><label>Email</label><input id="mo-email" type="email"></div>
+    </div>
+    <label>Note (optional)</label>
+    <input id="mo-note">
+    <button class="btn" id="btn-order">Place order</button>
+    <p class="msg" id="mo-msg"></p>
+  </div>
+
+  <!-- PARTNERS -->
+  <div class="card">
+    <h2>Partner discounts</h2>
+    <p class="note">Local businesses that offer Super Bathletes families a discount.</p>
+    <div id="partner-list"></div>
+  </div>
+
+  <!-- REVIEWS -->
+  <div class="card">
+    <h2>What parents say</h2>
+    <div id="review-list"></div>
+  </div>
+
   <!-- TOWNS WE SERVE -->
   <div class="card">
     <h2>Speed testing across West Tennessee</h2>
@@ -302,6 +335,54 @@
         <p class="msg" id="grow-msg"></p>
       </div>
       <div class="card">
+        <h2>Goals</h2>
+        <p class="note">Set a target for one of your athletes. Their best result is checked against it.</p>
+        <div class="row">
+          <div><label>Athlete</label><select id="gl-athlete"></select></div>
+          <div><label>Measure</label>
+            <select id="gl-metric">
+              <option value="f40">40-yard time (lower is better)</option>
+              <option value="ldrill">L-drill (lower is better)</option>
+              <option value="shuttle">Shuttle (lower is better)</option>
+              <option value="broad">Broad jump, inches (higher is better)</option>
+              <option value="vert">Vertical, inches (higher is better)</option>
+            </select>
+          </div>
+          <div><label>Target</label><input id="gl-target" type="number" step="0.01" min="0"></div>
+          <div><label>By date (optional)</label><input id="gl-due" type="date"></div>
+        </div>
+        <button class="btn" id="btn-goal">Save goal</button>
+        <div style="overflow-x:auto"><div id="goal-list"></div></div>
+        <p class="msg" id="gl-msg"></p>
+      </div>
+      <div class="card">
+        <h2>Coach notes</h2>
+        <div id="notes-list"></div>
+      </div>
+      <div class="card">
+        <h2>Video form check</h2>
+        <p class="note">Paste a link to a short video of your athlete (YouTube, Google Drive, or Dropbox). Kory replies here. He will confirm any price before he reviews it.</p>
+        <div class="row">
+          <div><label>Athlete</label><select id="fc-athlete"></select></div>
+          <div><label>Video link</label><input id="fc-link" placeholder="https://"></div>
+        </div>
+        <label>What should Kory look at?</label>
+        <input id="fc-note">
+        <button class="btn" id="btn-form-check">Send for review</button>
+        <div id="fc-list"></div>
+        <p class="msg" id="fc-msg"></p>
+      </div>
+      <div class="card">
+        <h2>Leave a review</h2>
+        <p class="note">Kory reads each review before it shows on the home page.</p>
+        <label>Name to show (first name and last initial)</label>
+        <input id="rv-name">
+        <label>Your review</label>
+        <textarea id="rv-body" rows="4" style="width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;"></textarea>
+        <button class="btn" id="btn-review">Send review</button>
+        <p class="msg" id="rv-msg"></p>
+      </div>
+      <div class="card">
         <h2>Messages with Kory</h2>
         <div id="msg-thread" style="max-height:320px;overflow-y:auto;"></div>
         <label>Your message</label>
@@ -381,6 +462,62 @@
       <div style="overflow-x:auto"><table id="admin-attendance"></table></div>
       <h2 style="margin-top:18px;">Waitlist</h2>
       <div style="overflow-x:auto"><table id="admin-waitlist"></table></div>
+    </div>
+    <div class="card">
+      <h2>Shop items and orders</h2>
+      <div class="row">
+        <div><label>Item name</label><input id="mi-name"></div>
+        <div><label>Price ($)</label><input id="mi-price" type="number" min="0" step="0.01"></div>
+        <div><label>Description</label><input id="mi-desc"></div>
+      </div>
+      <button class="btn" id="btn-add-merch">Add item</button>
+      <div style="overflow-x:auto"><table id="admin-merch"></table></div>
+      <h2 style="margin-top:14px;">Orders</h2>
+      <div style="overflow-x:auto"><table id="admin-orders"></table></div>
+      <p class="msg" id="mi-msg"></p>
+    </div>
+    <div class="card">
+      <h2>Partner discounts</h2>
+      <div class="row">
+        <div><label>Business name</label><input id="pt-name"></div>
+        <div><label>Offer</label><input id="pt-offer" placeholder="e.g. 10% off oil change"></div>
+        <div><label>Website (optional)</label><input id="pt-web" placeholder="https://"></div>
+      </div>
+      <button class="btn" id="btn-add-partner">Add partner</button>
+      <div style="overflow-x:auto"><table id="admin-partners"></table></div>
+      <p class="msg" id="pt-msg"></p>
+    </div>
+    <div class="card">
+      <h2>Parent reviews</h2>
+      <p class="note">Approve a review to show it on the home page.</p>
+      <div style="overflow-x:auto"><table id="admin-reviews"></table></div>
+    </div>
+    <div class="card">
+      <h2>Video form checks</h2>
+      <div id="admin-checks"></div>
+    </div>
+    <div class="card">
+      <h2>Coach notes</h2>
+      <label>Athlete</label>
+      <select id="cn-athlete"></select>
+      <label>Note (the parent sees this on their account)</label>
+      <textarea id="cn-note" rows="3" style="width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;"></textarea>
+      <button class="btn" id="btn-add-note">Save note</button>
+      <p class="msg" id="cn-msg"></p>
+    </div>
+    <div class="card">
+      <h2>Print a sign-up sign</h2>
+      <p class="note">Opens a printable page with a QR code for the sign-up page. Print it and post it at Dynamix.</p>
+      <button class="btn alt" id="btn-qr">Open QR sign</button>
+    </div>
+    <div class="card">
+      <h2>More downloads</h2>
+      <p class="note">Spreadsheets you can open in Excel or Google Sheets.</p>
+      <button class="btn alt" data-export="athletes">Download athletes</button>
+      <button class="btn alt" data-export="merch_orders">Download shop orders</button>
+      <button class="btn alt" data-export="reviews">Download reviews</button>
+      <button class="btn alt" data-export="form_checks">Download video checks</button>
+      <button class="btn alt" data-export="partners">Download partners</button>
     </div>
     <div class="card">
       <h2>Gift cards</h2>
@@ -572,6 +709,7 @@
     loadWaivers();
     loadResultsCard();
     loadGrowth();
+    loadParentExtras();
     var pendingRef = localStorage.getItem("sb_ref");
     if (pendingRef) sb.rpc("claim_referral", { p_code: pendingRef }).then(function () { localStorage.removeItem("sb_ref"); });
     isAdmin().then(function (yes) { $("tab-admin").classList.toggle("hidden", !yes); });
@@ -772,6 +910,7 @@
     loadVideosAndPrograms();
     loadAttendance();
     loadLeads();
+    loadAdminShop();
     loadGiftCards();
     loadAdminMessages();
     loadThread();
@@ -1552,6 +1691,239 @@
   });
 
   loadSiteContent();
+  loadHomeExtras();
+
+  // ----- Shop, partners, reviews (home page) -----
+  async function loadHomeExtras() {
+    var items = await sb.from("merch_items").select("id, name, description, price_cents").order("sort_order");
+    var list = items.data || [];
+    $("mo-item").innerHTML = list.map(function (x) {
+      return "<option value='" + esc(x.id) + "' data-name='" + esc(x.name) + "'>" + esc(x.name) + " - $" + (x.price_cents / 100).toFixed(2) + "</option>";
+    }).join("");
+    $("merch-list").innerHTML = list.map(function (x) {
+      return "<p style='margin:6px 0'><strong>" + esc(x.name) + "</strong> - $" + (x.price_cents / 100).toFixed(2) + "<br><span class='note'>" + esc(x.description || "") + "</span></p>";
+    }).join("") || "<p class='note'>Shop items coming soon.</p>";
+    var p = await sb.from("partners").select("name, offer, website").order("sort_order");
+    $("partner-list").innerHTML = (p.data || []).map(function (x) {
+      return "<p style='margin:6px 0'><strong>" + esc(x.name) + "</strong>: " + esc(x.offer) + (x.website ? " <a href='" + esc(x.website) + "' target='_blank' rel='noopener'>visit</a>" : "") + "</p>";
+    }).join("") || "<p class='note'>Partner discounts coming soon.</p>";
+    var r = await sb.from("reviews").select("display_name, body").eq("approved", true).order("created_at", { ascending: false }).limit(12);
+    $("review-list").innerHTML = (r.data || []).map(function (x) {
+      return "<p style='margin:6px 0'>&ldquo;" + esc(x.body) + "&rdquo;<br><span class='note'>- " + esc(x.display_name) + "</span></p>";
+    }).join("") || "<p class='note'>Reviews show here once Kory approves them.</p>";
+  }
+
+  $("btn-order").addEventListener("click", async function () {
+    var opt = $("mo-item").selectedOptions[0];
+    var qty = Number($("mo-qty").value);
+    var name = $("mo-name").value.trim(), email = $("mo-email").value.trim();
+    if (!opt) { setMsg("mo-msg", "There is nothing to order yet.", false); return; }
+    if (!(qty >= 1 && qty <= 50)) { setMsg("mo-msg", "Quantity must be between 1 and 50.", false); return; }
+    if (name.length < 2) { setMsg("mo-msg", "Please type your name.", false); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg("mo-msg", "Please enter a valid email address.", false); return; }
+    var r = await sb.from("merch_orders").insert({
+      item_id: opt.value, item_name: opt.dataset.name, quantity: qty, buyer_name: name, buyer_email: email,
+      size: $("mo-size").value.trim() || null, note: $("mo-note").value.trim() || null
+    });
+    if (r.error) { setMsg("mo-msg", "Could not place the order. Please try again.", false); return; }
+    setMsg("mo-msg", "Order received. Kory will email you to confirm and send payment instructions.", true);
+    $("mo-qty").value = "1"; $("mo-size").value = ""; $("mo-note").value = "";
+  });
+
+  // ----- Goals, coach notes, video checks, reviews (parent) -----
+  var LOWER_IS_BETTER = { f40: true, ldrill: true, shuttle: true };
+  var METRIC_NAMES = { f40: "40-yard", ldrill: "L-drill", shuttle: "Shuttle", broad: "Broad jump", vert: "Vertical" };
+
+  async function loadParentExtras() {
+    var a = await sb.from("athletes").select("id, first_name, last_initial").order("created_at");
+    var opts = (a.data || []).map(function (x) {
+      return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>";
+    }).join("");
+    $("gl-athlete").innerHTML = opts;
+    $("fc-athlete").innerHTML = opts;
+    loadGoals();
+    loadNotes();
+    loadFormChecks();
+  }
+
+  async function loadGoals() {
+    var g = await sb.from("goals").select("id, metric, target, due_on, athlete_id, athletes(first_name)").order("created_at");
+    var t = await sb.from("test_results").select("athlete_id, f40, broad, vert, ldrill, shuttle");
+    var rows = t.data || [];
+    var goals = g.data || [];
+    $("goal-list").innerHTML = goals.length ? "<table><tr><th>Athlete</th><th>Goal</th><th>Best so far</th><th>Status</th><th></th></tr>" + goals.map(function (x) {
+      var vals = rows.filter(function (r) { return r.athlete_id === x.athlete_id && r[x.metric] != null; }).map(function (r) { return Number(r[x.metric]); });
+      var lower = !!LOWER_IS_BETTER[x.metric];
+      var best = vals.length ? (lower ? Math.min.apply(null, vals) : Math.max.apply(null, vals)) : null;
+      var reached = best != null && (lower ? best <= Number(x.target) : best >= Number(x.target));
+      var status = best == null ? "No test yet" : reached ? "<strong>Reached!</strong>" : "Keep going: " + Math.abs(best - Number(x.target)).toFixed(2) + " to go";
+      return "<tr><td>" + esc(x.athletes ? x.athletes.first_name : "") + "</td><td>" + esc(METRIC_NAMES[x.metric]) + " " + (lower ? "under" : "over") + " " + Number(x.target) + (x.due_on ? " by " + esc(x.due_on) : "") + "</td><td>" + (best == null ? "-" : best.toFixed(2)) + "</td><td>" + status + "</td><td><button class='btn alt' data-act='del-goal' data-id='" + esc(x.id) + "'>Remove</button></td></tr>";
+    }).join("") + "</table>" : "<p class='note'>No goals yet.</p>";
+  }
+
+  async function loadNotes() {
+    var n = await sb.from("session_notes").select("note, created_at, athletes(first_name)").order("created_at", { ascending: false }).limit(30);
+    $("notes-list").innerHTML = (n.data || []).map(function (x) {
+      return "<p style='margin:6px 0'><strong>" + esc(x.athletes ? x.athletes.first_name : "") + "</strong> - " + esc(String(x.created_at).slice(0, 10)) + "<br>" + esc(x.note) + "</p>";
+    }).join("") || "<p class='note'>No coach notes yet.</p>";
+  }
+
+  async function loadFormChecks() {
+    var f = await sb.from("form_checks").select("id, video_link, note, reply, status, athletes(first_name)").order("created_at", { ascending: false });
+    $("fc-list").innerHTML = (f.data || []).map(function (x) {
+      return "<p style='margin:6px 0'><strong>" + esc(x.athletes ? x.athletes.first_name : "") + "</strong> - " + (x.status === "answered" ? "Answered" : "Waiting for Kory") +
+        "<br><a href='" + esc(x.video_link) + "' target='_blank' rel='noopener'>Your video</a>" +
+        (x.note ? "<br><span class='note'>" + esc(x.note) + "</span>" : "") +
+        (x.reply ? "<br><strong>Kory:</strong> " + esc(x.reply) : "") + "</p>";
+    }).join("") || "<p class='note'>No video checks sent yet.</p>";
+  }
+
+  $("btn-goal").addEventListener("click", async function () {
+    var sess = (await sb.auth.getSession()).data.session;
+    var target = Number($("gl-target").value);
+    if (!sess || !$("gl-athlete").value) { setMsg("gl-msg", "Add an athlete first.", false); return; }
+    if (!(target > 0)) { setMsg("gl-msg", "Enter a target above zero.", false); return; }
+    var r = await sb.from("goals").insert({ athlete_id: $("gl-athlete").value, parent_id: sess.user.id, metric: $("gl-metric").value, target: target, due_on: $("gl-due").value || null });
+    if (r.error) { setMsg("gl-msg", r.error.message, false); return; }
+    setMsg("gl-msg", "Goal saved.", true);
+    $("gl-target").value = "";
+    loadGoals();
+  });
+
+  $("btn-form-check").addEventListener("click", async function () {
+    var sess = (await sb.auth.getSession()).data.session;
+    var link = $("fc-link").value.trim();
+    if (!sess || !$("fc-athlete").value) { setMsg("fc-msg", "Add an athlete first.", false); return; }
+    if (!/^https?:\/\//i.test(link)) { setMsg("fc-msg", "Paste a full video link that starts with https://", false); return; }
+    var r = await sb.from("form_checks").insert({ athlete_id: $("fc-athlete").value, parent_id: sess.user.id, video_link: link, note: $("fc-note").value.trim() || null });
+    if (r.error) { setMsg("fc-msg", r.error.message, false); return; }
+    setMsg("fc-msg", "Sent. Kory will confirm the details and reply here.", true);
+    $("fc-link").value = ""; $("fc-note").value = "";
+    loadFormChecks();
+  });
+
+  $("btn-review").addEventListener("click", async function () {
+    var sess = (await sb.auth.getSession()).data.session;
+    var name = $("rv-name").value.trim(), body = $("rv-body").value.trim();
+    if (!sess) { setMsg("rv-msg", "Please sign in first.", false); return; }
+    if (name.length < 2) { setMsg("rv-msg", "Type the name to show.", false); return; }
+    if (body.length < 10) { setMsg("rv-msg", "Please write at least a sentence.", false); return; }
+    var r = await sb.from("reviews").insert({ parent_id: sess.user.id, display_name: name, body: body });
+    if (r.error) { setMsg("rv-msg", r.error.message, false); return; }
+    setMsg("rv-msg", "Thank you! Kory will review it before it shows on the site.", true);
+    $("rv-name").value = ""; $("rv-body").value = "";
+  });
+
+  // ----- Shop, partners, reviews, notes, video checks (admin) -----
+  async function loadAdminShop() {
+    var m = await sb.from("merch_items").select("id, name, price_cents, active").order("sort_order");
+    $("admin-merch").innerHTML = "<tr><th>Item</th><th>Price</th><th>Shown</th><th></th></tr>" + (m.data || []).map(function (x) {
+      return "<tr><td>" + esc(x.name) + "</td><td>$" + (x.price_cents / 100).toFixed(2) + "</td><td>" + (x.active ? "Yes" : "No") + "</td><td>" +
+        "<button class='btn alt' data-act='merch-toggle' data-id='" + esc(x.id) + "' data-on='" + (x.active ? "1" : "0") + "'>" + (x.active ? "Hide" : "Show") + "</button> " +
+        "<button class='btn alt' data-act='merch-del' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
+    }).join("");
+
+    var o = await sb.from("merch_orders").select("id, item_name, quantity, size, buyer_name, buyer_email, note, status, created_at").order("created_at", { ascending: false });
+    $("admin-orders").innerHTML = "<tr><th>Date</th><th>Item</th><th>Qty</th><th>Size</th><th>Buyer</th><th>Status</th></tr>" + (o.data || []).map(function (x) {
+      var opts = ["new", "paid", "shipped", "cancelled"].map(function (s) { return "<option" + (s === x.status ? " selected" : "") + ">" + s + "</option>"; }).join("");
+      return "<tr><td>" + esc(String(x.created_at).slice(0, 10)) + "</td><td>" + esc(x.item_name) + "</td><td>" + x.quantity + "</td><td>" + esc(x.size || "") + "</td><td>" + esc(x.buyer_name) +
+        "<br><span class='note'>" + esc(x.buyer_email) + "</span>" + (x.note ? "<br><span class='note'>" + esc(x.note) + "</span>" : "") +
+        "</td><td><select data-order-status='" + esc(x.id) + "'>" + opts + "</select></td></tr>";
+    }).join("");
+
+    var p = await sb.from("partners").select("id, name, offer").order("sort_order");
+    $("admin-partners").innerHTML = "<tr><th>Business</th><th>Offer</th><th></th></tr>" + (p.data || []).map(function (x) {
+      return "<tr><td>" + esc(x.name) + "</td><td>" + esc(x.offer) + "</td><td><button class='btn alt' data-act='partner-del' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
+    }).join("");
+
+    var r = await sb.from("reviews").select("id, display_name, body, approved").order("created_at", { ascending: false });
+    $("admin-reviews").innerHTML = "<tr><th>Name</th><th>Review</th><th>Status</th><th></th></tr>" + (r.data || []).map(function (x) {
+      return "<tr><td>" + esc(x.display_name) + "</td><td>" + esc(x.body) + "</td><td>" + (x.approved ? "Showing on site" : "Waiting") + "</td><td>" +
+        "<button class='btn' data-act='review-set' data-id='" + esc(x.id) + "' data-on='" + (x.approved ? "0" : "1") + "'>" + (x.approved ? "Hide" : "Approve") + "</button> " +
+        "<button class='btn alt' data-act='review-del' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
+    }).join("");
+
+    var f = await sb.from("form_checks").select("id, video_link, note, reply, status, athletes(first_name)").order("created_at", { ascending: false });
+    $("admin-checks").innerHTML = (f.data || []).map(function (x) {
+      return "<div style='border-bottom:1px solid #e3e7ee;padding:10px 0'><strong>" + esc(x.athletes ? x.athletes.first_name : "") + "</strong> - " + (x.status === "answered" ? "Answered" : "<strong>Needs reply</strong>") +
+        "<br><a href='" + esc(x.video_link) + "' target='_blank' rel='noopener'>Open video</a>" +
+        (x.note ? "<br><span class='note'>Parent asked: " + esc(x.note) + "</span>" : "") +
+        "<br><input id='reply-" + esc(x.id) + "' value='" + esc(x.reply || "") + "' placeholder='Your reply'> " +
+        "<button class='btn' data-act='check-reply' data-id='" + esc(x.id) + "'>Send reply</button></div>";
+    }).join("") || "<p class='note'>No video checks yet.</p>";
+
+    var a = await sb.from("athletes").select("id, first_name, last_initial").order("first_name");
+    $("cn-athlete").innerHTML = (a.data || []).map(function (x) {
+      return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>";
+    }).join("");
+  }
+
+  $("btn-add-merch").addEventListener("click", async function () {
+    var name = $("mi-name").value.trim(), price = Math.round(Number($("mi-price").value) * 100);
+    if (!name || !(price >= 0)) { setMsg("mi-msg", "Give the item a name and a price.", false); return; }
+    var r = await sb.from("merch_items").insert({ name: name, description: $("mi-desc").value.trim() || null, price_cents: price });
+    if (r.error) { setMsg("mi-msg", r.error.message, false); return; }
+    setMsg("mi-msg", "Item added.", true);
+    $("mi-name").value = ""; $("mi-price").value = ""; $("mi-desc").value = "";
+    loadAdminShop(); loadHomeExtras();
+  });
+
+  $("btn-add-partner").addEventListener("click", async function () {
+    var name = $("pt-name").value.trim(), offer = $("pt-offer").value.trim();
+    if (!name || !offer) { setMsg("pt-msg", "Add the business name and the offer.", false); return; }
+    var r = await sb.from("partners").insert({ name: name, offer: offer, website: $("pt-web").value.trim() || null });
+    if (r.error) { setMsg("pt-msg", r.error.message, false); return; }
+    setMsg("pt-msg", "Partner added.", true);
+    $("pt-name").value = ""; $("pt-offer").value = ""; $("pt-web").value = "";
+    loadAdminShop(); loadHomeExtras();
+  });
+
+  $("btn-add-note").addEventListener("click", async function () {
+    var text = $("cn-note").value.trim();
+    if (!$("cn-athlete").value || text.length < 2) { setMsg("cn-msg", "Pick an athlete and write a note.", false); return; }
+    var r = await sb.from("session_notes").insert({ athlete_id: $("cn-athlete").value, note: text });
+    if (r.error) { setMsg("cn-msg", r.error.message, false); return; }
+    setMsg("cn-msg", "Note saved. The parent can see it on their account.", true);
+    $("cn-note").value = "";
+  });
+
+  $("btn-qr").addEventListener("click", function () {
+    var url = location.origin + location.pathname;
+    var html = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Sign up - Super Bathletes</title><style>body{font-family:Arial,sans-serif;text-align:center;margin:40px;color:#0d1b2a}</style></head><body>" +
+      "<h1>SUPER BATHLETES</h1><h2>Scan to get updates, testing days and camps</h2><div id='qr' style='display:inline-block'></div><p>" + esc(url) + "</p>" +
+      "<script src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'><\/script>" +
+      "<script>new QRCode(document.getElementById('qr'),{text:" + JSON.stringify(url) + ",width:360,height:360});<\/script></body></html>";
+    var w = window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank");
+    if (!w) adminMsg("Your browser blocked the sign. Allow pop-ups for this site and try again.", false);
+  });
+
+  // One listener handles the buttons in these lists.
+  document.addEventListener("click", async function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    var act = b.dataset.act, id = b.dataset.id, r = null;
+    if (act === "del-goal") { r = await sb.from("goals").delete().eq("id", id); loadGoals(); }
+    else if (act === "merch-toggle") { r = await sb.from("merch_items").update({ active: b.dataset.on !== "1" }).eq("id", id); loadAdminShop(); loadHomeExtras(); }
+    else if (act === "merch-del") { if (!confirm("Delete this item? Past orders keep its name.")) return; r = await sb.from("merch_items").delete().eq("id", id); loadAdminShop(); loadHomeExtras(); }
+    else if (act === "partner-del") { if (!confirm("Delete this partner?")) return; r = await sb.from("partners").delete().eq("id", id); loadAdminShop(); loadHomeExtras(); }
+    else if (act === "review-set") { r = await sb.from("reviews").update({ approved: b.dataset.on === "1" }).eq("id", id); loadAdminShop(); loadHomeExtras(); }
+    else if (act === "review-del") { if (!confirm("Delete this review? This cannot be undone.")) return; r = await sb.from("reviews").delete().eq("id", id); loadAdminShop(); loadHomeExtras(); }
+    else if (act === "check-reply") {
+      var txt = $("reply-" + id).value.trim();
+      if (!txt) return;
+      r = await sb.from("form_checks").update({ reply: txt, status: "answered" }).eq("id", id);
+      loadAdminShop(); loadFormChecks();
+    }
+    else return;
+    if (r && r.error) alert(r.error.message);
+  });
+
+  document.addEventListener("change", async function (e) {
+    var orderId = e.target.dataset ? e.target.dataset.orderStatus : null;
+    if (!orderId) return;
+    var r = await sb.from("merch_orders").update({ status: e.target.value }).eq("id", orderId);
+    if (r.error) alert(r.error.message);
+  });
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
