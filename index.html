@@ -266,15 +266,37 @@
     var r = await sb.from("athletes").select("*").order("created_at");
     if (r.error) { setMsg("athlete-msg", r.error.message, false); return; }
     athletes = r.data;
-    var html = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th></tr>";
+    var html = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th><th></th></tr>";
     athletes.forEach(function (a) {
-      html += "<tr><td>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</td><td>" + esc(a.age_group) + "</td><td>" + (a.show_on_board ? "Yes" : "No") + "</td></tr>";
+      html += "<tr><td>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</td><td>" + esc(a.age_group) + "</td><td>" + (a.show_on_board ? "Yes" : "No") + "</td>" +
+        "<td><button class='btn alt' data-act='toggle' data-id='" + esc(a.id) + "'>" + (a.show_on_board ? "Hide from leaderboard" : "Show on leaderboard") + "</button> " +
+        "<button class='btn alt' data-act='remove' data-id='" + esc(a.id) + "'>Remove</button></td></tr>";
     });
     $("athlete-table").innerHTML = athletes.length ? html : "<tr><td>No athletes yet. Add one above.</td></tr>";
     $("r-athlete").innerHTML = athletes.map(function (a) {
       return "<option value='" + a.id + "'>" + esc(a.first_name) + " " + esc(a.last_initial || "") + " (" + esc(a.age_group) + ")</option>";
     }).join("");
   }
+
+  $("athlete-table").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var id = btn.dataset.id;
+    var a = athletes.filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    if (btn.dataset.act === "toggle") {
+      var t = await sb.from("athletes").update({ show_on_board: !a.show_on_board }).eq("id", id);
+      if (t.error) { setMsg("athlete-msg", t.error.message, false); return; }
+      setMsg("athlete-msg", a.show_on_board ? a.first_name + " is hidden from the leaderboard." : a.first_name + " is now on the leaderboard.", true);
+      loadAthletes();
+    } else if (btn.dataset.act === "remove") {
+      if (!confirm("Remove " + a.first_name + " and all of their results? This cannot be undone.")) return;
+      var d = await sb.from("athletes").delete().eq("id", id);
+      if (d.error) { setMsg("athlete-msg", d.error.message, false); return; }
+      setMsg("athlete-msg", a.first_name + " was removed.", true);
+      loadAthletes();
+    }
+  });
 
   $("btn-add-athlete").addEventListener("click", async function () {
     var first = $("n-first").value.trim();
