@@ -56,6 +56,7 @@
   <button class="tab active" data-page="home">Home</button>
   <button class="tab" data-page="programs">Programs and Pricing</button>
   <button class="tab" data-page="schedule">Schedule</button>
+  <button class="tab" data-page="onsite">On-Location Testing</button>
   <button class="tab" data-page="board">Leaderboard</button>
   <button class="tab" data-page="account">Parent Account</button>
   <button class="tab" data-page="signup">Sign Up and Pay</button>
@@ -97,6 +98,37 @@
         <div class="amt">$100<small> / quarter</small></div>
         <p>Full quarterly test for one athlete. Group and school rates available.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- ON-LOCATION -->
+  <section class="page" id="page-onsite">
+    <h2>On-Location Testing</h2>
+    <div class="card">
+      <p>Kory can come to you anywhere in West Tennessee for a full combine test or any single test. Pick a service, tell us where you are, and Kory will reply with a quote.</p>
+      <div style="overflow-x:auto"><table id="onsite-services"></table></div>
+    </div>
+    <div class="card">
+      <h2>Request a visit</h2>
+      <p class="note">Sign in on the Parent Account tab first.</p>
+      <div class="row">
+        <div><label>Service</label><select id="on-service"></select></div>
+        <div><label>Athlete</label><select id="on-athlete"></select></div>
+        <div><label>Preferred date</label><input id="on-date" type="date"></div>
+        <div><label>Preferred time</label><input id="on-time" placeholder="Morning, or after 4 PM"></div>
+      </div>
+      <div class="row">
+        <div><label>City</label><input id="on-city"></div>
+        <div><label>Address or field (optional)</label><input id="on-address"></div>
+      </div>
+      <label>Notes</label>
+      <input id="on-notes" placeholder="Anything Kory should know">
+      <button class="btn" id="btn-send-request">Send request</button>
+      <p class="msg" id="on-msg"></p>
+    </div>
+    <div class="card">
+      <h2>My requests</h2>
+      <div style="overflow-x:auto"><table id="onsite-mine"></table></div>
     </div>
   </section>
 
@@ -249,6 +281,18 @@
       <div style="overflow-x:auto"><table id="admin-memberships"></table></div>
     </div>
     <div class="card">
+      <h2>On-location requests</h2>
+      <p class="note">Set the quote (in dollars), change the status, and add a note for the parent. Parents see the status and quote.</p>
+      <div style="overflow-x:auto"><table id="admin-requests"></table></div>
+      <p class="msg" id="req-msg"></p>
+    </div>
+    <div class="card">
+      <h2>On-location prices</h2>
+      <p class="note">Set a price in dollars. Leave it at 0 to show "Quote" instead.</p>
+      <div style="overflow-x:auto"><table id="admin-services"></table></div>
+      <p class="msg" id="svc-msg"></p>
+    </div>
+    <div class="card">
       <h2>Pictures</h2>
       <p class="note">Upload the logo or a home page photo. JPG, PNG or WebP, under 5 MB. Changes show on the site right away.</p>
       <label>Where it goes</label>
@@ -335,6 +379,7 @@
       if (btn.dataset.page === "schedule") loadSchedule();
       if (btn.dataset.page === "signup") loadPayAthletes();
       if (btn.dataset.page === "admin") loadAdmin();
+      if (btn.dataset.page === "onsite") loadOnsite();
     });
   });
 
@@ -552,6 +597,8 @@
     var as = await sb.from("assignments").select("id, assigned_on, completed_at, athletes(first_name, last_initial), workouts(title)").order("assigned_on", { ascending: false });
     var m = await sb.from("memberships").select("plan, status, current_period_end, created_at, athletes(first_name)").order("created_at", { ascending: false });
     loadContentEditor();
+    loadOnsiteAdmin();
+    loadServicesAdmin();
     var firstErr = s.error || w.error || a.error || as.error || m.error;
     if (firstErr) { adminMsg("Could not load: " + firstErr.message, false); return; }
 
@@ -715,6 +762,122 @@
     if (r.error) { $("schedule-msg").textContent = r.error.message === "This session is full" ? "Sorry, that session just filled up." : r.error.message; loadSchedule(); return; }
     $("schedule-msg").textContent = "Booked. See you there!";
     loadSchedule();
+  });
+
+  // ----- On-location testing -----
+  function money(cents) { return cents ? "$" + (cents / 100).toFixed(2) : "Quote"; }
+  var STATUS_LABEL = { requested: "Requested", quoted: "Quoted", accepted: "Accepted", scheduled: "Scheduled", completed: "Completed", cancelled: "Cancelled" };
+  var STATUSES = Object.keys(STATUS_LABEL);
+
+  async function loadOnsite() {
+    var s = await sb.from("services").select("*").eq("active", true).order("sort_order");
+    var list = s.data || [];
+    $("onsite-services").innerHTML = "<tr><th>Service</th><th>What it is</th><th>Price</th></tr>" +
+      list.map(function (x) { return "<tr><td><strong>" + esc(x.name) + "</strong></td><td>" + esc(x.description || "") + "</td><td>" + money(x.price_cents) + "</td></tr>"; }).join("");
+    $("on-service").innerHTML = list.map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.name) + "</option>"; }).join("");
+
+    var sess = (await sb.auth.getSession()).data.session;
+    if (!sess) {
+      $("on-athlete").innerHTML = "<option value=''>Sign in first</option>";
+      $("onsite-mine").innerHTML = "";
+      setMsg("on-msg", "Please sign in on the Parent Account tab to send a request.", false);
+      return;
+    }
+    var a = await sb.from("athletes").select("id, first_name, last_initial").eq("parent_id", sess.user.id).order("created_at");
+    $("on-athlete").innerHTML = "<option value=''>No specific athlete</option>" + (a.data || []).map(function (x) {
+      return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>";
+    }).join("");
+
+    var r = await sb.from("service_requests").select("id, requested_date, city, status, quote_cents, services(name)").order("created_at", { ascending: false });
+    var rows = r.data || [];
+    $("onsite-mine").innerHTML = "<tr><th>Service</th><th>Date</th><th>City</th><th>Status</th><th>Quote</th><th></th></tr>" +
+      rows.map(function (x) {
+        var cancel = x.status === "requested" ? "<button class='btn alt' data-cancel='" + esc(x.id) + "'>Cancel</button>" : "";
+        return "<tr><td>" + esc(x.services ? x.services.name : "") + "</td><td>" + esc(x.requested_date || "Flexible") + "</td><td>" + esc(x.city) + "</td><td>" + esc(STATUS_LABEL[x.status] || x.status) + "</td><td>" + (x.quote_cents ? money(x.quote_cents) : "-") + "</td><td>" + cancel + "</td></tr>";
+      }).join("");
+    if (!rows.length) $("onsite-mine").innerHTML += "<tr><td>No requests yet.</td></tr>";
+  }
+
+  $("btn-send-request").addEventListener("click", async function () {
+    var sess = (await sb.auth.getSession()).data.session;
+    if (!sess) { setMsg("on-msg", "Please sign in first.", false); return; }
+    var city = $("on-city").value.trim();
+    if (!city) { setMsg("on-msg", "Please enter your city.", false); return; }
+    var r = await sb.from("service_requests").insert({
+      parent_id: sess.user.id,
+      service_id: $("on-service").value,
+      athlete_id: $("on-athlete").value || null,
+      requested_date: $("on-date").value || null,
+      preferred_time: $("on-time").value.trim() || null,
+      city: city,
+      address: $("on-address").value.trim() || null,
+      notes: $("on-notes").value.trim() || null
+    });
+    if (r.error) { setMsg("on-msg", r.error.message, false); return; }
+    setMsg("on-msg", "Request sent. Kory will reply with a quote.", true);
+    ["on-date", "on-time", "on-city", "on-address", "on-notes"].forEach(function (id) { $(id).value = ""; });
+    loadOnsite();
+  });
+
+  $("onsite-mine").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-cancel]");
+    if (!btn) return;
+    if (!confirm("Cancel this request?")) return;
+    var r = await sb.from("service_requests").delete().eq("id", btn.dataset.cancel);
+    if (r.error) { setMsg("on-msg", r.error.message, false); return; }
+    setMsg("on-msg", "Request cancelled.", true);
+    loadOnsite();
+  });
+
+  async function loadOnsiteAdmin() {
+    var r = await sb.from("service_requests").select("id, requested_date, preferred_time, city, address, notes, status, quote_cents, admin_notes, created_at, services(name), athletes(first_name, last_initial)").order("created_at", { ascending: false });
+    if (r.error) { setMsg("req-msg", r.error.message, false); return; }
+    $("admin-requests").innerHTML = "<tr><th>Athlete</th><th>Service</th><th>Date</th><th>City</th><th>Status</th><th>Quote ($)</th><th>Note to parent</th><th></th></tr>" +
+      (r.data || []).map(function (x) {
+        var who = x.athletes ? esc(x.athletes.first_name) + " " + esc(x.athletes.last_initial || "") : "-";
+        var opts = STATUSES.map(function (k) { return "<option value='" + k + "'" + (k === x.status ? " selected" : "") + ">" + STATUS_LABEL[k] + "</option>"; }).join("");
+        return "<tr><td>" + who + "</td><td>" + esc(x.services ? x.services.name : "") + "</td><td>" + esc(x.requested_date || "Flexible") + " " + esc(x.preferred_time || "") + "</td><td>" + esc(x.city) + (x.address ? "<br><span class='note'>" + esc(x.address) + "</span>" : "") + "</td>" +
+          "<td><select id='rs-" + x.id + "'>" + opts + "</select></td>" +
+          "<td><input id='rq-" + x.id + "' style='width:90px' value='" + (x.quote_cents ? (x.quote_cents / 100).toFixed(2) : "") + "'></td>" +
+          "<td><input id='rn-" + x.id + "' value='" + esc(x.admin_notes || "") + "'></td>" +
+          "<td><button class='btn alt' data-save-req='" + x.id + "'>Save</button></td></tr>";
+      }).join("");
+  }
+
+  $("admin-requests").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-save-req]");
+    if (!btn) return;
+    var id = btn.dataset.saveReq;
+    var q = $("rq-" + id).value.trim();
+    var quote = q === "" ? null : Math.round(Number(q) * 100);
+    var r = await sb.from("service_requests").update({
+      status: $("rs-" + id).value,
+      quote_cents: quote,
+      admin_notes: $("rn-" + id).value.trim() || null
+    }).eq("id", id);
+    if (r.error) { setMsg("req-msg", r.error.message, false); return; }
+    setMsg("req-msg", "Saved.", true);
+  });
+
+  async function loadServicesAdmin() {
+    var r = await sb.from("services").select("*").order("sort_order");
+    if (r.error) { setMsg("svc-msg", r.error.message, false); return; }
+    $("admin-services").innerHTML = "<tr><th>Service</th><th>Price ($)</th><th>Shown</th><th></th></tr>" +
+      (r.data || []).map(function (x) {
+        return "<tr><td>" + esc(x.name) + "</td><td><input id='sp-" + x.id + "' style='width:110px' value='" + (x.price_cents / 100).toFixed(2) + "'></td>" +
+          "<td><input type='checkbox' id='sa-" + x.id + "'" + (x.active ? " checked" : "") + "></td>" +
+          "<td><button class='btn alt' data-save-svc='" + x.id + "'>Save</button></td></tr>";
+      }).join("");
+  }
+
+  $("admin-services").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-save-svc]");
+    if (!btn) return;
+    var id = btn.dataset.saveSvc;
+    var price = Math.round(Number($("sp-" + id).value || 0) * 100);
+    var r = await sb.from("services").update({ price_cents: price, active: $("sa-" + id).checked }).eq("id", id);
+    if (r.error) { setMsg("svc-msg", r.error.message, false); return; }
+    setMsg("svc-msg", "Saved.", true);
   });
 
   // ----- Website text (editable by admins) -----
