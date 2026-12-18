@@ -297,7 +297,8 @@
         <label>Gift card code</label>
         <input id="gc-code" placeholder="Enter a gift card code">
         <button class="btn alt" id="btn-redeem-gc">Redeem gift card</button>
-        <p class="note">Session and workout reminders are sent by email to the address you signed up with.</p>
+        <label class="check"><input type="checkbox" id="rem-ok" checked> Email me session and workout reminders</label>
+        <button class="btn alt" id="btn-save-reminders">Save reminder choice</button>
         <p class="msg" id="grow-msg"></p>
       </div>
       <div class="card">
@@ -956,9 +957,18 @@
       $("my-code").textContent = c.data;
       $("my-link").textContent = location.origin + location.pathname + "?ref=" + c.data;
     }
+    var rem = await sb.from("profiles").select("reminders_ok").eq("user_id", sess.user.id).maybeSingle();
+    $("rem-ok").checked = !rem.data || rem.data.reminders_ok !== false;
     var r = await sb.from("referrals").select("id").eq("referrer_id", sess.user.id);
     $("ref-count").textContent = (r.data || []).length + " families joined with your code.";
   }
+
+  $("btn-save-reminders").addEventListener("click", async function () {
+    var sess = (await sb.auth.getSession()).data.session;
+    if (!sess) return;
+    var r = await sb.from("profiles").upsert({ user_id: sess.user.id, reminders_ok: $("rem-ok").checked });
+    setMsg("grow-msg", r.error ? r.error.message : ($("rem-ok").checked ? "You'll get reminder emails." : "Reminder emails are off."), !r.error);
+  });
 
   $("btn-redeem-gc").addEventListener("click", async function () {
     var code = $("gc-code").value.trim();
