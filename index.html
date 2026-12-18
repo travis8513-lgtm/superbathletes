@@ -59,6 +59,7 @@
   <button class="tab" data-page="board">Leaderboard</button>
   <button class="tab" data-page="account">Parent Account</button>
   <button class="tab" data-page="signup">Sign Up and Pay</button>
+  <button class="tab hidden" data-page="admin" id="tab-admin">Admin</button>
 </nav>
 
 <main>
@@ -204,6 +205,51 @@
     </div>
   </section>
 
+  <!-- ADMIN (only visible to admins) -->
+  <section class="page" id="page-admin">
+    <h2>Admin</h2>
+    <div class="card">
+      <h2>Schedule sessions</h2>
+      <div class="row">
+        <div><label>Title</label><input id="as-title" placeholder="Speed testing, Saturday"></div>
+        <div><label>Starts</label><input id="as-start" type="datetime-local"></div>
+        <div><label>Ends</label><input id="as-end" type="datetime-local"></div>
+        <div><label>Location</label><input id="as-location"></div>
+        <div><label>Spots</label><input id="as-capacity" type="number" min="1" value="10"></div>
+      </div>
+      <button class="btn" id="btn-add-session">Add session</button>
+      <div style="overflow-x:auto"><table id="admin-sessions"></table></div>
+    </div>
+    <div class="card">
+      <h2>Workouts</h2>
+      <div class="row">
+        <div><label>Title</label><input id="aw-title"></div>
+        <div><label>Details</label><input id="aw-details"></div>
+      </div>
+      <button class="btn" id="btn-add-workout">Add workout</button>
+      <div style="overflow-x:auto"><table id="admin-workouts"></table></div>
+    </div>
+    <div class="card">
+      <h2>Assign a workout</h2>
+      <div class="row">
+        <div><label>Athlete</label><select id="aa-athlete"></select></div>
+        <div><label>Workout</label><select id="aa-workout"></select></div>
+        <div><label>Date</label><input id="aa-date" type="date"></div>
+      </div>
+      <button class="btn" id="btn-assign">Assign</button>
+      <div style="overflow-x:auto"><table id="admin-assignments"></table></div>
+    </div>
+    <div class="card">
+      <h2>Athletes</h2>
+      <div style="overflow-x:auto"><table id="admin-athletes"></table></div>
+    </div>
+    <div class="card">
+      <h2>Memberships</h2>
+      <div style="overflow-x:auto"><table id="admin-memberships"></table></div>
+    </div>
+    <p class="msg" id="admin-msg"></p>
+  </section>
+
   <!-- SIGN UP -->
   <section class="page" id="page-signup">
     <h2>Sign Up and Pay</h2>
@@ -270,6 +316,7 @@
       if (btn.dataset.page === "board") loadBoard();
       if (btn.dataset.page === "schedule") loadSchedule();
       if (btn.dataset.page === "signup") loadPayAthletes();
+      if (btn.dataset.page === "admin") loadAdmin();
     });
   });
 
@@ -295,11 +342,13 @@
     $("r-date").value = new Date().toISOString().slice(0, 10);
     loadAthletes();
     loadWorkouts();
+    isAdmin().then(function (yes) { $("tab-admin").classList.toggle("hidden", !yes); });
   }
   function showAuth() {
     $("app-box").classList.add("hidden");
     $("auth-box").classList.remove("hidden");
     $("auth-msg").textContent = "";
+    $("tab-admin").classList.add("hidden");
   }
   $("btn-signin").addEventListener("click", signIn);
   $("btn-signup").addEventListener("click", signUp);
@@ -307,7 +356,8 @@
 
   // ----- Athletes -----
   async function loadAthletes() {
-    var r = await sb.from("athletes").select("*").order("created_at");
+    var uid = (await sb.auth.getUser()).data.user.id;
+    var r = await sb.from("athletes").select("*").eq("parent_id", uid).order("created_at");
     if (r.error) { setMsg("athlete-msg", r.error.message, false); return; }
     athletes = r.data;
     var html = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th><th></th></tr>";
@@ -431,8 +481,10 @@
 
   // ----- Workouts -----
   async function loadWorkouts() {
+    var uid = (await sb.auth.getUser()).data.user.id;
     var r = await sb.from("assignments")
-      .select("id, assigned_on, completed_at, notes, athletes(first_name, last_initial), workouts(title, details)")
+      .select("id, assigned_on, completed_at, notes, athletes!inner(first_name, last_initial, parent_id), workouts(title, details)")
+      .eq("athletes.parent_id", uid)
       .order("assigned_on", { ascending: false });
     if (r.error) { setMsg("workout-msg", r.error.message, false); return; }
     var rows = r.data || [];
@@ -467,6 +519,99 @@
     setMsg("workout-msg", "Note saved.", true);
   });
 
+  // ----- Admin -----
+  async function isAdmin() {
+    var r = await sb.rpc("is_admin");
+    return !r.error && r.data === true;
+  }
+
+  function adminMsg(text, ok) { setMsg("admin-msg", text, ok); }
+
+  async function loadAdmin() {
+    var s = await sb.from("sessions").select("*").order("starts_at");
+    var w = await sb.from("workouts").select("*").order("title");
+    var a = await sb.from("athletes").select("id, first_name, last_initial, age_group, show_on_board").order("first_name");
+    var as = await sb.from("assignments").select("id, assigned_on, completed_at, athletes(first_name, last_initial), workouts(title)").order("assigned_on", { ascending: false });
+    var m = await sb.from("memberships").select("plan, status, current_period_end, created_at, athletes(first_name)").order("created_at", { ascending: false });
+    var firstErr = s.error || w.error || a.error || as.error || m.error;
+    if (firstErr) { adminMsg("Could not load: " + firstErr.message, false); return; }
+
+    var delBtn = function (table, id) { return "<button class='btn alt' data-del='" + table + "' data-id='" + esc(id) + "'>Delete</button>"; };
+
+    $("admin-sessions").innerHTML = "<tr><th>When</th><th>Title</th><th>Where</th><th>Spots</th><th></th></tr>" +
+      (s.data || []).map(function (x) {
+        return "<tr><td>" + fmtTime(x.starts_at) + "</td><td>" + esc(x.title) + "</td><td>" + esc(x.location || "-") + "</td><td>" + x.capacity + "</td><td>" + delBtn("sessions", x.id) + "</td></tr>";
+      }).join("");
+
+    $("admin-workouts").innerHTML = "<tr><th>Title</th><th>Details</th><th></th></tr>" +
+      (w.data || []).map(function (x) {
+        return "<tr><td>" + esc(x.title) + "</td><td>" + esc(x.details || "") + "</td><td>" + delBtn("workouts", x.id) + "</td></tr>";
+      }).join("");
+
+    $("aa-athlete").innerHTML = (a.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + " (" + esc(x.age_group) + ")</option>"; }).join("");
+    $("aa-workout").innerHTML = (w.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.title) + "</option>"; }).join("");
+
+    $("admin-assignments").innerHTML = "<tr><th>Athlete</th><th>Workout</th><th>Date</th><th>Done</th><th></th></tr>" +
+      (as.data || []).map(function (x) {
+        var who = x.athletes ? esc(x.athletes.first_name) + " " + esc(x.athletes.last_initial || "") : "";
+        return "<tr><td>" + who + "</td><td>" + esc(x.workouts ? x.workouts.title : "") + "</td><td>" + esc(x.assigned_on) + "</td><td>" + (x.completed_at ? "Yes" : "No") + "</td><td>" + delBtn("assignments", x.id) + "</td></tr>";
+      }).join("");
+
+    $("admin-athletes").innerHTML = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th><th></th></tr>" +
+      (a.data || []).map(function (x) {
+        return "<tr><td>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</td><td>" + esc(x.age_group) + "</td><td>" + (x.show_on_board ? "Yes" : "No") + "</td><td>" + delBtn("athletes", x.id) + "</td></tr>";
+      }).join("");
+
+    $("admin-memberships").innerHTML = "<tr><th>Athlete</th><th>Plan</th><th>Status</th><th>Paid through</th></tr>" +
+      (m.data || []).map(function (x) {
+        return "<tr><td>" + esc(x.athletes ? x.athletes.first_name : "-") + "</td><td>" + esc(x.plan) + "</td><td>" + esc(x.status) + "</td><td>" + (x.current_period_end ? esc(x.current_period_end.slice(0, 10)) : "-") + "</td></tr>";
+      }).join("");
+  }
+
+  $("btn-add-session").addEventListener("click", async function () {
+    var r = await sb.from("sessions").insert({
+      title: $("as-title").value.trim(),
+      starts_at: new Date($("as-start").value).toISOString(),
+      ends_at: new Date($("as-end").value).toISOString(),
+      location: $("as-location").value.trim() || null,
+      capacity: Number($("as-capacity").value) || 10
+    });
+    if (r.error) { adminMsg(r.error.message, false); return; }
+    adminMsg("Session added.", true);
+    loadAdmin();
+  });
+
+  $("btn-add-workout").addEventListener("click", async function () {
+    var r = await sb.from("workouts").insert({ title: $("aw-title").value.trim(), details: $("aw-details").value.trim() || null });
+    if (r.error) { adminMsg(r.error.message, false); return; }
+    adminMsg("Workout added.", true);
+    $("aw-title").value = ""; $("aw-details").value = "";
+    loadAdmin();
+  });
+
+  $("btn-assign").addEventListener("click", async function () {
+    var r = await sb.from("assignments").insert({
+      athlete_id: $("aa-athlete").value,
+      workout_id: $("aa-workout").value,
+      assigned_on: $("aa-date").value || new Date().toISOString().slice(0, 10)
+    });
+    if (r.error) { adminMsg(r.error.message, false); return; }
+    adminMsg("Workout assigned.", true);
+    loadAdmin();
+  });
+
+  $("page-admin").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-del]");
+    if (!btn) return;
+    var table = btn.dataset.del;
+    var warn = table === "athletes" ? " This also deletes their results and bookings." : "";
+    if (!confirm("Delete this item?" + warn + " This cannot be undone.")) return;
+    var r = await sb.from(table).delete().eq("id", btn.dataset.id);
+    if (r.error) { adminMsg(r.error.message, false); return; }
+    adminMsg("Deleted.", true);
+    loadAdmin();
+  });
+
   // ----- Payments (Stripe) -----
   async function loadPayAthletes() {
     var sess = (await sb.auth.getSession()).data.session;
@@ -476,7 +621,7 @@
       setMsg("pay-msg", "Please sign in on the Parent Account tab first.", false);
       return;
     }
-    var r = await sb.from("athletes").select("id, first_name, last_initial").order("created_at");
+    var r = await sb.from("athletes").select("id, first_name, last_initial").eq("parent_id", sess.user.id).order("created_at");
     var list = r.data || [];
     sel.innerHTML = list.length
       ? list.map(function (a) { return "<option value='" + esc(a.id) + "'>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</option>"; }).join("")
@@ -513,7 +658,7 @@
     var user = (await sb.auth.getUser()).data.user;
     var mine = [];
     if (user) {
-      var b = await sb.from("bookings").select("session_id, athlete_id");
+      var b = await sb.from("bookings").select("session_id, athlete_id").eq("parent_id", user.id);
       if (!b.error) mine = b.data;
     }
     var kids = athletes || [];
