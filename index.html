@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Bathletes - Training and Speed Testing</title>
+<style>
+  :root { --navy:#0d1b2a; --red:#e63946; --gold:#f4a261; --light:#f5f7fa; --ink:#1b1b1b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:var(--light); }
+  header { background:var(--navy); color:#fff; padding:28px 20px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:32px; letter-spacing:1px; }
+  header p { margin:0; color:#cfd8e3; }
+  nav { background:var(--red); display:flex; flex-wrap:wrap; justify-content:center; }
+  nav button { background:none; border:none; color:#fff; padding:14px 18px; font-size:16px; cursor:pointer; font-weight:bold; }
+  nav button.active { background:var(--navy); }
+  main { max-width:960px; margin:0 auto; padding:24px 18px 60px; }
+  section.page { display:none; }
+  section.page.show { display:block; }
+  .card { background:#fff; border-radius:10px; padding:20px; margin-bottom:18px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .prices { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .price { border-top:5px solid var(--red); }
+  .price .amt { font-size:30px; font-weight:bold; color:var(--navy); }
+  .price small { color:#555; }
+  h2 { color:var(--navy); margin-top:0; }
+  label { display:block; font-weight:bold; margin:10px 0 4px; font-size:14px; }
+  input, select { width:100%; padding:9px; font-size:16px; border:1px solid #bbb; border-radius:6px; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .btn { background:var(--red); color:#fff; border:none; padding:11px 18px; border-radius:6px; font-size:16px; cursor:pointer; margin-top:14px; font-weight:bold; }
+  .btn.alt { background:var(--navy); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { padding:8px; border-bottom:1px solid #e3e7ee; text-align:left; }
+  th { background:var(--navy); color:#fff; }
+  td.rank { font-weight:bold; color:var(--red); }
+  .note { font-size:13px; color:#555; }
+  .msg { font-size:15px; margin-top:12px; font-weight:bold; }
+  .msg.bad { color:var(--red); }
+  .msg.good { color:#2a7a2a; }
+  .pill { display:inline-block; background:var(--gold); color:#222; padding:2px 8px; border-radius:12px; font-size:12px; font-weight:bold; }
+  .hidden { display:none !important; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:12px; font-weight:normal; }
+  .check input { width:auto; }
+  footer { text-align:center; color:#666; font-size:14px; padding:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.jpg" alt="Super Bathletes logo" style="height:150px;width:auto;max-width:100%;border-radius:8px;margin-bottom:12px;">
+  <h1>SUPER BATHLETES</h1>
+  <p>Youth athletic training and quarterly speed testing</p>
+</header>
+
+<nav>
+  <button class="tab active" data-page="home">Home</button>
+  <button class="tab" data-page="programs">Programs and Pricing</button>
+  <button class="tab" data-page="board">Leaderboard</button>
+  <button class="tab" data-page="account">Parent Account</button>
+  <button class="tab" data-page="signup">Sign Up and Pay</button>
+</nav>
+
+<main>
+
+  <!-- HOME -->
+  <section class="page show" id="page-home">
+    <div class="card">
+      <h2>Train. Test. See where you rank.</h2>
+      <p>Super Bathletes trains kids in speed, agility, and athletic skills. Every quarter we test the basics, so athletes and parents can see real progress and how they compare.</p>
+      <p><span class="pill">NEW</span> Speed testing is open to individual kids and to whole schools or teams.</p>
+    </div>
+    <div class="card">
+      <h2>What we test</h2>
+      <p>40-yard dash (with 10, 20, and 30-yard splits), broad jump, vertical jump, L-drill, and shuttle run.</p>
+    </div>
+  </section>
+
+  <!-- PROGRAMS -->
+  <section class="page" id="page-programs">
+    <h2>Programs and Pricing</h2>
+    <div class="prices">
+      <div class="card price">
+        <h2>Training 1x per week</h2>
+        <div class="amt">$400<small> / month</small></div>
+        <p>One training session each week.</p>
+      </div>
+      <div class="card price">
+        <h2>Training 3x per week</h2>
+        <div class="amt">$500<small> / month</small></div>
+        <p>Three training sessions each week.</p>
+      </div>
+      <div class="card price">
+        <h2>Speed Testing</h2>
+        <div class="amt">$100<small> / quarter</small></div>
+        <p>Full quarterly test for one athlete. Group and school rates available.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD (public) -->
+  <section class="page" id="page-board">
+    <h2>Leaderboard</h2>
+    <div class="card">
+      <p class="note">Only athletes whose parents chose to be shown appear here. Names show first name and last initial only.</p>
+      <div class="row">
+        <div><label>Show age group</label>
+          <select id="b-age"><option value="all">All ages</option><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option></select></div>
+        <div><label>Sort by</label>
+          <select id="b-sort">
+            <option value="overall">Overall score</option>
+            <option value="f40">40-yard time</option>
+            <option value="broad">Broad jump</option>
+            <option value="vert">Vertical jump</option>
+            <option value="ldrill">L-drill</option>
+            <option value="shuttle">Shuttle run</option>
+          </select></div>
+      </div>
+      <p class="note">Scores: each event gets 0 to 100 points, where 100 is the best result in the same age group. Overall is the average of the events tested.</p>
+      <div style="overflow-x:auto"><table id="board-table"></table></div>
+      <p class="note" id="board-msg"></p>
+    </div>
+  </section>
+
+  <!-- PARENT ACCOUNT -->
+  <section class="page" id="page-account">
+    <h2>Parent Account</h2>
+
+    <!-- signed out -->
+    <div class="card" id="auth-box">
+      <p>Parents sign in here to add your athletes and enter their speed test results.</p>
+      <div class="row">
+        <div><label>Email</label><input id="a-email" type="email" autocomplete="email"></div>
+        <div><label>Password (at least 6 characters)</label><input id="a-pass" type="password" autocomplete="current-password"></div>
+      </div>
+      <button class="btn" id="btn-signin">Sign in</button>
+      <button class="btn alt" id="btn-signup">Create account</button>
+      <p class="msg" id="auth-msg"></p>
+    </div>
+
+    <!-- signed in -->
+    <div id="app-box" class="hidden">
+      <div class="card">
+        <p>Signed in as <strong id="who"></strong>. <button class="btn alt" id="btn-signout">Sign out</button></p>
+      </div>
+
+      <div class="card">
+        <h2>Add an athlete</h2>
+        <div class="row">
+          <div><label>First name</label><input id="n-first"></div>
+          <div><label>Last initial</label><input id="n-initial" maxlength="1"></div>
+          <div><label>Age group</label>
+            <select id="n-age"><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option></select></div>
+        </div>
+        <label class="check"><input type="checkbox" id="n-show"> Show my athlete on the public leaderboard</label>
+        <button class="btn" id="btn-add-athlete">Add athlete</button>
+        <p class="msg" id="athlete-msg"></p>
+      </div>
+
+      <div class="card">
+        <h2>My athletes</h2>
+        <div style="overflow-x:auto"><table id="athlete-table"></table></div>
+      </div>
+
+      <div class="card">
+        <h2>Enter a speed test result</h2>
+        <p class="note">Times in seconds (example 4.62). Leave blank if not tested.</p>
+        <div class="row">
+          <div><label>Athlete</label><select id="r-athlete"></select></div>
+          <div><label>Test date</label><input id="r-date" type="date"></div>
+        </div>
+        <div class="row">
+          <div><label>40-yard (s)</label><input id="r-40" type="number" step="0.01"></div>
+          <div><label>10-yard split (s)</label><input id="r-10" type="number" step="0.01"></div>
+          <div><label>20-yard split (s)</label><input id="r-20" type="number" step="0.01"></div>
+          <div><label>30-yard split (s)</label><input id="r-30" type="number" step="0.01"></div>
+        </div>
+        <div class="row">
+          <div><label>Broad jump (in)</label><input id="r-broad" type="number" step="0.5"></div>
+          <div><label>Vertical (in)</label><input id="r-vert" type="number" step="0.5"></div>
+          <div><label>L-drill (s)</label><input id="r-ldrill" type="number" step="0.01"></div>
+          <div><label>Shuttle (s)</label><input id="r-shuttle" type="number" step="0.01"></div>
+        </div>
+        <button class="btn" id="btn-save-result">Save result</button>
+        <p class="msg" id="result-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGN UP -->
+  <section class="page" id="page-signup">
+    <h2>Sign Up and Pay</h2>
+    <div class="card">
+      <p>To sign up for training or speed testing, contact Kory and pay through Venmo.</p>
+      <p><strong>Venmo:</strong> @superb_is</p>
+      <p><strong>Email:</strong> Korywilson@superbathletes.org</p>
+      <p class="note">Automatic monthly billing is not set up yet.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>Super Bathletes. Kids' results are shown only when a parent turns that on.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var SUPABASE_URL = "https://sxriqdjqlukvcvhkekzh.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_2a9Mcm-6fR4G2qbxtXyBVg_HiLNlSFK";
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var TESTS = [
+    { key: "f40", lower: true }, { key: "broad", lower: false }, { key: "vert", lower: false },
+    { key: "ldrill", lower: true }, { key: "shuttle", lower: true }
+  ];
+  var athletes = [];
+
+  function $(id) { return document.getElementById(id); }
+  function setMsg(id, text, ok) { var el = $(id); el.textContent = text; el.className = "msg " + (ok ? "good" : "bad"); }
+  function num(id) { var v = $(id).value; return v === "" ? null : Number(v); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(v, d) { return v == null ? "-" : Number(v).toFixed(d); }
+
+  // Tabs
+  document.querySelectorAll(".tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll("section.page").forEach(function (s) { s.classList.remove("show"); });
+      btn.classList.add("active");
+      $("page-" + btn.dataset.page).classList.add("show");
+      if (btn.dataset.page === "board") loadBoard();
+    });
+  });
+
+  // ----- Auth -----
+  async function signUp() {
+    var email = $("a-email").value.trim(), pass = $("a-pass").value;
+    if (!email || pass.length < 6) { setMsg("auth-msg", "Enter an email and a password of at least 6 characters.", false); return; }
+    var r = await sb.auth.signUp({ email: email, password: pass });
+    if (r.error) { setMsg("auth-msg", r.error.message, false); return; }
+    setMsg("auth-msg", "Account created. Check your email to confirm it, then sign in.", true);
+  }
+  async function signIn() {
+    var r = await sb.auth.signInWithPassword({ email: $("a-email").value.trim(), password: $("a-pass").value });
+    if (r.error) { setMsg("auth-msg", r.error.message, false); return; }
+    showApp(r.data.user);
+  }
+  async function signOut() { await sb.auth.signOut(); showAuth(); }
+
+  function showApp(user) {
+    $("auth-box").classList.add("hidden");
+    $("app-box").classList.remove("hidden");
+    $("who").textContent = user.email;
+    $("r-date").value = new Date().toISOString().slice(0, 10);
+    loadAthletes();
+  }
+  function showAuth() {
+    $("app-box").classList.add("hidden");
+    $("auth-box").classList.remove("hidden");
+    $("auth-msg").textContent = "";
+  }
+  $("btn-signin").addEventListener("click", signIn);
+  $("btn-signup").addEventListener("click", signUp);
+  $("btn-signout").addEventListener("click", signOut);
+
+  // ----- Athletes -----
+  async function loadAthletes() {
+    var r = await sb.from("athletes").select("*").order("created_at");
+    if (r.error) { setMsg("athlete-msg", r.error.message, false); return; }
+    athletes = r.data;
+    var html = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th></tr>";
+    athletes.forEach(function (a) {
+      html += "<tr><td>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</td><td>" + esc(a.age_group) + "</td><td>" + (a.show_on_board ? "Yes" : "No") + "</td></tr>";
+    });
+    $("athlete-table").innerHTML = athletes.length ? html : "<tr><td>No athletes yet. Add one above.</td></tr>";
+    $("r-athlete").innerHTML = athletes.map(function (a) {
+      return "<option value='" + a.id + "'>" + esc(a.first_name) + " " + esc(a.last_initial || "") + " (" + esc(a.age_group) + ")</option>";
+    }).join("");
+  }
+
+  $("btn-add-athlete").addEventListener("click", async function () {
+    var first = $("n-first").value.trim();
+    if (!first) { setMsg("athlete-msg", "Enter the athlete's first name.", false); return; }
+    var u = (await sb.auth.getUser()).data.user;
+    var r = await sb.from("athletes").insert({
+      parent_id: u.id, first_name: first,
+      last_initial: $("n-initial").value.trim().toUpperCase() || null,
+      age_group: $("n-age").value, show_on_board: $("n-show").checked
+    });
+    if (r.error) { setMsg("athlete-msg", r.error.message, false); return; }
+    setMsg("athlete-msg", "Athlete added.", true);
+    $("n-first").value = ""; $("n-initial").value = ""; $("n-show").checked = false;
+    loadAthletes();
+  });
+
+  // ----- Results -----
+  $("btn-save-result").addEventListener("click", async function () {
+    if (!$("r-athlete").value) { setMsg("result-msg", "Add an athlete first.", false); return; }
+    var r = await sb.from("test_results").insert({
+      athlete_id: $("r-athlete").value, test_date: $("r-date").value,
+      f40: num("r-40"), split10: num("r-10"), split20: num("r-20"), split30: num("r-30"),
+      broad: num("r-broad"), vert: num("r-vert"), ldrill: num("r-ldrill"), shuttle: num("r-shuttle")
+    });
+    if (r.error) { setMsg("result-msg", r.error.message, false); return; }
+    setMsg("result-msg", "Result saved.", true);
+    ["r-40","r-10","r-20","r-30","r-broad","r-vert","r-ldrill","r-shuttle"].forEach(function (id) { $(id).value = ""; });
+  });
+
+  // ----- Leaderboard (public view) -----
+  async function loadBoard() {
+    var r = await sb.from("leaderboard").select("*");
+    if (r.error) { $("board-msg").textContent = "Could not load the leaderboard: " + r.error.message; return; }
+    var rows = r.data.map(function (x) { return { r: x, pts: {}, overall: null }; });
+    TESTS.forEach(function (t) {
+      var groups = {};
+      rows.forEach(function (o) {
+        var v = o.r[t.key]; if (v == null) return;
+        (groups[o.r.age_group] = groups[o.r.age_group] || []).push(Number(v));
+      });
+      rows.forEach(function (o) {
+        var v = o.r[t.key], vals = groups[o.r.age_group];
+        if (v == null || !vals) return;
+        var best = t.lower ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
+        o.pts[t.key] = t.lower ? Math.round(100 * best / v) : Math.round(100 * v / best);
+      });
+    });
+    rows.forEach(function (o) {
+      var p = Object.keys(o.pts).map(function (k) { return o.pts[k]; });
+      o.overall = p.length ? Math.round(p.reduce(function (a, b) { return a + b; }, 0) / p.length) : null;
+    });
+    var age = $("b-age").value, sort = $("b-sort").value;
+    rows = rows.filter(function (o) { return age === "all" || o.r.age_group === age; });
+    rows.sort(function (a, b) {
+      if (sort === "overall") return (b.overall || 0) - (a.overall || 0);
+      var t = TESTS.filter(function (x) { return x.key === sort; })[0];
+      var av = a.r[sort], bv = b.r[sort];
+      if (av == null) return 1; if (bv == null) return -1;
+      return t.lower ? av - bv : bv - av;
+    });
+    var html = "<tr><th>#</th><th>Athlete</th><th>Age</th><th>Date</th><th>40-yd</th><th>10 / 20 / 30</th><th>Broad (in)</th><th>Vert (in)</th><th>L-drill</th><th>Shuttle</th><th>Overall</th></tr>";
+    rows.forEach(function (o, i) {
+      var x = o.r;
+      html += "<tr><td class='rank'>" + (i + 1) + "</td><td>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</td><td>" + esc(x.age_group) + "</td><td>" + esc(x.test_date) + "</td>" +
+        "<td>" + fmt(x.f40, 2) + "</td><td>" + fmt(x.split10, 2) + " / " + fmt(x.split20, 2) + " / " + fmt(x.split30, 2) + "</td>" +
+        "<td>" + fmt(x.broad, 1) + "</td><td>" + fmt(x.vert, 1) + "</td><td>" + fmt(x.ldrill, 2) + "</td><td>" + fmt(x.shuttle, 2) + "</td>" +
+        "<td><strong>" + (o.overall == null ? "-" : o.overall) + "</strong></td></tr>";
+    });
+    $("board-table").innerHTML = html;
+    $("board-msg").textContent = rows.length ? "" : "No shown results yet.";
+  }
+  $("b-age").addEventListener("change", loadBoard);
+  $("b-sort").addEventListener("change", loadBoard);
+
+  // Keep signed-in state
+  sb.auth.getSession().then(function (r) { if (r.data.session) showApp(r.data.session.user); });
+})();
+</script>
+</body>
+</html>
