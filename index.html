@@ -194,6 +194,13 @@
         <button class="btn" id="btn-save-result">Save result</button>
         <p class="msg" id="result-msg"></p>
       </div>
+
+      <div class="card">
+        <h2>Workouts</h2>
+        <p class="note">Workouts your coach assigns to your athletes. Tick Done when finished, and add any notes.</p>
+        <div style="overflow-x:auto"><table id="workout-table"></table></div>
+        <p class="msg" id="workout-msg"></p>
+      </div>
     </div>
   </section>
 
@@ -263,6 +270,7 @@
     $("who").textContent = user.email;
     $("r-date").value = new Date().toISOString().slice(0, 10);
     loadAthletes();
+    loadWorkouts();
   }
   function showAuth() {
     $("app-box").classList.add("hidden");
@@ -396,6 +404,44 @@
   }
   $("b-age").addEventListener("change", loadBoard);
   $("b-sort").addEventListener("change", loadBoard);
+
+  // ----- Workouts -----
+  async function loadWorkouts() {
+    var r = await sb.from("assignments")
+      .select("id, assigned_on, completed_at, notes, athletes(first_name, last_initial), workouts(title, details)")
+      .order("assigned_on", { ascending: false });
+    if (r.error) { setMsg("workout-msg", r.error.message, false); return; }
+    var rows = r.data || [];
+    var html = "<tr><th>Athlete</th><th>Workout</th><th>Assigned</th><th>Done</th><th>Notes</th><th></th></tr>";
+    rows.forEach(function (x) {
+      var who = x.athletes ? esc(x.athletes.first_name) + " " + esc(x.athletes.last_initial || "") : "";
+      var w = x.workouts || {};
+      html += "<tr><td>" + who + "</td><td><strong>" + esc(w.title) + "</strong><br><span class='note'>" + esc(w.details || "") + "</span></td>" +
+        "<td>" + esc(x.assigned_on) + "</td>" +
+        "<td><input type='checkbox' data-act='done' data-id='" + esc(x.id) + "'" + (x.completed_at ? " checked" : "") + "></td>" +
+        "<td><input id='note-" + esc(x.id) + "' value='" + esc(x.notes || "") + "'></td>" +
+        "<td><button class='btn alt' data-act='save' data-id='" + esc(x.id) + "'>Save note</button></td></tr>";
+    });
+    $("workout-table").innerHTML = rows.length ? html : "<tr><td>No workouts assigned yet.</td></tr>";
+  }
+
+  $("workout-table").addEventListener("change", async function (e) {
+    var cb = e.target;
+    if (cb.dataset.act !== "done") return;
+    var r = await sb.from("assignments").update({ completed_at: cb.checked ? new Date().toISOString() : null }).eq("id", cb.dataset.id);
+    if (r.error) { setMsg("workout-msg", r.error.message, false); loadWorkouts(); return; }
+    setMsg("workout-msg", cb.checked ? "Marked done." : "Marked not done.", true);
+  });
+
+  $("workout-table").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-act='save']");
+    if (!btn) return;
+    var id = btn.dataset.id;
+    var note = $("note-" + id).value.trim();
+    var r = await sb.from("assignments").update({ notes: note || null }).eq("id", id);
+    if (r.error) { setMsg("workout-msg", r.error.message, false); return; }
+    setMsg("workout-msg", "Note saved.", true);
+  });
 
   // ----- Schedule -----
   function fmtTime(iso) {
