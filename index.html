@@ -55,6 +55,7 @@
 <nav>
   <button class="tab active" data-page="home">Home</button>
   <button class="tab" data-page="programs">Programs and Pricing</button>
+  <button class="tab" data-page="schedule">Schedule</button>
   <button class="tab" data-page="board">Leaderboard</button>
   <button class="tab" data-page="account">Parent Account</button>
   <button class="tab" data-page="signup">Sign Up and Pay</button>
@@ -94,6 +95,16 @@
         <div class="amt">$100<small> / quarter</small></div>
         <p>Full quarterly test for one athlete. Group and school rates available.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section class="page" id="page-schedule">
+    <h2>Schedule</h2>
+    <div class="card">
+      <p class="note">Sign in on the Parent Account tab to book a session for your athlete. Spots are first come, first served.</p>
+      <div style="overflow-x:auto"><table id="schedule-table"></table></div>
+      <p class="note" id="schedule-msg"></p>
     </div>
   </section>
 
@@ -227,6 +238,7 @@
       btn.classList.add("active");
       $("page-" + btn.dataset.page).classList.add("show");
       if (btn.dataset.page === "board") loadBoard();
+      if (btn.dataset.page === "schedule") loadSchedule();
     });
   });
 
@@ -384,6 +396,61 @@
   }
   $("b-age").addEventListener("change", loadBoard);
   $("b-sort").addEventListener("change", loadBoard);
+
+  // ----- Schedule -----
+  function fmtTime(iso) {
+    var d = new Date(iso);
+    return d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  async function loadSchedule() {
+    var table = $("schedule-table");
+    var now = new Date().toISOString();
+    var r = await sb.from("session_counts").select("*").gte("ends_at", now).order("starts_at");
+    if (r.error) { $("schedule-msg").textContent = "Could not load the schedule: " + r.error.message; return; }
+    var sess = r.data || [];
+    var user = (await sb.auth.getUser()).data.user;
+    var mine = [];
+    if (user) {
+      var b = await sb.from("bookings").select("session_id, athlete_id");
+      if (!b.error) mine = b.data;
+    }
+    var kids = athletes || [];
+    var html = "<tr><th>When</th><th>Session</th><th>Where</th><th>Spots left</th><th></th></tr>";
+    sess.forEach(function (s) {
+      var left = s.capacity - s.booked;
+      var booked = mine.filter(function (x) { return x.session_id === s.id; });
+      var bookedNames = booked.map(function (x) {
+        var k = kids.filter(function (a) { return a.id === x.athlete_id; })[0];
+        return k ? esc(k.first_name) : "";
+      }).join(", ");
+      var action;
+      if (!user) action = "<span class='note'>Sign in to book</span>";
+      else if (left <= 0 && !bookedNames) action = "<span class='note'>Full</span>";
+      else {
+        var opts = kids.filter(function (a) { return !booked.some(function (x) { return x.athlete_id === a.id; }); })
+          .map(function (a) { return "<option value='" + a.id + "'>" + esc(a.first_name) + "</option>"; }).join("");
+        action = bookedNames ? "<span class='note'>Booked: " + bookedNames + "</span> " : "";
+        if (opts && left > 0) action += "<select class='book-pick' data-session='" + esc(s.id) + "'>" + opts + "</select> <button class='btn' data-book='" + esc(s.id) + "'>Book</button>";
+        else if (!opts && !bookedNames) action = "<span class='note'>Add an athlete first</span>";
+      }
+      html += "<tr><td>" + fmtTime(s.starts_at) + "</td><td>" + esc(s.title) + "</td><td>" + esc(s.location || "-") + "</td><td>" + (left > 0 ? left : 0) + " of " + s.capacity + "</td><td>" + action + "</td></tr>";
+    });
+    table.innerHTML = sess.length ? html : "<tr><td>No upcoming sessions yet.</td></tr>";
+  }
+
+  $("schedule-table").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-book]");
+    if (!btn) return;
+    var sessionId = btn.dataset.book;
+    var pick = document.querySelector("select.book-pick[data-session='" + sessionId + "']");
+    if (!pick || !pick.value) { $("schedule-msg").textContent = "Pick an athlete first."; return; }
+    var u = (await sb.auth.getUser()).data.user;
+    var r = await sb.from("bookings").insert({ session_id: sessionId, athlete_id: pick.value, parent_id: u.id });
+    if (r.error) { $("schedule-msg").textContent = r.error.message === "This session is full" ? "Sorry, that session just filled up." : r.error.message; loadSchedule(); return; }
+    $("schedule-msg").textContent = "Booked. See you there!";
+    loadSchedule();
+  });
 
   // Keep signed-in state
   sb.auth.getSession().then(function (r) { if (r.data.session) showApp(r.data.session.user); });
