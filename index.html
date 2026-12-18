@@ -270,6 +270,7 @@
     athletes.forEach(function (a) {
       html += "<tr><td>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</td><td>" + esc(a.age_group) + "</td><td>" + (a.show_on_board ? "Yes" : "No") + "</td>" +
         "<td><button class='btn alt' data-act='toggle' data-id='" + esc(a.id) + "'>" + (a.show_on_board ? "Hide from leaderboard" : "Show on leaderboard") + "</button> " +
+        "<button class='btn alt' data-act='edit' data-id='" + esc(a.id) + "'>Edit</button> " +
         "<button class='btn alt' data-act='remove' data-id='" + esc(a.id) + "'>Remove</button></td></tr>";
     });
     $("athlete-table").innerHTML = athletes.length ? html : "<tr><td>No athletes yet. Add one above.</td></tr>";
@@ -288,6 +289,19 @@
       var t = await sb.from("athletes").update({ show_on_board: !a.show_on_board }).eq("id", id);
       if (t.error) { setMsg("athlete-msg", t.error.message, false); return; }
       setMsg("athlete-msg", a.show_on_board ? a.first_name + " is hidden from the leaderboard." : a.first_name + " is now on the leaderboard.", true);
+      loadAthletes();
+    } else if (btn.dataset.act === "edit") {
+      var newName = prompt("First name:", a.first_name);
+      if (newName === null) return;
+      newName = newName.trim();
+      if (!newName) { setMsg("athlete-msg", "The first name can't be empty.", false); return; }
+      var newAge = prompt("Age group (8U, 10U, 12U, 14U, 16U or 18U):", a.age_group);
+      if (newAge === null) return;
+      newAge = newAge.trim().toUpperCase();
+      if (["8U", "10U", "12U", "14U", "16U", "18U"].indexOf(newAge) === -1) { setMsg("athlete-msg", "Age group must be one of 8U, 10U, 12U, 14U, 16U or 18U.", false); return; }
+      var e2 = await sb.from("athletes").update({ first_name: newName, age_group: newAge }).eq("id", id);
+      if (e2.error) { setMsg("athlete-msg", e2.error.message, false); return; }
+      setMsg("athlete-msg", "Athlete updated.", true);
       loadAthletes();
     } else if (btn.dataset.act === "remove") {
       if (!confirm("Remove " + a.first_name + " and all of their results? This cannot be undone.")) return;
