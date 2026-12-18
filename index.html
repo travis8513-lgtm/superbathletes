@@ -84,6 +84,14 @@
     </div>
   </section>
 
+  <!-- TOWNS WE SERVE -->
+  <div class="card">
+    <h2>Speed testing across West Tennessee</h2>
+    <p>Super Bathletes can come to you for a combine test or a single test. Parents in these towns can request a visit:</p>
+    <p class="note">Milan · Jackson · Dyersburg · Union City · Humboldt · Trenton · Brownsville · Covington · Ripley · Paris · Martin · Dresden · Halls · Ripley</p>
+    <p>Training is held at Dynamix in Milan, TN. Don't see your town? Request a visit anyway. Kory will tell you if he can come.</p>
+  </div>
+
   <!-- SIGN UP FOR UPDATES -->
   <div class="card">
     <h2>Get updates from Super Bathletes</h2>
@@ -107,6 +115,7 @@
   <section class="page" id="page-programs">
     <h2>Programs and Pricing</h2>
     <p>Training is held at <strong data-content="training_location">Dynamix in Milan, TN</strong>. Speed testing is available anywhere in <span data-content="testing_area">West Tennessee</span>.</p>
+    <p data-content="family_pricing">Family discount: when a second athlete from the same family joins training, they get 10% off each month. Ask Kory for the details.</p>
     <div class="prices">
       <div class="card price">
         <h2>Training 1x per week</h2>
@@ -282,6 +291,19 @@
         <p class="msg" id="res-msg"></p>
       </div>
       <div class="card">
+        <h2>Invite friends, gift cards, and text reminders</h2>
+        <p>Your friend code: <strong id="my-code">...</strong></p>
+        <p class="note">Share this link: <span id="my-link"></span><br><span id="ref-count"></span></p>
+        <label>Gift card code</label>
+        <input id="gc-code" placeholder="Enter a gift card code">
+        <button class="btn alt" id="btn-redeem-gc">Redeem gift card</button>
+        <label>Mobile number for text reminders</label>
+        <input id="ph-num" placeholder="(731) 555-0100">
+        <label class="check"><input type="checkbox" id="ph-ok"> Text me session and workout reminders</label>
+        <button class="btn alt" id="btn-save-phone">Save phone</button>
+        <p class="msg" id="grow-msg"></p>
+      </div>
+      <div class="card">
         <h2>Messages with Kory</h2>
         <div id="msg-thread" style="max-height:320px;overflow-y:auto;"></div>
         <label>Your message</label>
@@ -309,6 +331,8 @@
         <div><label>Ends</label><input id="as-end" type="datetime-local"></div>
         <div><label>Location</label><input id="as-location"></div>
         <div><label>Spots</label><input id="as-capacity" type="number" min="1" value="10"></div>
+        <div><label>Type</label><select id="as-kind"><option value="session">Training session</option><option value="camp">Camp</option></select></div>
+        <div><label>Price ($, 0 for free)</label><input id="as-price" type="number" min="0" step="0.01" value="0"></div>
       </div>
       <button class="btn" id="btn-add-session">Add session</button>
       <div style="overflow-x:auto"><table id="admin-sessions"></table></div>
@@ -359,6 +383,26 @@
       <div style="overflow-x:auto"><table id="admin-attendance"></table></div>
       <h2 style="margin-top:18px;">Waitlist</h2>
       <div style="overflow-x:auto"><table id="admin-waitlist"></table></div>
+    </div>
+    <div class="card">
+      <h2>Gift cards</h2>
+      <div class="row">
+        <div><label>Amount ($)</label><input id="gc-amt" type="number" min="1" step="1" value="100"></div>
+        <div><label>Note (who it's for)</label><input id="gc-note"></div>
+      </div>
+      <button class="btn" id="btn-make-gc">Make gift card</button>
+      <div style="overflow-x:auto"><table id="admin-giftcards"></table></div>
+      <p class="msg" id="gc-msg"></p>
+    </div>
+    <div class="card">
+      <h2>Send an update email</h2>
+      <p class="note">Sends to everyone who signed up on the home page. Each email includes a line to reply if they want to be removed.</p>
+      <label>Subject</label>
+      <input id="nl-subject">
+      <label>Message</label>
+      <textarea id="nl-body" rows="6" style="width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;"></textarea>
+      <button class="btn" id="btn-send-news">Send update</button>
+      <p class="msg" id="nl-msg"></p>
     </div>
     <div class="card">
       <h2>Sign-ups and exports</h2>
@@ -529,6 +573,9 @@
     loadWorkouts();
     loadWaivers();
     loadResultsCard();
+    loadGrowth();
+    var pendingRef = localStorage.getItem("sb_ref");
+    if (pendingRef) sb.rpc("claim_referral", { p_code: pendingRef }).then(function () { localStorage.removeItem("sb_ref"); });
     isAdmin().then(function (yes) { $("tab-admin").classList.toggle("hidden", !yes); });
   }
   function showAuth() {
@@ -727,6 +774,7 @@
     loadVideosAndPrograms();
     loadAttendance();
     loadLeads();
+    loadGiftCards();
     loadAdminMessages();
     loadThread();
     var firstErr = s.error || w.error || a.error || as.error || m.error;
@@ -770,7 +818,9 @@
       starts_at: new Date($("as-start").value).toISOString(),
       ends_at: new Date($("as-end").value).toISOString(),
       location: $("as-location").value.trim() || null,
-      capacity: Number($("as-capacity").value) || 10
+      capacity: Number($("as-capacity").value) || 10,
+      kind: $("as-kind").value,
+      price_cents: Math.round(Number($("as-price").value || 0) * 100)
     });
     if (r.error) { adminMsg(r.error.message, false); return; }
     adminMsg("Session added.", true);
@@ -895,6 +945,44 @@
     if (r.error) { $("schedule-msg").textContent = r.error.message === "This session is full" ? "Sorry, that session just filled up." : r.error.message; loadSchedule(); return; }
     $("schedule-msg").textContent = "Booked. See you there!";
     loadSchedule();
+  });
+
+  // ----- Referrals, gift cards, text reminders -----
+  var refFromUrl = new URLSearchParams(location.search).get("ref");
+  if (refFromUrl) localStorage.setItem("sb_ref", refFromUrl.toUpperCase());
+
+  async function loadGrowth() {
+    var sess = (await sb.auth.getSession()).data.session;
+    if (!sess) return;
+    var c = await sb.rpc("make_referral_code");
+    if (c.data) {
+      $("my-code").textContent = c.data;
+      $("my-link").textContent = location.origin + location.pathname + "?ref=" + c.data;
+    }
+    var r = await sb.from("referrals").select("id").eq("referrer_id", sess.user.id);
+    $("ref-count").textContent = (r.data || []).length + " families joined with your code.";
+    var p = await sb.from("profiles").select("phone, text_ok").eq("user_id", sess.user.id).maybeSingle();
+    if (p.data) { $("ph-num").value = p.data.phone || ""; $("ph-ok").checked = !!p.data.text_ok; }
+  }
+
+  $("btn-redeem-gc").addEventListener("click", async function () {
+    var code = $("gc-code").value.trim();
+    if (!code) { setMsg("grow-msg", "Type the code from the gift card.", false); return; }
+    var r = await sb.rpc("redeem_gift_card", { p_code: code });
+    if (r.error) { setMsg("grow-msg", r.error.message, false); return; }
+    setMsg("grow-msg", "Gift card redeemed: $" + (r.data / 100).toFixed(2) + " credit. Kory will apply it to your next payment.", true);
+    $("gc-code").value = "";
+  });
+
+  $("btn-save-phone").addEventListener("click", async function () {
+    var sess = (await sb.auth.getSession()).data.session;
+    if (!sess) return;
+    var phone = $("ph-num").value.trim();
+    var digits = phone.replace(/\D/g, "");
+    if ($("ph-ok").checked && digits.length < 10) { setMsg("grow-msg", "Enter a 10-digit mobile number to get texts.", false); return; }
+    var r = await sb.from("profiles").upsert({ user_id: sess.user.id, phone: phone || null, text_ok: $("ph-ok").checked });
+    if (r.error) { setMsg("grow-msg", r.error.message, false); return; }
+    setMsg("grow-msg", "Saved.", true);
   });
 
   // ----- Waivers, waitlist, calendar -----
@@ -1193,6 +1281,36 @@
     if (r.error) { setMsg("lead-msg", "Could not sign you up. Please try again.", false); return; }
     setMsg("lead-msg", "Thank you! You're on the list.", true);
     $("lead-name").value = ""; $("lead-email").value = "";
+  });
+
+  // ----- Gift cards and newsletter (admin) -----
+  async function loadGiftCards() {
+    var r = await sb.from("gift_cards").select("code, amount_cents, note, redeemed_at").order("created_at", { ascending: false });
+    $("admin-giftcards").innerHTML = "<tr><th>Code</th><th>Amount</th><th>Note</th><th>Used</th></tr>" + (r.data || []).map(function (x) {
+      return "<tr><td><strong>" + esc(x.code) + "</strong></td><td>$" + (x.amount_cents / 100).toFixed(2) + "</td><td>" + esc(x.note || "") + "</td><td>" + (x.redeemed_at ? esc(x.redeemed_at.slice(0, 10)) : "No") + "</td></tr>";
+    }).join("");
+  }
+
+  $("btn-make-gc").addEventListener("click", async function () {
+    var code = Array.from(crypto.getRandomValues(new Uint8Array(6))).map(function (b) { return "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 32]; }).join("");
+    var amt = Math.round(Number($("gc-amt").value) * 100);
+    if (!amt || amt <= 0) { setMsg("gc-msg", "Enter an amount.", false); return; }
+    var r = await sb.from("gift_cards").insert({ code: code, amount_cents: amt, note: $("gc-note").value.trim() || null });
+    if (r.error) { setMsg("gc-msg", r.error.message, false); return; }
+    setMsg("gc-msg", "Gift card made. Code: " + code, true);
+    $("gc-note").value = "";
+    loadGiftCards();
+  });
+
+  $("btn-send-news").addEventListener("click", async function () {
+    var subject = $("nl-subject").value.trim(), body = $("nl-body").value.trim();
+    if (!subject || !body) { setMsg("nl-msg", "Add a subject and a message.", false); return; }
+    if (!confirm("Send this update to everyone who signed up? This cannot be unsent.")) return;
+    var sess = (await sb.auth.getSession()).data.session;
+    var r = await sb.functions.invoke("send-newsletter", { body: { subject: subject, body: body }, headers: { Authorization: "Bearer " + sess.access_token } });
+    if (r.error || !r.data || r.data.error) { setMsg("nl-msg", (r.data && r.data.error) || "Could not send. Try again.", false); return; }
+    setMsg("nl-msg", "Sent to " + r.data.sent + " people.", true);
+    $("nl-subject").value = ""; $("nl-body").value = "";
   });
 
   // ----- Videos and programs (admin) -----
