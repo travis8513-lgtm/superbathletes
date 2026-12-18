@@ -208,10 +208,33 @@
   <section class="page" id="page-signup">
     <h2>Sign Up and Pay</h2>
     <div class="card">
-      <p>To sign up for training or speed testing, contact Kory and pay through Venmo.</p>
-      <p><strong>Venmo:</strong> @superb_is</p>
-      <p><strong>Email:</strong> Korywilson@superbathletes.org</p>
-      <p class="note">Automatic monthly billing is not set up yet.</p>
+      <p>Sign in on the Parent Account tab first, then pick the athlete and the plan. Payment is handled securely by Stripe.</p>
+      <label>Athlete</label>
+      <select id="pay-athlete"></select>
+    </div>
+    <div class="prices" id="pay-plans">
+      <div class="card price">
+        <h2>Training 1x per week</h2>
+        <div class="amt">$400<small> / month</small></div>
+        <p>Billed monthly until you cancel.</p>
+        <button class="btn" data-pay="train_1x">Sign up and pay</button>
+      </div>
+      <div class="card price">
+        <h2>Training 3x per week</h2>
+        <div class="amt">$500<small> / month</small></div>
+        <p>Billed monthly until you cancel.</p>
+        <button class="btn" data-pay="train_3x">Sign up and pay</button>
+      </div>
+      <div class="card price">
+        <h2>Speed Testing</h2>
+        <div class="amt">$100<small> / quarter</small></div>
+        <p>One quarterly test for one athlete.</p>
+        <button class="btn" data-pay="speed_test">Pay for testing</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="msg" id="pay-msg"></p>
+      <p class="note">Prefer Venmo for a one-time payment? Send it to <strong>@superb_is</strong>. Questions: Korywilson@superbathletes.org</p>
     </div>
   </section>
 
@@ -246,6 +269,7 @@
       $("page-" + btn.dataset.page).classList.add("show");
       if (btn.dataset.page === "board") loadBoard();
       if (btn.dataset.page === "schedule") loadSchedule();
+      if (btn.dataset.page === "signup") loadPayAthletes();
     });
   });
 
@@ -441,6 +465,37 @@
     var r = await sb.from("assignments").update({ notes: note || null }).eq("id", id);
     if (r.error) { setMsg("workout-msg", r.error.message, false); return; }
     setMsg("workout-msg", "Note saved.", true);
+  });
+
+  // ----- Payments (Stripe) -----
+  async function loadPayAthletes() {
+    var sess = (await sb.auth.getSession()).data.session;
+    var sel = $("pay-athlete");
+    if (!sess) {
+      sel.innerHTML = "<option value=''>Sign in first</option>";
+      setMsg("pay-msg", "Please sign in on the Parent Account tab first.", false);
+      return;
+    }
+    var r = await sb.from("athletes").select("id, first_name, last_initial").order("created_at");
+    var list = r.data || [];
+    sel.innerHTML = list.length
+      ? list.map(function (a) { return "<option value='" + esc(a.id) + "'>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</option>"; }).join("")
+      : "<option value=''>Add an athlete first</option>";
+    if (location.search.indexOf("paid=1") !== -1) setMsg("pay-msg", "Thank you! Your payment is being confirmed.", true);
+    if (location.search.indexOf("paid=0") !== -1) setMsg("pay-msg", "Payment was cancelled. Nothing was charged.", false);
+  }
+
+  $("page-signup").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-pay]");
+    if (!btn) return;
+    var sess = (await sb.auth.getSession()).data.session;
+    if (!sess) { setMsg("pay-msg", "Please sign in on the Parent Account tab first.", false); return; }
+    var athleteId = $("pay-athlete").value;
+    if (!athleteId) { setMsg("pay-msg", "Add an athlete on the Parent Account tab first.", false); return; }
+    setMsg("pay-msg", "Opening secure checkout...", true);
+    var r = await sb.functions.invoke("create-checkout", { body: { plan: btn.dataset.pay, athlete_id: athleteId } });
+    if (r.error || !r.data || !r.data.url) { setMsg("pay-msg", "Payment could not be started. Please try again or contact Kory.", false); return; }
+    window.location.href = r.data.url;
   });
 
   // ----- Schedule -----
