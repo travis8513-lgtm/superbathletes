@@ -291,16 +291,13 @@
         <p class="msg" id="res-msg"></p>
       </div>
       <div class="card">
-        <h2>Invite friends, gift cards, and text reminders</h2>
+        <h2>Invite friends and gift cards</h2>
         <p>Your friend code: <strong id="my-code">...</strong></p>
         <p class="note">Share this link: <span id="my-link"></span><br><span id="ref-count"></span></p>
         <label>Gift card code</label>
         <input id="gc-code" placeholder="Enter a gift card code">
         <button class="btn alt" id="btn-redeem-gc">Redeem gift card</button>
-        <label>Mobile number for text reminders</label>
-        <input id="ph-num" placeholder="(731) 555-0100">
-        <label class="check"><input type="checkbox" id="ph-ok"> Text me session and workout reminders</label>
-        <button class="btn alt" id="btn-save-phone">Save phone</button>
+        <p class="note">Session and workout reminders are sent by email to the address you signed up with.</p>
         <p class="msg" id="grow-msg"></p>
       </div>
       <div class="card">
@@ -961,8 +958,6 @@
     }
     var r = await sb.from("referrals").select("id").eq("referrer_id", sess.user.id);
     $("ref-count").textContent = (r.data || []).length + " families joined with your code.";
-    var p = await sb.from("profiles").select("phone, text_ok").eq("user_id", sess.user.id).maybeSingle();
-    if (p.data) { $("ph-num").value = p.data.phone || ""; $("ph-ok").checked = !!p.data.text_ok; }
   }
 
   $("btn-redeem-gc").addEventListener("click", async function () {
@@ -972,17 +967,6 @@
     if (r.error) { setMsg("grow-msg", r.error.message, false); return; }
     setMsg("grow-msg", "Gift card redeemed: $" + (r.data / 100).toFixed(2) + " credit. Kory will apply it to your next payment.", true);
     $("gc-code").value = "";
-  });
-
-  $("btn-save-phone").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) return;
-    var phone = $("ph-num").value.trim();
-    var digits = phone.replace(/\D/g, "");
-    if ($("ph-ok").checked && digits.length < 10) { setMsg("grow-msg", "Enter a 10-digit mobile number to get texts.", false); return; }
-    var r = await sb.from("profiles").upsert({ user_id: sess.user.id, phone: phone || null, text_ok: $("ph-ok").checked });
-    if (r.error) { setMsg("grow-msg", r.error.message, false); return; }
-    setMsg("grow-msg", "Saved.", true);
   });
 
   // ----- Waivers, waitlist, calendar -----
