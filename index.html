@@ -527,6 +527,8 @@
     $("r-date").value = new Date().toISOString().slice(0, 10);
     loadAthletes();
     loadWorkouts();
+    loadWaivers();
+    loadResultsCard();
     isAdmin().then(function (yes) { $("tab-admin").classList.toggle("hidden", !yes); });
   }
   function showAuth() {
@@ -866,7 +868,10 @@
       }).join(", ");
       var action;
       if (!user) action = "<span class='note'>Sign in to book</span>";
-      else if (left <= 0 && !bookedNames) action = "<span class='note'>Full</span>";
+      else if (left <= 0 && !bookedNames) {
+        var wopts = kids.map(function (a) { return "<option value='" + esc(a.id) + "'>" + esc(a.first_name) + "</option>"; }).join("");
+        action = "<span class='note'>Full.</span> <select class='wait-pick' data-session='" + esc(s.id) + "'>" + wopts + "</select> <button class='btn alt' data-wait='" + esc(s.id) + "'>Join waitlist</button>";
+      }
       else {
         var opts = kids.filter(function (a) { return !booked.some(function (x) { return x.athlete_id === a.id; }); })
           .map(function (a) { return "<option value='" + a.id + "'>" + esc(a.first_name) + "</option>"; }).join("");
@@ -874,7 +879,7 @@
         if (opts && left > 0) action += "<select class='book-pick' data-session='" + esc(s.id) + "'>" + opts + "</select> <button class='btn' data-book='" + esc(s.id) + "'>Book</button>";
         else if (!opts && !bookedNames) action = "<span class='note'>Add an athlete first</span>";
       }
-      html += "<tr><td>" + fmtTime(s.starts_at) + "</td><td>" + esc(s.title) + "</td><td>" + esc(s.location || "-") + "</td><td>" + (left > 0 ? left : 0) + " of " + s.capacity + "</td><td>" + action + "</td></tr>";
+      html += "<tr><td>" + fmtTime(s.starts_at) + "</td><td>" + esc(s.title) + "</td><td>" + esc(s.location || "-") + "</td><td>" + (left > 0 ? left : 0) + " of " + s.capacity + "</td><td>" + action + " <button class='btn alt' data-ics='" + esc(s.id) + "'>Add to calendar</button></td></tr>";
     });
     table.innerHTML = sess.length ? html : "<tr><td>No upcoming sessions yet.</td></tr>";
   }
@@ -1043,7 +1048,6 @@
       g.fillStyle = "#f4a261"; g.font = "44px Arial"; g.fillText(ln[0], 560, y);
     });
     g.fillStyle = "#cfd8e3"; g.font = "36px Arial"; g.fillText("superbathletes.com", 80, 1000);
-    download("result-card.png", "image/png", "");
     c.toBlob(function (blob) {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "superbathletes-result-card.png"; a.click();
