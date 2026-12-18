@@ -67,13 +67,13 @@
   <!-- HOME -->
   <section class="page show" id="page-home">
     <div class="card">
-      <h2>Train. Test. See where you rank.</h2>
-      <p>Super Bathletes trains kids in speed, agility, and athletic skills. Every quarter we test the basics, so athletes and parents can see real progress and how they compare.</p>
+      <h2 data-content="home_title">Train. Test. See where you rank.</h2>
+      <p data-content="home_intro">Super Bathletes trains kids in speed, agility, and athletic skills. Every quarter we test the basics, so athletes and parents can see real progress and how they compare.</p>
       <p><span class="pill">NEW</span> Speed testing is open to individual kids and to whole schools or teams.</p>
     </div>
     <div class="card">
       <h2>What we test</h2>
-      <p>40-yard dash (with 10, 20, and 30-yard splits), broad jump, vertical jump, L-drill, and shuttle run.</p>
+      <p data-content="home_tests">40-yard dash (with 10, 20, and 30-yard splits), broad jump, vertical jump, L-drill, and shuttle run.</p>
     </div>
   </section>
 
@@ -247,6 +247,12 @@
       <h2>Memberships</h2>
       <div style="overflow-x:auto"><table id="admin-memberships"></table></div>
     </div>
+    <div class="card">
+      <h2>Website text</h2>
+      <p class="note">Edit the wording on the public pages, then click Save. Changes show on the site right away. Prices are not here, because they must match Stripe. Plain text only.</p>
+      <div id="content-editor"></div>
+      <p class="msg" id="content-msg"></p>
+    </div>
     <p class="msg" id="admin-msg"></p>
   </section>
 
@@ -254,7 +260,7 @@
   <section class="page" id="page-signup">
     <h2>Sign Up and Pay</h2>
     <div class="card">
-      <p>Sign in on the Parent Account tab first, then pick the athlete and the plan. Payment is handled securely by Stripe.</p>
+      <p data-content="signup_intro">Sign in on the Parent Account tab first, then pick the athlete and the plan. Payment is handled securely by Stripe.</p>
       <label>Athlete</label>
       <select id="pay-athlete"></select>
     </div>
@@ -280,13 +286,13 @@
     </div>
     <div class="card">
       <p class="msg" id="pay-msg"></p>
-      <p class="note">Prefer Venmo for a one-time payment? Send it to <strong>@superb_is</strong>. Questions: Korywilson@superbathletes.org</p>
+      <p class="note">Prefer Venmo for a one-time payment? Send it to <strong data-content="venmo_handle">@superb_is</strong>. Questions: <span data-content="contact_email">Korywilson@superbathletes.org</span></p>
     </div>
   </section>
 
 </main>
 
-<footer>Super Bathletes. Kids' results are shown only when a parent turns that on.</footer>
+<footer data-content="footer_text">Super Bathletes. Kids' results are shown only when a parent turns that on.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -533,6 +539,7 @@
     var a = await sb.from("athletes").select("id, first_name, last_initial, age_group, show_on_board").order("first_name");
     var as = await sb.from("assignments").select("id, assigned_on, completed_at, athletes(first_name, last_initial), workouts(title)").order("assigned_on", { ascending: false });
     var m = await sb.from("memberships").select("plan, status, current_period_end, created_at, athletes(first_name)").order("created_at", { ascending: false });
+    loadContentEditor();
     var firstErr = s.error || w.error || a.error || as.error || m.error;
     if (firstErr) { adminMsg("Could not load: " + firstErr.message, false); return; }
 
@@ -697,6 +704,40 @@
     $("schedule-msg").textContent = "Booked. See you there!";
     loadSchedule();
   });
+
+  // ----- Website text (editable by admins) -----
+  async function loadSiteContent() {
+    var r = await sb.from("site_content").select("key, value");
+    if (r.error || !r.data) return;
+    var map = {};
+    r.data.forEach(function (x) { map[x.key] = x.value; });
+    document.querySelectorAll("[data-content]").forEach(function (el) {
+      var k = el.dataset.content;
+      if (map[k] !== undefined) el.textContent = map[k];
+    });
+  }
+
+  async function loadContentEditor() {
+    var r = await sb.from("site_content").select("key, value").order("key");
+    if (r.error) { setMsg("content-msg", r.error.message, false); return; }
+    $("content-editor").innerHTML = (r.data || []).map(function (x) {
+      return "<label>" + esc(x.key) + "</label>" +
+        "<textarea id='ct-" + esc(x.key) + "' rows='2' style='width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;'>" + esc(x.value) + "</textarea>" +
+        "<button class='btn alt' data-save='" + esc(x.key) + "'>Save</button>";
+    }).join("");
+  }
+
+  $("content-editor").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-save]");
+    if (!btn) return;
+    var key = btn.dataset.save;
+    var value = $("ct-" + key).value;
+    var r = await sb.from("site_content").update({ value: value, updated_at: new Date().toISOString() }).eq("key", key);
+    if (r.error) { setMsg("content-msg", r.error.message, false); return; }
+    setMsg("content-msg", "Saved. The public page shows it after a refresh.", true);
+  });
+
+  loadSiteContent();
 
   // Keep signed-in state
   sb.auth.getSession().then(function (r) { if (r.data.session) showApp(r.data.session.user); });
