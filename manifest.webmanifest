@@ -1,12 +1,12 @@
 {
-  "name": "Super Bathletes",
-  "short_name": "Super Bathletes",
+  "name": "Superb Athletes",
+  "short_name": "Superb Athletes",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f7fa",
-  "theme_color": "#0d1b2a",
+  "background_color": "#e8eef6",
+  "theme_color": "#001A33",
   "icons": [
-    { "src": "logo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
+    { "src": "logo.png", "sizes": "900x600", "type": "image/png", "purpose": "any" }
   ]
 }

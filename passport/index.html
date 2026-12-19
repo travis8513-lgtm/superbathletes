@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance Passport - Superb Athletes</title>
+<style>
+  :root { --navy:#0d1b2a; --red:#e63946; --gold:#f4b400; --line:#e3e7ee; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin:0; color:var(--navy); background:#f5f6f8; }
+  header { background:var(--navy); color:#fff; padding:14px 18px; }
+  header strong { color:var(--gold); }
+  main { max-width:820px; margin:18px auto; padding:0 14px; }
+  .card { background:#fff; border-radius:12px; padding:18px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  h2 { color:var(--navy); margin:0 0 8px; font-size:20px; }
+  h3 { color:var(--navy); margin:14px 0 6px; font-size:16px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  th { background:#f7f8fa; }
+  .note { color:#667; font-size:13px; }
+  .btn { background:var(--red); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; }
+  @media print { header, .noprint { display:none; } body { background:#fff; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header><strong>SUPERB ATHLETES</strong> · Performance Passport</header>
+<main>
+  <div class="card noprint"><button class="btn" onclick="window.print()">Print or save as PDF</button></div>
+  <div class="card" id="pp-out"><p class="note">Loading passport...</p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var SUPABASE_URL = "https://sxriqdjqlukvcvhkekzh.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_2a9Mcm-6fR4G2qbxtXyBVg_HiLNlSFK";
+  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var METRICS = [["f40", "40-yd", true], ["split10", "10-yd", true], ["split20", "20-yd", true], ["split30", "30-yd", true],
+    ["broad", "Broad (in)", false], ["vert", "Vertical (in)", false], ["ldrill", "L-drill", true], ["shuttle", "Shuttle", true]];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(k, v) { if (v == null) return "-"; return Number(v).toFixed(k === "broad" || k === "vert" ? 1 : 2); }
+  function change(first, last, lower) {
+    if (first == null || last == null || Number(first) === 0) return "-";
+    var f = Number(first), l = Number(last);
+    var c = Math.round(((lower ? f - l : l - f) / f) * 1000) / 10;
+    return (c > 0 ? "+" : "") + c + "%";
+  }
+  function show(html) { document.getElementById("pp-out").innerHTML = html; }
+
+  var token = new URLSearchParams(location.search).get("t");
+  if (!token || !/^[0-9a-f-]{36}$/i.test(token)) { show("<p>This passport link is not valid.</p>"); return; }
+
+  sb.rpc("get_shared_passport", { p_token: token }).then(function (r) {
+    if (r.error) { show("<p>This passport could not be loaded right now.</p>"); return; }
+    var d = r.data;
+    if (!d || !d.athlete) { show("<p>This passport is not available. The family may have turned sharing off.</p>"); return; }
+    var a = d.athlete, rows = d.results || [], first = rows[0] || {}, last = rows[rows.length - 1] || {};
+
+    var progress = "<tr><th>Measure</th><th>First test</th><th>Latest</th><th>Change</th></tr>" + METRICS.map(function (m) {
+      return "<tr><td>" + esc(m[1]) + "</td><td>" + fmt(m[0], first[m[0]]) + "</td><td>" + fmt(m[0], last[m[0]]) + "</td><td>" + change(first[m[0]], last[m[0]], m[2]) + "</td></tr>";
+    }).join("");
+    var history = "<tr><th>Date</th>" + METRICS.map(function (m) { return "<th>" + esc(m[1]) + "</th>"; }).join("") + "</tr>" +
+      rows.slice().reverse().map(function (x) {
+        return "<tr><td>" + esc(x.test_date) + "</td>" + METRICS.map(function (m) { return "<td>" + fmt(m[0], x[m[0]]) + "</td>"; }).join("") + "</tr>";
+      }).join("");
+    var evals = (d.evaluations || []).slice().reverse().map(function (x) {
+      return "<p><strong>" + esc(x.eval_date) + "</strong>" + (x.coach ? " · " + esc(x.coach) : "") + (x.rating ? " · rating " + x.rating + "/5" : "") +
+        (x.strengths ? "<br>Strengths: " + esc(x.strengths) : "") + (x.focus ? "<br>Focus next: " + esc(x.focus) : "") + "</p>";
+    }).join("") || "<p class='note'>No coach notes yet.</p>";
+    var videos = (d.videos || []).slice().reverse().map(function (x) {
+      return "<p><strong>" + esc(x.taken_on) + "</strong> · <a href='" + esc(x.video_url) + "' target='_blank' rel='noopener'>" + esc(x.title) + "</a></p>";
+    }).join("") || "<p class='note'>No videos yet.</p>";
+
+    show("<h2>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</h2>" +
+      "<p class='note'>" + esc(a.age_group) + (a.sport ? " · " + esc(a.sport) : "") + " · " + rows.length + " test" + (rows.length === 1 ? "" : "s") + " logged</p>" +
+      "<h3>Progress</h3><table>" + progress + "</table><p class='note'>Positive means better. Speed times are better when lower.</p>" +
+      "<h3>Test history</h3><div style='overflow-x:auto'><table>" + history + "</table></div>" +
+      "<h3>Coach notes</h3>" + evals +
+      "<h3>Video history</h3>" + videos);
+  });
+})();
+</script>
+</body>
+</html>

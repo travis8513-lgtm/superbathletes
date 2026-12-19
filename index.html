@@ -3,25 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Super Bathletes - Training and Speed Testing</title>
+<title>Superb Athletes - Youth Speed and Athletic Training</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d1b2a">
+<meta name="theme-color" content="#001A33">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Super Bathletes">
-<link rel="apple-touch-icon" href="logo.jpg">
+<meta name="apple-mobile-web-app-title" content="Superb Athletes">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root { --navy:#0d1b2a; --red:#e63946; --gold:#f4a261; --light:#f5f7fa; --ink:#1b1b1b; }
+  :root { --navy:#001A33; --red:#69BE28; --gold:#69BE28; --light:#001A33; --ink:#FFFFFF; }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:var(--light); }
-  header { background:var(--navy); color:#fff; padding:28px 20px; text-align:center; }
+  a { color:var(--red); }
+  header { background:var(--navy); color:#fff; padding:28px 20px 22px; text-align:center; }
+  header img { height:150px; width:auto; max-width:100%; border-radius:8px; margin-bottom:12px; }
   header h1 { margin:0 0 6px; font-size:32px; letter-spacing:1px; }
-  header p { margin:0; color:#cfd8e3; }
+  header p { margin:0 0 16px; color:#cfd8e3; }
+  .hero-btns { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
   nav { background:var(--red); display:flex; flex-wrap:wrap; justify-content:center; }
-  nav button { background:none; border:none; color:#fff; padding:14px 18px; font-size:16px; cursor:pointer; font-weight:bold; }
-  nav button.active { background:var(--navy); }
+  nav a { color:#fff; text-decoration:none; padding:14px 16px; font-size:16px; font-weight:bold; }
+  nav a:hover { background:var(--navy); }
   main { max-width:960px; margin:0 auto; padding:24px 18px 60px; }
-  section.page { display:none; }
-  section.page.show { display:block; }
+  section { margin-bottom:10px; scroll-margin-top:10px; }
   .card { background:#fff; border-radius:10px; padding:20px; margin-bottom:18px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
   .prices { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
   .price { border-top:5px solid var(--red); }
@@ -31,9 +36,9 @@
   label { display:block; font-weight:bold; margin:10px 0 4px; font-size:14px; }
   input, select { width:100%; padding:9px; font-size:16px; border:1px solid #bbb; border-radius:6px; }
   .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
-  .btn { background:var(--red); color:#fff; border:none; padding:11px 18px; border-radius:6px; font-size:16px; cursor:pointer; margin-top:14px; font-weight:bold; }
+  .btn { display:inline-block; background:var(--red); color:#fff; border:none; padding:11px 18px; border-radius:6px; font-size:16px; cursor:pointer; margin-top:14px; font-weight:bold; text-decoration:none; }
   .btn.alt { background:var(--navy); }
-  .btn:disabled { opacity:.5; cursor:default; }
+  .btn.light { background:#fff; color:var(--navy); }
   table { width:100%; border-collapse:collapse; font-size:15px; }
   th, td { padding:8px; border-bottom:1px solid #e3e7ee; text-align:left; }
   th { background:var(--navy); color:#fff; }
@@ -43,182 +48,239 @@
   .msg.bad { color:var(--red); }
   .msg.good { color:#2a7a2a; }
   .pill { display:inline-block; background:var(--gold); color:#222; padding:2px 8px; border-radius:12px; font-size:12px; font-weight:bold; }
-  .hidden { display:none !important; }
-  .check { display:flex; align-items:center; gap:8px; margin-top:12px; font-weight:normal; }
-  .check input { width:auto; }
   footer { text-align:center; color:#666; font-size:14px; padding:20px; }
+
+  /* Superb Athletes brand theme: midnight black, chrome, electric blue */
+  body { font-family: Inter, Arial, sans-serif; background:#001A33; color:#FFFFFF; }
+  h1, h2, h3 { font-family: Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:1px; }
+  h2 { color:#FFFFFF; }
+  a { color:#69BE28; }
+  header { background:radial-gradient(ellipse at 75% 0%, rgba(105,190,40,.40), transparent 60%), #001A33; color:#FFFFFF; border-bottom:1px solid #1B3A5C; padding:40px 20px 36px; }
+  header img { height:130px; box-shadow:0 0 30px rgba(105,190,40,.35); }
+  header h1 { font-family: Orbitron, Rajdhani, Arial, sans-serif; font-size:44px; line-height:1.1; background:linear-gradient(180deg,#FFFFFF,#A5ACAF); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#A5ACAF; font-size:18px; }
+  .hero-kicker { font-family: Rajdhani, Arial, sans-serif; letter-spacing:4px; color:#69BE28; font-weight:700; }
+  .pillars { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:0; background:#002244; border-bottom:1px solid #1B3A5C; }
+  .pillars div { padding:18px 20px; border-right:1px solid #1B3A5C; font-family:Rajdhani, Arial, sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#FFFFFF; }
+  .pillars div:last-child { border-right:none; }
+  .pillars span { display:block; font-size:13px; color:#A5ACAF; font-weight:500; letter-spacing:0; text-transform:none; }
+  nav { background:#001A33; border-bottom:2px solid #69BE28; }
+  nav a { color:#FFFFFF; font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:.5px; }
+  nav a:hover { background:#002244; color:#69BE28; }
+  .card { background:#002244; border:1px solid #1B3A5C; border-radius:12px; box-shadow:0 0 0 1px rgba(105,190,40,.05), 0 8px 24px rgba(0,0,0,.35); color:#FFFFFF; }
+  .note { color:#A5ACAF; }
+  label { color:#FFFFFF; }
+  input, select { background:#002244; color:#FFFFFF; border:1px solid #1B3A5C; }
+  input::placeholder { color:#6F7C8F; }
+  .btn { background:linear-gradient(90deg,#69BE28,#69BE28); color:#002244; font-family:Rajdhani, Arial, sans-serif; font-size:17px; letter-spacing:.5px; text-transform:uppercase; box-shadow:0 0 18px rgba(105,190,40,.40); border-radius:8px; }
+  .btn.alt { background:#1B3A5C; box-shadow:none; }
+  .btn.light { background:transparent; border:1px solid #A5ACAF; color:#FFFFFF; box-shadow:none; }
+  table { color:#FFFFFF; }
+  th { background:#002244; color:#A5ACAF; font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; }
+  th, td { border-bottom:1px solid #1B3A5C; }
+  td.rank { color:#69BE28; }
+  .price { border-top:4px solid #69BE28; }
+  .price .amt { color:#FFFFFF; }
+  .price small { color:#A5ACAF; }
+  .msg.good { color:#4ADE80; }
+  .msg.bad { color:#FF6B6B; }
+  .track { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:14px 0; }
+  .track div { background:#002244; border:1px solid #1B3A5C; border-radius:10px; padding:14px 16px; font-family:Rajdhani, Arial, sans-serif; font-weight:700; text-transform:uppercase; }
+  .track div::before { content:"\2713"; color:#69BE28; font-weight:900; margin-right:10px; }
+  footer { color:#A5ACAF; background:#001A33; border-top:1px solid #1B3A5C; }
 </style>
 </head>
 <body>
 
+<style>
+  header { position:relative; overflow:hidden; }
+  header::before { content:""; position:absolute; inset:-20% -10% auto; height:70%; background:radial-gradient(closest-side, rgba(105,190,40,.35), transparent 70%); animation:hero-glow 9s ease-in-out infinite alternate; pointer-events:none; }
+  header > * { position:relative; }
+  @keyframes hero-glow { from { transform:translate(-6%,0); opacity:.6; } to { transform:translate(6%,-4%); opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { header::before { animation:none; } html { scroll-behavior:auto; } }
+  html { scroll-behavior:smooth; }
+</style>
 <header>
-  <img data-image="img_logo" src="logo.jpg" alt="Super Bathletes logo"style="height:150px;width:auto;max-width:100%;border-radius:8px;margin-bottom:12px;">
-  <h1>SUPER BATHLETES</h1>
-  <p>Youth athletic training and quarterly speed testing</p>
+  <img src="logo.png" alt="Superb Athletes logo">
+  <div class="hero-kicker">TRAIN. PERFORM. THRIVE.</div>
+  <h1>Unlock your athletic potential</h1>
+  <p>Building faster, stronger, more explosive athletes through professional speed, agility and performance training in West Tennessee.</p>
+  <div class="hero-btns">
+    <a class="btn" href="app/#account">Start training</a>
+    <a class="btn light" href="#programs">Our programs</a>
+    <a class="btn alt" href="app/">Open the app</a>
+  </div>
 </header>
 
+<div class="pillars">
+  <div><svg style="width:30px;height:30px;fill:#69BE28;display:block;margin:0 auto 4px" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,2V13H10V22L17,10H13L17,2H7Z"/></svg>Speed<span>Development</span></div>
+  <div><svg style="width:30px;height:30px;fill:#69BE28;display:block;margin:0 auto 4px" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5,5.5C14.59,5.5 15.5,4.58 15.5,3.5C15.5,2.38 14.59,1.5 13.5,1.5C12.39,1.5 11.5,2.38 11.5,3.5C11.5,4.58 12.39,5.5 13.5,5.5M9.89,19.38L10.89,15L13,17V23H15V15.5L12.89,13.5L13.5,10.5C14.79,12 16.79,13 19,13V11C17.09,11 15.5,10 14.69,8.58L13.69,7C13.29,6.38 12.69,6 12,6C11.69,6 11.5,6.08 11.19,6.08L6,8.28V13H8V9.58L9.79,8.88L8.19,17L3.29,16L2.89,18L9.89,19.38Z"/></svg>Agility<span>Movement</span></div>
+  <div><svg style="width:30px;height:30px;fill:#69BE28;display:block;margin:0 auto 4px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.57,14.86L22,13.43L20.57,12L17,15.57L8.43,7L12,3.43L10.57,2L9.14,3.43L7.71,2L5.57,4.14L4.14,2.71L2.71,4.14L4.14,5.57L2,7.71L3.43,9.14L2,10.57L3.43,12L7,8.43L15.57,17L12,20.57L13.43,22L14.86,20.57L16.29,22L18.43,19.86L19.86,21.29L21.29,19.86L19.86,18.43L22,16.29L20.57,14.86Z"/></svg>Power<span>Explosiveness</span></div>
+  <div><svg style="width:30px;height:30px;fill:#69BE28;display:block;margin:0 auto 4px" viewBox="0 0 24 24" aria-hidden="true"><path d="M16,11.78L20.24,4.45L21.97,5.45L16.74,14.5L10.23,10.75L5.46,19H22V21H2V3H4V17.54L9.5,8L16,11.78Z"/></svg>Performance<span>Results</span></div>
+</div>
+
+<section id="difference" style="padding-top:28px">
+  <div class="card" style="text-align:center">
+    <h2 style="margin-bottom:4px">The Superb Athletes difference</h2>
+    <p style="margin-top:0"><strong>Built for the next level.</strong> A complete athletic development system for every young athlete.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px">
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px;list-style:none"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,16A3,3 0 0,1 9,13C9,11.88 9.61,10.9 10.5,10.39L20.21,4.77L14.68,14.35C14.18,15.33 13.17,16 12,16M12,3C13.81,3 15.5,3.5 16.97,4.32L14.87,5.53C14,5.19 13,5 12,5A8,8 0 0,0 4,13C4,15.21 4.89,17.21 6.34,18.65H6.35C6.74,19.04 6.74,19.67 6.35,20.06C5.96,20.45 5.32,20.45 4.93,20.07V20.07C3.12,18.26 2,15.76 2,13A10,10 0 0,1 12,3M22,13C22,15.76 20.88,18.26 19.07,20.07V20.07C18.68,20.45 18.05,20.45 17.66,20.06C17.27,19.67 17.27,19.04 17.66,18.65V18.65C19.11,17.2 20,15.21 20,13C20,12 19.81,11 19.46,10.1L20.67,8C21.5,9.5 22,11.18 22,13Z"/></svg>Speed training</div></div>
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5,5.5C14.59,5.5 15.5,4.58 15.5,3.5C15.5,2.38 14.59,1.5 13.5,1.5C12.39,1.5 11.5,2.38 11.5,3.5C11.5,4.58 12.39,5.5 13.5,5.5M9.89,19.38L10.89,15L13,17V23H15V15.5L12.89,13.5L13.5,10.5C14.79,12 16.79,13 19,13V11C17.09,11 15.5,10 14.69,8.58L13.69,7C13.29,6.38 12.69,6 12,6C11.69,6 11.5,6.08 11.19,6.08L6,8.28V13H8V9.58L9.79,8.88L8.19,17L3.29,16L2.89,18L9.89,19.38Z"/></svg>Agility training</div></div>
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,2V13H10V22L17,10H13L17,2H7Z"/></svg>Explosive power</div></div>
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.57,14.86L22,13.43L20.57,12L17,15.57L8.43,7L12,3.43L10.57,2L9.14,3.43L7.71,2L5.57,4.14L4.14,2.71L2.71,4.14L4.14,5.57L2,7.71L3.43,9.14L2,10.57L3.43,12L7,8.43L15.57,17L12,20.57L13.43,22L14.86,20.57L16.29,22L18.43,19.86L19.86,21.29L21.29,19.86L19.86,18.43L22,16.29L20.57,14.86Z"/></svg>Strength and conditioning</div></div>
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5,1C5,3.7 6.56,6.16 9,7.32V22H11V15H13V22H15V7.31C17.44,6.16 19,3.7 19,1H17A5,5 0 0,1 12,6A5,5 0 0,1 7,1M12,1C10.89,1 10,1.89 10,3C10,4.11 10.89,5 12,5C13.11,5 14,4.11 14,3C14,1.89 13.11,1 12,1Z"/></svg>Coordination and movement</div></div>
+    </div>
+  </div>
+</section>
+
 <nav>
-  <button class="tab active" data-page="home">Home</button>
-  <button class="tab" data-page="programs">Programs and Pricing</button>
-  <button class="tab" data-page="schedule">Schedule</button>
-  <button class="tab" data-page="onsite">On-Location Testing</button>
-  <button class="tab" data-page="board">Leaderboard</button>
-  <button class="tab" data-page="account">Parent Account</button>
-  <button class="tab" data-page="signup">Sign Up and Pay</button>
-  <button class="tab hidden" data-page="admin" id="tab-admin">Admin</button>
+  <a href="#">Home</a>
+  <a href="#start">How to start</a>
+  <a href="#programs">Programs and pricing</a>
+  <a href="#tests">What we test</a>
+  <a href="#board">Leaderboard</a>
+  <a href="#shop">Shop</a>
+  <a href="#faq">FAQ</a>
+  <a href="#events">Camps and events</a>
+  <a href="#teams">Teams</a>
+  <a href="#contact">Contact</a>
+  <a href="app/#account" style="display:inline-flex;align-items:center;gap:6px"><svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7L9.6 8.4L12.2 11H2V13H12.2L9.6 15.6L11 17L16 12L11 7M20 19H12V21H20C21.1 21 22 20.1 22 19V5C22 3.9 21.1 3 20 3H12V5H20V19Z"/></svg>Log in</a>
+  <a href="app/#account" style="display:inline-flex;align-items:center;gap:6px"><svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"/></svg>Sign up</a>
 </nav>
 
 <main>
-
-  <!-- HOME -->
-  <section class="page show" id="page-home">
+  <!-- WHY, COACH, COMMUNITY -->
+  <section id="why" style="padding-top:28px">
     <div class="card">
-      <img data-image="img_home_photo" alt="" style="display:none;width:100%;max-height:320px;object-fit:cover;border-radius:10px;margin-bottom:14px;">
-      <h2 data-content="home_title">Train. Test. See where you rank.</h2>
-      <p data-content="home_intro">Super Bathletes trains kids in speed, agility, and athletic skills. Every quarter we test the basics, so athletes and parents can see real progress and how they compare.</p>
-      <p><span class="pill">NEW</span> Speed testing is open to individual kids and to whole schools or teams.</p>
+      <h2>Why Superb Athletes?</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Coach-led sessions</strong><p class="note" style="margin:6px 0 0">Kory runs the training and the speed tests himself.</p></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Real testing, real results</strong><p class="note" style="margin:6px 0 0">Every number comes from a logged test. Families choose what is shown publicly.</p></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Progress you can see</strong><p class="note" style="margin:6px 0 0">Personal records, badges and printable reports in the app.</p></div>
+      </div>
     </div>
+  </section>
+
+  <section id="coach" style="padding-top:28px">
+    <div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#69BE28,#69BE28);display:grid;place-items:center;color:#fff;font-family:Orbitron,Rajdhani,Arial,sans-serif;font-size:30px;box-shadow:0 0 18px rgba(105,190,40,.5);flex-shrink:0">KW</div>
+      <div style="flex:1;min-width:220px">
+        <h2 style="margin:0 0 4px">Meet Coach Kory</h2>
+        <p style="margin:0"><strong>Kory Wilson</strong>, owner and coach of Superb Athletes in Milan, Tennessee.</p>
+        <p class="note" style="margin:6px 0 0">Youth athletic training and speed testing across West Tennessee.</p>
+        <h3 style="margin:14px 0 4px">Coaching background</h3>
+        <ul style="margin:0 0 0 18px;padding:0">
+          <li>Camden Central High School, football WR/DB</li>
+          <li>University of Memphis, WR</li>
+          <li>Bethel University, WR and assistant WR coach</li>
+          <li>Helped Bethel University athletes become All-Americans at the collegiate level</li>
+          <li>Helped McKenzie High School athletes reach 4 state championship appearances</li>
+          <li>Helped Milan and McKenzie athletes become Mr. Football award winners and nominees</li>
+          <li>50+ athletes in West Tennessee trained to reach the collegiate level</li>
+        </ul>
+        <h3 style="margin:14px 0 4px">Athletes helped</h3>
+        <p style="margin:0"><strong>Professional:</strong> 3 athletes trained to reach the professional level, including the Indianapolis Colts and the Bay Area Panthers / San Antonio Gunslingers.</p>
+        <p style="margin:6px 0 0"><strong>Grade school and high school team training:</strong> strength and conditioning, speed development and coaching clinics at SouthSide High School (Jackson, TN), McKenzie High School, McKenzie Middle School and Milan High School.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRAMS AND PRICING -->
+  <section id="programs">
+    <div class="card">
+      <h2>Programs and pricing</h2>
+      <p>All training is <strong>one-on-one</strong>, held at <strong>Dynamix in Milan, TN</strong>. Speed testing is available anywhere in West Tennessee.</p>
+      <p>Family discount: when a second athlete from the same family joins training, they get 10% off each month. Ask Kory for the details.</p>
+      <div class="prices">
+        <div class="card price">
+          <h2>1 month</h2>
+          <p><strong>2 sessions a week:</strong> $429</p>
+          <p><strong>3 sessions a week:</strong> $599</p>
+        </div>
+        <div class="card price">
+          <h2>3 months</h2>
+          <p><strong>2 sessions a week:</strong> $1,199</p>
+          <p><strong>3 sessions a week:</strong> $1,777</p>
+        </div>
+        <div class="card price">
+          <h2>6 months</h2>
+          <p><strong>2 sessions a week:</strong> $2,399</p>
+          <p><strong>3 sessions a week:</strong> $3,399</p>
+        </div>
+        <div class="card price">
+          <h2>Speed Testing</h2>
+          <div class="amt">$100<small> / quarter</small></div>
+          <p>Full quarterly test for one athlete.</p>
+        </div>
+      </div>
+      <a class="btn" href="app/#signup">Sign up and pay</a>
+    </div>
+  </section>
+
+  <section id="pathways" style="padding-top:28px">
+    <div class="card">
+      <h2>Sport-specific training pathways</h2>
+      <p>Each pathway starts with the same speed, agility and power base, then adds the work that matters for your sport.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Base development</strong><p class="note" style="margin:6px 0 0">Movement, speed and body control for every young athlete.</p></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Field and court</strong><p class="note" style="margin:6px 0 0">Change-of-direction and reaction work for team sports.</p></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Track and speed</strong><p class="note" style="margin:6px 0 0">Start, acceleration and top-speed work, measured by the testing center.</p></div>
+      </div>
+      <p class="note" style="margin-top:10px">Ask Kory which sports are covered before you sign up.</p>
+    </div>
+  </section>
+
+  <!-- WHAT WE TEST, TOWNS, VISIT REQUEST -->
+  <section id="tests">
     <div class="card">
       <h2>What we test</h2>
-      <p data-content="home_tests">40-yard dash (with 10, 20, and 30-yard splits), broad jump, vertical jump, L-drill, and shuttle run.</p>
+      <p>40-yard dash (with 10, 20, and 30-yard splits), broad jump, vertical jump, L-drill, and shuttle run.</p>
+    </div>
+    <div class="card">
+      <h2>Speed testing across West Tennessee</h2>
+      <p>Superb Athletes can come to you for a combine test or a single test. Parents in these towns can request a visit:</p>
+      <p class="note">Milan · Jackson · Dyersburg · Union City · Humboldt · Trenton · Brownsville · Covington · Ripley · Paris · Martin · Dresden · Halls</p>
+      <p>Don't see your town? Request a visit anyway. Kory will tell you if he can come.</p>
+      <a class="btn" href="app/#onsite">Request a visit</a>
     </div>
   </section>
 
-  <!-- SHOP -->
-  <div class="card">
-    <h2>Shop Super Bathletes</h2>
-    <p class="note">Place an order below. Kory will email you to confirm and send payment instructions.</p>
-    <div id="merch-list"></div>
-    <div class="row">
-      <div><label>Item</label><select id="mo-item"></select></div>
-      <div><label>Quantity</label><input id="mo-qty" type="number" min="1" max="50" value="1"></div>
-      <div><label>Size (if it has one)</label><input id="mo-size" placeholder="e.g. Youth M, Adult L"></div>
-    </div>
-    <div class="row">
-      <div><label>Your name</label><input id="mo-name"></div>
-      <div><label>Email</label><input id="mo-email" type="email"></div>
-    </div>
-    <label>Note (optional)</label>
-    <input id="mo-note">
-    <button class="btn" id="btn-order">Place order</button>
-    <p class="msg" id="mo-msg"></p>
-  </div>
-
-  <!-- PARTNERS -->
-  <div class="card">
-    <h2>Partner discounts</h2>
-    <p class="note">Local businesses that offer Super Bathletes families a discount.</p>
-    <div id="partner-list"></div>
-  </div>
-
-  <!-- REVIEWS -->
-  <div class="card">
-    <h2>What parents say</h2>
-    <div id="review-list"></div>
-  </div>
-
-  <!-- TOWNS WE SERVE -->
-  <div class="card">
-    <h2>Speed testing across West Tennessee</h2>
-    <p>Super Bathletes can come to you for a combine test or a single test. Parents in these towns can request a visit:</p>
-    <p class="note">Milan · Jackson · Dyersburg · Union City · Humboldt · Trenton · Brownsville · Covington · Ripley · Paris · Martin · Dresden · Halls</p>
-    <p>Training is held at Dynamix in Milan, TN. Don't see your town? Request a visit anyway. Kory will tell you if he can come.</p>
-  </div>
-
-  <!-- SIGN UP FOR UPDATES -->
-  <div class="card">
-    <h2>Get updates from Super Bathletes</h2>
-    <p>Camp dates, testing days, and new programs. No spam.</p>
-    <div class="row">
-      <div><label>Your name</label><input id="lead-name"></div>
-      <div><label>Email</label><input id="lead-email" type="email"></div>
-    </div>
-    <button class="btn" id="btn-lead-signup">Sign me up</button>
-    <p class="msg" id="lead-msg"></p>
-  </div>
-
-  <!-- INSTALL ON PHONE -->
-  <div class="card">
-    <h2>Add Super Bathletes to your phone</h2>
-    <p><strong>iPhone:</strong> open this site in Safari, tap the Share button, then Add to Home Screen.</p>
-    <p><strong>Android:</strong> open this site in Chrome, tap the menu (three dots), then Install app or Add to Home screen.</p>
-  </div>
-
-  <!-- PROGRAMS -->
-  <section class="page" id="page-programs">
-    <h2>Programs and Pricing</h2>
-    <p>Training is held at <strong data-content="training_location">Dynamix in Milan, TN</strong>. Speed testing is available anywhere in <span data-content="testing_area">West Tennessee</span>.</p>
-    <p data-content="family_pricing">Family discount: when a second athlete from the same family joins training, they get 10% off each month. Ask Kory for the details.</p>
-    <div class="prices">
-      <div class="card price">
-        <h2>Training 1x per week</h2>
-        <div class="amt">$400<small> / month</small></div>
-        <p>One training session each week.</p>
-      </div>
-      <div class="card price">
-        <h2>Training 3x per week</h2>
-        <div class="amt">$500<small> / month</small></div>
-        <p>Three training sessions each week.</p>
-      </div>
-      <div class="card price">
-        <h2>Speed Testing</h2>
-        <div class="amt">$100<small> / quarter</small></div>
-        <p>Full quarterly test for one athlete. Group and school rates available.</p>
+  <section id="testing" style="padding-top:28px">
+    <div class="card">
+      <h2>Performance testing center</h2>
+      <p>Every test is logged with a date, so you can see progress over time. Results are shown on the leaderboard only when a family chooses.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px">
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:12px;text-align:center"><svg style="width:26px;height:26px;fill:#69BE28" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,2V13H10V22L17,10H13L17,2H7Z"/></svg><div><strong>40-yard dash</strong></div></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:12px;text-align:center"><svg style="width:26px;height:26px;fill:#69BE28" viewBox="0 0 24 24" aria-hidden="true"><path d="M15,20H9V12H4.16L12,4.16L19.84,12H15V20Z"/></svg><div><strong>Vertical jump</strong></div></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:12px;text-align:center"><svg style="width:26px;height:26px;fill:#69BE28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5,5.5C14.59,5.5 15.5,4.58 15.5,3.5C15.5,2.38 14.59,1.5 13.5,1.5C12.39,1.5 11.5,2.38 11.5,3.5C11.5,4.58 12.39,5.5 13.5,5.5M9.89,19.38L10.89,15L13,17V23H15V15.5L12.89,13.5L13.5,10.5C14.79,12 16.79,13 19,13V11C17.09,11 15.5,10 14.69,8.58L13.69,7C13.29,6.38 12.69,6 12,6C11.69,6 11.5,6.08 11.19,6.08L6,8.28V13H8V9.58L9.79,8.88L8.19,17L3.29,16L2.89,18L9.89,19.38Z"/></svg><div><strong>Broad jump</strong></div></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:12px;text-align:center"><svg style="width:26px;height:26px;fill:#69BE28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20A7,7 0 0,1 5,13A7,7 0 0,1 12,6A7,7 0 0,1 19,13A7,7 0 0,1 12,20M19.03,7.39L20.45,5.97C20,5.46 19.55,5 19.04,4.56L17.62,6C16.07,4.74 14.12,4 12,4A9,9 0 0,0 3,13A9,9 0 0,0 12,22C17,22 21,17.97 21,13C21,10.88 20.26,8.93 19.03,7.39M11,14H13V8H11M15,1H9V3H15V1Z"/></svg><div><strong>Shuttle run</strong></div></div>
       </div>
     </div>
   </section>
 
-  <!-- ON-LOCATION -->
-  <section class="page" id="page-onsite">
-    <h2>On-Location Testing</h2>
+  <section id="app-showcase" style="padding-top:28px">
     <div class="card">
-      <p>Kory can come to you anywhere in <span data-content="testing_area">West Tennessee</span> for a full combine test or any single test. Pick a service, tell us where you are, and Kory will reply with a quote.</p>
-      <div style="overflow-x:auto"><table id="onsite-services"></table></div>
-    </div>
-    <div class="card">
-      <h2>Request a visit</h2>
-      <p class="note">Sign in on the Parent Account tab first.</p>
-      <div class="row">
-        <div><label>Service</label><select id="on-service"></select></div>
-        <div><label>Athlete</label><select id="on-athlete"></select></div>
-        <div><label>Preferred date</label><input id="on-date" type="date"></div>
-        <div><label>Preferred time</label><input id="on-time" placeholder="Morning, or after 4 PM"></div>
+      <h2>The Superb Athletes app</h2>
+      <p>Athletes and parents use the same app to follow training:</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Athlete home</strong><p class="note" style="margin:6px 0 0">Level, XP, your test tiles and this week's workouts.</p></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Parent dashboard</strong><p class="note" style="margin:6px 0 0">Completion, results and upcoming sessions, with a printable report.</p></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Schedule</strong><p class="note" style="margin:6px 0 0">Camps, combines and team days, with registration.</p></div>
       </div>
-      <div class="row">
-        <div><label>City</label><input id="on-city"></div>
-        <div><label>Address or field (optional)</label><input id="on-address"></div>
-      </div>
-      <label>Notes</label>
-      <input id="on-notes" placeholder="Anything Kory should know">
-      <button class="btn" id="btn-send-request">Send request</button>
-      <p class="msg" id="on-msg"></p>
-    </div>
-    <div class="card">
-      <h2>My requests</h2>
-      <div style="overflow-x:auto"><table id="onsite-mine"></table></div>
+      <p style="margin-top:12px"><a class="btn" href="app/#account">Open the app</a></p>
     </div>
   </section>
 
-  <!-- SCHEDULE -->
-  <section class="page" id="page-schedule">
-    <h2>Schedule</h2>
+  <!-- LEADERBOARD -->
+  <section id="board">
     <div class="card">
-      <p class="note">Sign in on the Parent Account tab to book a session for your athlete. Spots are first come, first served.</p>
-      <div style="overflow-x:auto"><table id="schedule-table"></table></div>
-      <p class="note" id="schedule-msg"></p>
-    </div>
-  </section>
-
-  <!-- LEADERBOARD (public) -->
-  <section class="page" id="page-board">
-    <h2>Leaderboard</h2>
-    <div class="card">
+      <h2>Leaderboard</h2>
       <p class="note">Only athletes whose parents chose to be shown appear here. Names show first name and last initial only.</p>
       <div class="row">
         <div><label>Show age group</label>
-          <select id="b-age"><option value="all">All ages</option><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option></select></div>
+          <select id="w-b-age"><option value="all">All ages</option><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option></select></div>
         <div><label>Sort by</label>
-          <select id="b-sort">
+          <select id="w-b-sort">
             <option value="overall">Overall score</option>
             <option value="f40">40-yard time</option>
             <option value="broad">Broad jump</option>
@@ -226,493 +288,184 @@
             <option value="ldrill">L-drill</option>
             <option value="shuttle">Shuttle run</option>
           </select></div>
-      </div>
-      <div class="row">
         <div><label>Show sport</label>
-          <select id="b-sport"><option value="all">All sports</option><option>Football</option><option>Basketball</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Track</option><option>Volleyball</option><option>Other</option><option>Not set</option></select></div>
+          <select id="w-b-sport"><option value="all">All sports</option><option>Football</option><option>Basketball</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Track</option><option>Volleyball</option><option>Other</option><option>Not set</option></select></div>
+        <div><label>Show town</label>
+          <select id="w-b-town"><option value="all">All towns</option><option>Milan</option><option>Jackson</option><option>Dyersburg</option><option>Humboldt</option><option>Union City</option><option>Camden</option><option>Paris</option><option>McKenzie</option><option>Other</option></select></div>
       </div>
       <p class="note">Scores: each event gets 0 to 100 points, where 100 is the best result in the same age group. Overall is the average of the events tested.</p>
-      <div style="overflow-x:auto"><table id="board-table"></table></div>
-      <p class="note" id="board-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Season awards</h2>
-      <p class="note">The top three in each age group for the dates you pick. Only athletes shown on the leaderboard are included.</p>
-      <div class="row">
-        <div><label>From</label><input id="aw-from" type="date"></div>
-        <div><label>To</label><input id="aw-to" type="date"></div>
-        <div><label>Sport</label>
-          <select id="aw-sport"><option value="all">All sports</option><option>Football</option><option>Basketball</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Track</option><option>Volleyball</option><option>Other</option><option>Not set</option></select></div>
-      </div>
-      <button class="btn" id="btn-awards">Show winners</button>
-      <div style="overflow-x:auto"><table id="awards-table"></table></div>
-      <p class="note" id="aw-msg"></p>
+      <div style="overflow-x:auto"><table id="w-board-table"></table></div>
+      <p class="note" id="w-board-msg"></p>
     </div>
   </section>
 
-  <!-- PARENT ACCOUNT -->
-  <section class="page" id="page-account">
-    <h2>Parent Account</h2>
-
-    <!-- signed out -->
-    <div class="card" id="auth-box">
-      <p>Parents sign in here to add your athletes and enter their speed test results.</p>
-      <div class="row">
-        <div><label>Email</label><input id="a-email" type="email" autocomplete="email"></div>
-        <div><label>Password (at least 6 characters)</label><input id="a-pass" type="password" autocomplete="current-password"></div>
-      </div>
-      <button class="btn" id="btn-signin">Sign in</button>
-      <button class="btn alt" id="btn-signup">Create account</button>
-      <p class="msg" id="auth-msg"></p>
-    </div>
-
-    <!-- signed in -->
-    <div id="app-box" class="hidden">
-      <div class="card">
-        <p>Signed in as <strong id="who"></strong>. <button class="btn alt" id="btn-signout">Sign out</button></p>
-      </div>
-
-      <div class="card">
-        <h2>Add an athlete</h2>
-        <div class="row">
-          <div><label>First name</label><input id="n-first"></div>
-          <div><label>Last initial</label><input id="n-initial" maxlength="1"></div>
-          <div><label>Age group</label>
-            <select id="n-age"><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option></select></div>
-          <div><label>Sport</label>
-            <select id="n-sport"><option>Not set</option><option>Football</option><option>Basketball</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Track</option><option>Volleyball</option><option>Other</option></select></div>
-        </div>
-        <label class="check"><input type="checkbox" id="n-show"> Show my athlete on the public leaderboard</label>
-        <button class="btn" id="btn-add-athlete">Add athlete</button>
-        <p class="msg" id="athlete-msg"></p>
-      </div>
-
-      <div class="card">
-        <h2>My athletes</h2>
-        <div style="overflow-x:auto"><table id="athlete-table"></table></div>
-      </div>
-
-      <div class="card">
-        <h2>Enter a speed test result</h2>
-        <p class="note">Times in seconds (example 4.62). Leave blank if not tested.</p>
-        <div class="row">
-          <div><label>Athlete</label><select id="r-athlete"></select></div>
-          <div><label>Test date</label><input id="r-date" type="date"></div>
-        </div>
-        <div class="row">
-          <div><label>40-yard (s)</label><input id="r-40" type="number" step="0.01"></div>
-          <div><label>10-yard split (s)</label><input id="r-10" type="number" step="0.01"></div>
-          <div><label>20-yard split (s)</label><input id="r-20" type="number" step="0.01"></div>
-          <div><label>30-yard split (s)</label><input id="r-30" type="number" step="0.01"></div>
-        </div>
-        <div class="row">
-          <div><label>Broad jump (in)</label><input id="r-broad" type="number" step="0.5"></div>
-          <div><label>Vertical (in)</label><input id="r-vert" type="number" step="0.5"></div>
-          <div><label>L-drill (s)</label><input id="r-ldrill" type="number" step="0.01"></div>
-          <div><label>Shuttle (s)</label><input id="r-shuttle" type="number" step="0.01"></div>
-        </div>
-        <button class="btn" id="btn-save-result">Save result</button>
-        <p class="msg" id="result-msg"></p>
-      </div>
-
-      <div class="card">
-        <h2>Waiver</h2>
-        <p class="note">Every athlete needs a signed waiver before they can book a session or a visit.</p>
-        <div id="waiver-status" style="overflow-x:auto;"></div>
-        <div class="row" style="margin-top:10px;">
-          <div><label>Athlete</label><select id="wv-athlete"></select></div>
-          <div><label>Parent or guardian full name</label><input id="wv-name" placeholder="Full name, as a signature"></div>
-        </div>
-        <div id="wv-text" style="max-height:180px;overflow-y:auto;background:#f5f7fa;padding:12px;border-radius:8px;font-size:14px;margin-top:10px;">
-          I understand that speed, agility, and athletic training involve physical effort and some risk of injury. I confirm that my child is in good health to take part, that I will tell Super Bathletes about any medical condition, and that I release Super Bathletes and its coaches from liability except where the law does not allow it. [Lawyer: replace with the approved waiver text.]
-        </div>
-        <label class="check"><input type="checkbox" id="wv-agree"> I have read and agree to this waiver</label>
-        <button class="btn" id="btn-sign-waiver">Sign waiver</button>
-        <p class="msg" id="wv-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Progress and results</h2>
-        <div class="row">
-          <div><label>Athlete</label><select id="res-athlete"></select></div>
-        </div>
-        <div id="res-pbs" class="note" style="margin-top:8px;"></div>
-        <div id="res-chart" style="margin-top:10px;"></div>
-        <div style="overflow-x:auto"><table id="res-table"></table></div>
-        <button class="btn alt" id="btn-result-card">Make result card (latest test)</button>
-        <button class="btn alt" id="btn-recruit-report">Recruiting report</button>
-        <p class="msg" id="res-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Invite friends and gift cards</h2>
-        <p>Your friend code: <strong id="my-code">...</strong></p>
-        <p class="note">Share this link: <span id="my-link"></span><br><span id="ref-count"></span></p>
-        <label>Gift card code</label>
-        <input id="gc-code" placeholder="Enter a gift card code">
-        <button class="btn alt" id="btn-redeem-gc">Redeem gift card</button>
-        <label class="check"><input type="checkbox" id="rem-ok" checked> Email me session and workout reminders</label>
-        <button class="btn alt" id="btn-save-reminders">Save reminder choice</button>
-        <p class="msg" id="grow-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Goals</h2>
-        <p class="note">Set a target for one of your athletes. Their best result is checked against it.</p>
-        <div class="row">
-          <div><label>Athlete</label><select id="gl-athlete"></select></div>
-          <div><label>Measure</label>
-            <select id="gl-metric">
-              <option value="f40">40-yard time (lower is better)</option>
-              <option value="ldrill">L-drill (lower is better)</option>
-              <option value="shuttle">Shuttle (lower is better)</option>
-              <option value="broad">Broad jump, inches (higher is better)</option>
-              <option value="vert">Vertical, inches (higher is better)</option>
-            </select>
-          </div>
-          <div><label>Target</label><input id="gl-target" type="number" step="0.01" min="0"></div>
-          <div><label>By date (optional)</label><input id="gl-due" type="date"></div>
-        </div>
-        <button class="btn" id="btn-goal">Save goal</button>
-        <div style="overflow-x:auto"><div id="goal-list"></div></div>
-        <p class="msg" id="gl-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Coach notes</h2>
-        <div id="notes-list"></div>
-      </div>
-      <div class="card">
-        <h2>Video form check</h2>
-        <p class="note">Paste a link to a short video of your athlete (YouTube, Google Drive, or Dropbox). Kory replies here. He will confirm any price before he reviews it.</p>
-        <div class="row">
-          <div><label>Athlete</label><select id="fc-athlete"></select></div>
-          <div><label>Video link</label><input id="fc-link" placeholder="https://"></div>
-        </div>
-        <label>What should Kory look at?</label>
-        <input id="fc-note">
-        <button class="btn" id="btn-form-check">Send for review</button>
-        <div id="fc-list"></div>
-        <p class="msg" id="fc-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Leave a review</h2>
-        <p class="note">Kory reads each review before it shows on the home page.</p>
-        <label>Name to show (first name and last initial)</label>
-        <input id="rv-name">
-        <label>Your review</label>
-        <textarea id="rv-body" rows="4" style="width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;"></textarea>
-        <button class="btn" id="btn-review">Send review</button>
-        <p class="msg" id="rv-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Session packs</h2>
-        <p class="note">A pack gives you several sessions at once. Request one below, and Kory will send you an invoice.</p>
-        <div id="pack-list"></div>
-        <div class="row">
-          <div><label>Pack</label><select id="pk-pack"></select></div>
-          <div><label>Athlete</label><select id="pk-athlete"></select></div>
-        </div>
-        <button class="btn" id="btn-request-pack">Request this pack</button>
-        <p class="msg" id="pk-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Invoices and receipts</h2>
-        <p class="note">Pay open invoices with Venmo @superb_is. Kory marks them paid when he gets your payment.</p>
-        <div style="overflow-x:auto"><table id="invoice-table"></table></div>
-        <p class="msg" id="inv-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Messages with Kory</h2>
-        <div id="msg-thread" style="max-height:320px;overflow-y:auto;"></div>
-        <label>Your message</label>
-        <input id="msg-body" placeholder="Write a message to Kory">
-        <button class="btn" id="btn-send-msg">Send</button>
-        <p class="msg" id="msg-msg"></p>
-      </div>
-      <div class="card">
-        <h2>Workouts</h2>
-        <p class="note">Workouts your coach assigns to your athletes. Tick Done when finished, and add any notes.</p>
-        <div style="overflow-x:auto"><table id="workout-table"></table></div>
-        <p class="msg" id="workout-msg"></p>
-      </div>
+  <!-- CAMPS AND EVENTS (published by Kory) -->
+  <section id="events">
+    <div class="card">
+      <h2>Camps, combines and events</h2>
+      <p>Upcoming dates from Superb Athletes. To register, sign in to the app under My Account.</p>
+      <div id="event-list"><p class="note">Loading events...</p></div>
     </div>
   </section>
 
-  <!-- ADMIN (only visible to admins) -->
-  <section class="page" id="page-admin">
-    <h2>Admin</h2>
+  <!-- SHOP, PARTNERS, REVIEWS -->
+  <section id="shop">
     <div class="card">
-      <h2>Schedule sessions</h2>
+      <h2>Shop Superb Athletes</h2>
+      <p class="note">Place an order below. Kory will email you to confirm and send payment instructions.</p>
+      <div id="merch-list"></div>
       <div class="row">
-        <div><label>Title</label><input id="as-title" placeholder="Speed testing, Saturday"></div>
-        <div><label>Starts</label><input id="as-start" type="datetime-local"></div>
-        <div><label>Ends</label><input id="as-end" type="datetime-local"></div>
-        <div><label>Location</label><input id="as-location"></div>
-        <div><label>Spots</label><input id="as-capacity" type="number" min="1" value="10"></div>
-        <div><label>Type</label><select id="as-kind"><option value="session">Training session</option><option value="camp">Camp</option></select></div>
-        <div><label>Price ($, 0 for free)</label><input id="as-price" type="number" min="0" step="0.01" value="0"></div>
+        <div><label>Item</label><select id="mo-item"></select></div>
+        <div><label>Quantity</label><input id="mo-qty" type="number" min="1" max="50" value="1"></div>
+        <div><label>Size (if it has one)</label><input id="mo-size" placeholder="e.g. Youth M, Adult L"></div>
       </div>
-      <button class="btn" id="btn-add-session">Add session</button>
-      <div style="overflow-x:auto"><table id="admin-sessions"></table></div>
-    </div>
-    <div class="card">
-      <h2>Workouts</h2>
       <div class="row">
-        <div><label>Title</label><input id="aw-title"></div>
-        <div><label>Details</label><input id="aw-details"></div>
+        <div><label>Your name</label><input id="mo-name"></div>
+        <div><label>Email</label><input id="mo-email" type="email"></div>
       </div>
-      <button class="btn" id="btn-add-workout">Add workout</button>
-      <div style="overflow-x:auto"><table id="admin-workouts"></table></div>
-    </div>
-    <div class="card">
-      <h2>Assign a workout</h2>
-      <div class="row">
-        <div><label>Athlete</label><select id="aa-athlete"></select></div>
-        <div><label>Workout</label><select id="aa-workout"></select></div>
-        <div><label>Date</label><input id="aa-date" type="date"></div>
-      </div>
-      <button class="btn" id="btn-assign">Assign</button>
-      <div style="overflow-x:auto"><table id="admin-assignments"></table></div>
-    </div>
-    <div class="card">
-      <h2>Athletes</h2>
-      <div style="overflow-x:auto"><table id="admin-athletes"></table></div>
-    </div>
-    <div class="card">
-      <h2>Memberships</h2>
-      <div style="overflow-x:auto"><table id="admin-memberships"></table></div>
-    </div>
-    <div class="card">
-      <h2>On-location requests</h2>
-      <p class="note">Set the quote (in dollars), change the status, and add a note for the parent. Parents see the status and quote.</p>
-      <div style="overflow-x:auto"><table id="admin-requests"></table></div>
-      <p class="msg" id="req-msg"></p>
-    </div>
-    <div class="card">
-      <h2>On-location prices</h2>
-      <p class="note">Set a price in dollars. Leave it at 0 to show "Quote" instead.</p>
-      <div style="overflow-x:auto"><table id="admin-services"></table></div>
-      <p class="msg" id="svc-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Attendance and waitlist</h2>
-      <label>Session</label>
-      <select id="att-session"></select>
-      <div style="overflow-x:auto"><table id="admin-attendance"></table></div>
-      <h2 style="margin-top:18px;">Waitlist</h2>
-      <div style="overflow-x:auto"><table id="admin-waitlist"></table></div>
-    </div>
-    <div class="card">
-      <h2>Shop items and orders</h2>
-      <div class="row">
-        <div><label>Item name</label><input id="mi-name"></div>
-        <div><label>Price ($)</label><input id="mi-price" type="number" min="0" step="0.01"></div>
-        <div><label>Description</label><input id="mi-desc"></div>
-      </div>
-      <button class="btn" id="btn-add-merch">Add item</button>
-      <div style="overflow-x:auto"><table id="admin-merch"></table></div>
-      <h2 style="margin-top:14px;">Orders</h2>
-      <div style="overflow-x:auto"><table id="admin-orders"></table></div>
-      <p class="msg" id="mi-msg"></p>
+      <label>Note (optional)</label>
+      <input id="mo-note">
+      <button class="btn" id="btn-order">Place order</button>
+      <p class="msg" id="mo-msg"></p>
     </div>
     <div class="card">
       <h2>Partner discounts</h2>
-      <div class="row">
-        <div><label>Business name</label><input id="pt-name"></div>
-        <div><label>Offer</label><input id="pt-offer" placeholder="e.g. 10% off oil change"></div>
-        <div><label>Website (optional)</label><input id="pt-web" placeholder="https://"></div>
-      </div>
-      <button class="btn" id="btn-add-partner">Add partner</button>
-      <div style="overflow-x:auto"><table id="admin-partners"></table></div>
-      <p class="msg" id="pt-msg"></p>
+      <p class="note">Local businesses that offer Superb Athletes families a discount.</p>
+      <div id="partner-list"></div>
     </div>
     <div class="card">
-      <h2>Parent reviews</h2>
-      <p class="note">Approve a review to show it on the home page.</p>
-      <div style="overflow-x:auto"><table id="admin-reviews"></table></div>
+      <h2>What parents say</h2>
+      <div id="review-list"></div>
     </div>
-    <div class="card">
-      <h2>Video form checks</h2>
-      <div id="admin-checks"></div>
-    </div>
-    <div class="card">
-      <h2>Coach notes</h2>
-      <label>Athlete</label>
-      <select id="cn-athlete"></select>
-      <label>Note (the parent sees this on their account)</label>
-      <textarea id="cn-note" rows="3" style="width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;"></textarea>
-      <button class="btn" id="btn-add-note">Save note</button>
-      <p class="msg" id="cn-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Print a sign-up sign</h2>
-      <p class="note">Opens a printable page with a QR code for the sign-up page. Print it and post it at Dynamix.</p>
-      <button class="btn alt" id="btn-qr">Open QR sign</button>
-    </div>
-    <div class="card">
-      <h2>More downloads</h2>
-      <p class="note">Spreadsheets you can open in Excel or Google Sheets.</p>
-      <button class="btn alt" data-export="athletes">Download athletes</button>
-      <button class="btn alt" data-export="merch_orders">Download shop orders</button>
-      <button class="btn alt" data-export="reviews">Download reviews</button>
-      <button class="btn alt" data-export="form_checks">Download video checks</button>
-      <button class="btn alt" data-export="partners">Download partners</button>
-    </div>
-    <div class="card">
-      <h2>Invoices</h2>
-      <p class="note">Create an invoice, then mark it paid when the money arrives. Card payments can be added once Stripe is connected.</p>
-      <div class="row">
-        <div><label>Athlete</label><select id="iv-athlete"></select></div>
-        <div><label>Description</label><input id="iv-desc" placeholder="e.g. Monthly training, March"></div>
-        <div><label>Amount ($)</label><input id="iv-amt" type="number" min="0.01" step="0.01"></div>
-        <div><label>Due date</label><input id="iv-due" type="date"></div>
-        <div><label>Pack sessions added when paid</label><input id="iv-pack" type="number" min="0" value="0"></div>
-      </div>
-      <button class="btn" id="btn-make-invoice">Create invoice</button>
-      <div style="overflow-x:auto"><table id="admin-invoices"></table></div>
-      <p class="msg" id="iv-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Session packs</h2>
-      <div class="row">
-        <div><label>Pack name</label><input id="pk-name"></div>
-        <div><label>Sessions</label><input id="pk-sessions" type="number" min="1" value="10"></div>
-        <div><label>Price ($)</label><input id="pk-price" type="number" min="0" step="0.01"></div>
-      </div>
-      <button class="btn" id="btn-add-pack">Add pack</button>
-      <div style="overflow-x:auto"><table id="admin-packs"></table></div>
-      <h2 style="margin-top:14px;">Pack requests from parents</h2>
-      <div style="overflow-x:auto"><table id="admin-pack-requests"></table></div>
-      <p class="msg" id="pk-admin-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Gift cards</h2>
-      <div class="row">
-        <div><label>Amount ($)</label><input id="gc-amt" type="number" min="1" step="1" value="100"></div>
-        <div><label>Note (who it's for)</label><input id="gc-note"></div>
-      </div>
-      <button class="btn" id="btn-make-gc">Make gift card</button>
-      <div style="overflow-x:auto"><table id="admin-giftcards"></table></div>
-      <p class="msg" id="gc-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Send an update email</h2>
-      <p class="note">Sends to everyone who signed up on the home page. Each email includes a line to reply if they want to be removed.</p>
-      <label>Subject</label>
-      <input id="nl-subject">
-      <label>Message</label>
-      <textarea id="nl-body" rows="6" style="width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;"></textarea>
-      <button class="btn" id="btn-send-news">Send update</button>
-      <p class="msg" id="nl-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Sign-ups and exports</h2>
-      <p class="note">Email sign-ups from the home page, and downloads you can open in Excel or Google Sheets.</p>
-      <div style="overflow-x:auto"><table id="admin-leads"></table></div>
-      <button class="btn alt" data-export="memberships">Download memberships</button>
-      <button class="btn alt" data-export="bookings">Download bookings</button>
-      <button class="btn alt" data-export="waivers">Download waivers</button>
-      <button class="btn alt" data-export="leads">Download sign-ups</button>
-      <p class="msg" id="exp-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Messages</h2>
-      <label>Family</label>
-      <select id="am-parent"></select>
-      <div id="am-thread" style="max-height:320px;overflow-y:auto;margin-top:10px;"></div>
-      <label>Reply</label>
-      <input id="am-body" placeholder="Write a reply">
-      <button class="btn" id="btn-am-send">Send reply</button>
-      <p class="msg" id="am-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Workout videos</h2>
-      <p class="note">Paste a link to a video (YouTube, Instagram, or any web address) and attach it to a workout.</p>
-      <div class="row">
-        <div><label>Workout</label><select id="av-workout"></select></div>
-        <div><label>Video title</label><input id="av-title"></div>
-        <div><label>Link</label><input id="av-url" placeholder="https://"></div>
-      </div>
-      <button class="btn" id="btn-add-video">Add video</button>
-      <div style="overflow-x:auto"><table id="admin-videos"></table></div>
-    </div>
-    <div class="card">
-      <h2>Programs</h2>
-      <p class="note">A program is a set of workouts on day 1, 2, 3 and so on. Assigning it to an athlete spreads the workouts over the days from the start date.</p>
-      <div class="row">
-        <div><label>Program name</label><input id="ap-title"></div>
-        <div><label>Description</label><input id="ap-desc"></div>
-      </div>
-      <button class="btn" id="btn-add-program">Create program</button>
-      <div class="row" style="margin-top:14px;">
-        <div><label>Program</label><select id="ap-program"></select></div>
-        <div><label>Workout</label><select id="ap-workout"></select></div>
-        <div><label>Day number</label><input id="ap-day" type="number" min="1" value="1"></div>
-      </div>
-      <button class="btn alt" id="btn-add-program-day">Add workout to program</button>
-      <div style="overflow-x:auto"><table id="admin-programs"></table></div>
-      <div class="row" style="margin-top:14px;">
-        <div><label>Program to assign</label><select id="pa-program"></select></div>
-        <div><label>Athlete</label><select id="pa-athlete"></select></div>
-        <div><label>Start date</label><input id="pa-start" type="date"></div>
-      </div>
-      <button class="btn" id="btn-assign-program">Assign program</button>
-      <p class="msg" id="prog-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Pictures</h2>
-      <p class="note">Upload the logo or a home page photo. JPG, PNG or WebP, under 5 MB. Changes show on the site right away.</p>
-      <label>Where it goes</label>
-      <select id="pic-key"><option value="img_logo">Logo (top of every page)</option><option value="img_home_photo">Home page photo</option></select>
-      <label>Picture</label>
-      <input id="pic-file" type="file" accept="image/jpeg,image/png,image/webp">
-      <button class="btn" id="btn-upload-pic">Upload picture</button>
-      <div id="pic-current" class="row" style="margin-top:14px;"></div>
-      <p class="msg" id="pic-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Website text</h2>
-      <p class="note">Edit the wording on the public pages, then click Save. Changes show on the site right away. Prices are not here, because they must match Stripe. Plain text only.</p>
-      <div id="content-editor"></div>
-      <p class="msg" id="content-msg"></p>
-    </div>
-    <p class="msg" id="admin-msg"></p>
   </section>
 
-  <!-- SIGN UP -->
-  <section class="page" id="page-signup">
-    <h2>Sign Up and Pay</h2>
+  <!-- UPDATES -->
+  <section>
     <div class="card">
-      <p data-content="signup_intro">Sign in on the Parent Account tab first, then pick the athlete and the plan. Payment is handled securely by Stripe.</p>
-      <label>Athlete</label>
-      <select id="pay-athlete"></select>
-    </div>
-    <div class="prices" id="pay-plans">
-      <div class="card price">
-        <h2>Training 1x per week</h2>
-        <div class="amt">$400<small> / month</small></div>
-        <p>Billed monthly until you cancel.</p>
-        <button class="btn" data-pay="train_1x">Sign up and pay</button>
+      <h2>Get updates from Superb Athletes</h2>
+      <p>Camp dates, testing days, and new programs. No spam.</p>
+      <div class="row">
+        <div><label>Your name</label><input id="lead-name"></div>
+        <div><label>Email</label><input id="lead-email" type="email"></div>
       </div>
-      <div class="card price">
-        <h2>Training 3x per week</h2>
-        <div class="amt">$500<small> / month</small></div>
-        <p>Billed monthly until you cancel.</p>
-        <button class="btn" data-pay="train_3x">Sign up and pay</button>
-      </div>
-      <div class="card price">
-        <h2>Speed Testing</h2>
-        <div class="amt">$100<small> / quarter</small></div>
-        <p>One quarterly test for one athlete.</p>
-        <button class="btn" data-pay="speed_test">Pay for testing</button>
-      </div>
-    </div>
-    <div class="card">
-      <p class="msg" id="pay-msg"></p>
-      <p class="note">Prefer Venmo for a one-time payment? Send it to <strong data-content="venmo_handle">@superb_is</strong>. Questions: <span data-content="contact_email">Korywilson@superbathletes.org</span></p>
+      <button class="btn" id="btn-lead-signup">Sign me up</button>
+      <p class="msg" id="lead-msg"></p>
     </div>
   </section>
+
+  <!-- TRACK PROGRESS -->
+  <section id="progress">
+    <div class="card">
+      <h2>Track your progress</h2>
+      <p>See real results. Reach new goals. Earn achievements.</p>
+      <div class="track">
+        <div><svg style="width:20px;height:20px;fill:#69BE28;vertical-align:-4px;margin-right:6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20,2H4V4L9.81,8.36C6.14,9.57 4.14,13.53 5.35,17.2C6.56,20.87 10.5,22.87 14.19,21.66C17.86,20.45 19.86,16.5 18.65,12.82C17.95,10.71 16.3,9.05 14.19,8.36L20,4V2M14.94,19.5L12,17.78L9.06,19.5L9.84,16.17L7.25,13.93L10.66,13.64L12,10.5L13.34,13.64L16.75,13.93L14.16,16.17L14.94,19.5Z"/></svg>Personal records</div>
+        <div><svg style="width:20px;height:20px;fill:#69BE28;vertical-align:-4px;margin-right:6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2C17.1 2 16 3 16 4H8C8 3 6.9 2 6 2H2V11C2 12 3 13 4 13H6.2C6.6 15 7.9 16.7 11 17V19.08C8 19.54 8 22 8 22H16C16 22 16 19.54 13 19.08V17C16.1 16.7 17.4 15 17.8 13H20C21 13 22 12 22 11V2H18M6 11H4V4H6V11M20 11H18V4H20V11Z"/></svg>Achievement badges</div>
+        <div><svg style="width:20px;height:20px;fill:#69BE28;vertical-align:-4px;margin-right:6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M16,11.78L20.24,4.45L21.97,5.45L16.74,14.5L10.23,10.75L5.46,19H22V21H2V3H4V17.54L9.5,8L16,11.78Z"/></svg>Growth charts</div>
+        <div><svg style="width:20px;height:20px;fill:#69BE28;vertical-align:-4px;margin-right:6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2M18 20H6V4H13V9H18V20M9 13V19H7V13H9M15 15V19H17V15H15M11 11V19H13V11H11Z"/></svg>Performance reports</div>
+      </div>
+      <a class="btn" href="app/#account">Join the Superb Athletes family</a>
+    </div>
+  </section>
+
+  <section id="community" style="padding-top:28px">
+    <div class="card">
+      <h2>Your athletic community</h2>
+      <p>Athletes and families training, testing and growing together across West Tennessee.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0">
+        <a href="#events" style="text-decoration:none;color:inherit;border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Camps and combines</strong><p class="note" style="margin:6px 0 0">See the upcoming dates.</p></a>
+        <a href="#board" style="text-decoration:none;color:inherit;border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Leaderboard</strong><p class="note" style="margin:6px 0 0">See who is leading, by age group.</p></a>
+        <a href="app/#account" style="text-decoration:none;color:inherit;border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Join the family</strong><p class="note" style="margin:6px 0 0">Make an account and add your athlete.</p></a>
+      </div>
+      <h3 style="margin:12px 0 6px">Athlete spotlight</h3>
+      <div id="spotlight" style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><p class="note">Loading...</p></div>
+      <h3 style="margin:16px 0 6px">From families</h3>
+      <div id="community-reviews"><p class="note">Loading...</p></div>
+    </div>
+  </section>
+
+  <!-- TEAMS -->
+  <section id="teams">
+    <div class="card">
+      <h2>Bring Superb Athletes to your team</h2>
+      <p>Coaches and program leaders: tell us about your group and we will get back to you with options.</p>
+      <div class="row">
+        <div><label>Organization or team</label><input id="pi-org"></div>
+        <div><label>Your name</label><input id="pi-name"></div>
+        <div><label>Email</label><input id="pi-email" type="email"></div>
+        <div><label>Phone (optional)</label><input id="pi-phone"></div>
+        <div><label>City</label><input id="pi-city"></div>
+        <div><label>Sport</label><input id="pi-sport"></div>
+      </div>
+      <label>What do you need?</label>
+      <select id="pi-type">
+        <option value="team_testing">Speed testing for a team</option>
+        <option value="preseason">Preseason training</option>
+        <option value="conditioning">Conditioning</option>
+        <option value="on_location_day">On-location testing day</option>
+        <option value="other">Something else</option>
+      </select>
+      <label>Details (optional)</label>
+      <input id="pi-details">
+      <button class="btn" id="btn-partner-send">Send inquiry</button>
+      <p class="msg" id="pi-msg"></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="card">
+      <h2>Questions</h2>
+      <p><strong>Who can sign up?</strong> Athletes 13 and older can make their own account. A parent or guardian makes the account for a child under 13.</p>
+      <p><strong>Do I need an account to see the leaderboard?</strong> No. Anyone can see it here.</p>
+      <p><strong>Where do I book and pay?</strong> In the app, under Schedule and Sign Up and Pay.</p>
+      <p><strong>Can Kory come to me?</strong> Yes, for speed testing anywhere in West Tennessee. Request a visit in the app.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="card">
+      <h2>Contact</h2>
+      <p>Email: <strong>Korywilson@superbathletes.org</strong></p>
+      <p>Venmo for a one-time payment: <strong>@superb_is</strong></p>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="card">
+      <h2>Train. Test. See where you rank.</h2>
+      <p>Superb Athletes trains kids in speed, agility, and athletic skills. Every quarter we test the basics, so athletes and parents can see real progress and how they compare. Speed testing is open to individual kids and to whole schools or teams.</p>
+      <h2>How to get started</h2>
+      <ol>
+        <li><strong>Sign up.</strong> Create a free account in the app and add your athlete. Athletes 13 and older can sign up on their own. Parents can sign up for kids under 13.</li>
+        <li><strong>Pick a plan</strong> on Sign Up and Pay, or book a session on the Schedule.</li>
+        <li><strong>Use the app</strong> to see results, goals, invoices, and session packs.</li>
+      </ol>
+      <p class="note">Booking, results, and billing all happen inside the app.</p>
+      <a class="btn" href="app/#account">Sign up</a>
+      <a class="btn alt" href="app/#account">Log in</a>
+    </div>
+  </section>
+
+  <!-- START TRAINING TODAY -->
+  <section id="cta" style="padding-top:28px"><div class="card" style="text-align:center"><h2>START TRAINING TODAY</h2><p>Make an account, add your athlete and book the first session.</p><a class="btn" href="app/#account">Start training today</a></div></section>
 
 </main>
 
-<footer data-content="footer_text">Super Bathletes. Kids' results are shown only when a parent turns that on.</footer>
+<footer>
+  <p style="margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap"><svg style="width:20px;height:20px;fill:#69BE28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"/></svg><strong>Serving West Tennessee</strong> · <a href="app/#onsite" style="color:#69BE28">Request a visit</a></p>
+  Superb Athletes. Kids' results are shown only when a parent turns that on.
+</footer>
+
+<style>
+  .sticky-cta { display:none; }
+  @media (max-width:768px) {
+    .sticky-cta { display:block; position:fixed; left:12px; right:12px; bottom:12px; z-index:90; text-align:center; padding:14px; border-radius:12px; background:linear-gradient(90deg,#69BE28,#69BE28); color:#002244; font-family:Rajdhani, Arial, sans-serif; font-weight:700; font-size:18px; text-transform:uppercase; letter-spacing:.5px; text-decoration:none; box-shadow:0 0 18px rgba(105,190,40,.5); }
+    body { padding-bottom:84px; }
+  }
+</style>
+<a class="sticky-cta" href="app/#account">Start training today</a>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -724,1238 +477,14 @@
     { key: "f40", lower: true }, { key: "broad", lower: false }, { key: "vert", lower: false },
     { key: "ldrill", lower: true }, { key: "shuttle", lower: true }
   ];
-  var athletes = [];
 
   function $(id) { return document.getElementById(id); }
   function setMsg(id, text, ok) { var el = $(id); el.textContent = text; el.className = "msg " + (ok ? "good" : "bad"); }
-  function num(id) { var v = $(id).value; return v === "" ? null : Number(v); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function fmt(v, d) { return v == null ? "-" : Number(v).toFixed(d); }
 
-  // Tabs
-  document.querySelectorAll(".tab").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.querySelectorAll(".tab").forEach(function (b) { b.classList.remove("active"); });
-      document.querySelectorAll("section.page").forEach(function (s) { s.classList.remove("show"); });
-      btn.classList.add("active");
-      $("page-" + btn.dataset.page).classList.add("show");
-      if (btn.dataset.page === "board") loadBoard();
-      if (btn.dataset.page === "schedule") loadSchedule();
-      if (btn.dataset.page === "signup") loadPayAthletes();
-      if (btn.dataset.page === "admin") loadAdmin();
-      if (btn.dataset.page === "onsite") loadOnsite();
-    });
-  });
-
-  // ----- Auth -----
-  async function signUp() {
-    var email = $("a-email").value.trim(), pass = $("a-pass").value;
-    if (!email || pass.length < 6) { setMsg("auth-msg", "Enter an email and a password of at least 6 characters.", false); return; }
-    var r = await sb.auth.signUp({ email: email, password: pass });
-    if (r.error) { setMsg("auth-msg", r.error.message, false); return; }
-    setMsg("auth-msg", "Account created. Check your email to confirm it, then sign in.", true);
-  }
-  async function signIn() {
-    var r = await sb.auth.signInWithPassword({ email: $("a-email").value.trim(), password: $("a-pass").value });
-    if (r.error) { setMsg("auth-msg", r.error.message, false); return; }
-    showApp(r.data.user);
-  }
-  async function signOut() { await sb.auth.signOut(); showAuth(); }
-
-  function showApp(user) {
-    $("auth-box").classList.add("hidden");
-    $("app-box").classList.remove("hidden");
-    $("who").textContent = user.email;
-    $("r-date").value = new Date().toISOString().slice(0, 10);
-    loadAthletes();
-    loadWorkouts();
-    loadWaivers();
-    loadResultsCard();
-    loadGrowth();
-    loadParentExtras();
-    loadBilling();
-    var pendingRef = localStorage.getItem("sb_ref");
-    if (pendingRef) sb.rpc("claim_referral", { p_code: pendingRef }).then(function () { localStorage.removeItem("sb_ref"); });
-    isAdmin().then(function (yes) { $("tab-admin").classList.toggle("hidden", !yes); });
-  }
-  function showAuth() {
-    $("app-box").classList.add("hidden");
-    $("auth-box").classList.remove("hidden");
-    $("auth-msg").textContent = "";
-    $("tab-admin").classList.add("hidden");
-  }
-  $("btn-signin").addEventListener("click", signIn);
-  $("btn-signup").addEventListener("click", signUp);
-  $("btn-signout").addEventListener("click", signOut);
-
-  // ----- Athletes -----
-  async function loadAthletes() {
-    var uid = (await sb.auth.getUser()).data.user.id;
-    var r = await sb.from("athletes").select("*").eq("parent_id", uid).order("created_at");
-    if (r.error) { setMsg("athlete-msg", r.error.message, false); return; }
-    athletes = r.data;
-    var html = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th><th></th></tr>";
-    athletes.forEach(function (a) {
-      html += "<tr><td>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</td><td>" + esc(a.age_group) + "</td><td>" + (a.show_on_board ? "Yes" : "No") + "</td>" +
-        "<td><button class='btn alt' data-act='toggle' data-id='" + esc(a.id) + "'>" + (a.show_on_board ? "Hide from leaderboard" : "Show on leaderboard") + "</button> " +
-        "<button class='btn alt' data-act='edit' data-id='" + esc(a.id) + "'>Edit</button> " +
-        "<button class='btn alt' data-act='remove' data-id='" + esc(a.id) + "'>Remove</button></td></tr>";
-    });
-    $("athlete-table").innerHTML = athletes.length ? html : "<tr><td>No athletes yet. Add one above.</td></tr>";
-    $("r-athlete").innerHTML = athletes.map(function (a) {
-      return "<option value='" + a.id + "'>" + esc(a.first_name) + " " + esc(a.last_initial || "") + " (" + esc(a.age_group) + ")</option>";
-    }).join("");
-  }
-
-  $("athlete-table").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-act]");
-    if (!btn) return;
-    var id = btn.dataset.id;
-    var a = athletes.filter(function (x) { return x.id === id; })[0];
-    if (!a) return;
-    if (btn.dataset.act === "toggle") {
-      var t = await sb.from("athletes").update({ show_on_board: !a.show_on_board }).eq("id", id);
-      if (t.error) { setMsg("athlete-msg", t.error.message, false); return; }
-      setMsg("athlete-msg", a.show_on_board ? a.first_name + " is hidden from the leaderboard." : a.first_name + " is now on the leaderboard.", true);
-      loadAthletes();
-    } else if (btn.dataset.act === "edit") {
-      var newName = prompt("First name:", a.first_name);
-      if (newName === null) return;
-      newName = newName.trim();
-      if (!newName) { setMsg("athlete-msg", "The first name can't be empty.", false); return; }
-      var newAge = prompt("Age group (8U, 10U, 12U, 14U, 16U or 18U):", a.age_group);
-      if (newAge === null) return;
-      newAge = newAge.trim().toUpperCase();
-      if (["8U", "10U", "12U", "14U", "16U", "18U"].indexOf(newAge) === -1) { setMsg("athlete-msg", "Age group must be one of 8U, 10U, 12U, 14U, 16U or 18U.", false); return; }
-      var newSport = prompt("Sport (Not set, Football, Basketball, Soccer, Baseball, Softball, Track, Volleyball or Other):", a.sport || "Not set");
-      if (newSport === null) return;
-      var e2 = await sb.from("athletes").update({ first_name: newName, age_group: newAge, sport: newSport.trim() }).eq("id", id);
-      if (e2.error) { setMsg("athlete-msg", e2.error.message, false); return; }
-      setMsg("athlete-msg", "Athlete updated.", true);
-      loadAthletes();
-    } else if (btn.dataset.act === "remove") {
-      if (!confirm("Remove " + a.first_name + " and all of their results? This cannot be undone.")) return;
-      var d = await sb.from("athletes").delete().eq("id", id);
-      if (d.error) { setMsg("athlete-msg", d.error.message, false); return; }
-      setMsg("athlete-msg", a.first_name + " was removed.", true);
-      loadAthletes();
-    }
-  });
-
-  $("btn-add-athlete").addEventListener("click", async function () {
-    var first = $("n-first").value.trim();
-    if (!first) { setMsg("athlete-msg", "Enter the athlete's first name.", false); return; }
-    var u = (await sb.auth.getUser()).data.user;
-    var r = await sb.from("athletes").insert({
-      parent_id: u.id, first_name: first,
-      last_initial: $("n-initial").value.trim().toUpperCase() || null,
-      age_group: $("n-age").value, sport: $("n-sport").value, show_on_board: $("n-show").checked
-    });
-    if (r.error) { setMsg("athlete-msg", r.error.message, false); return; }
-    setMsg("athlete-msg", "Athlete added.", true);
-    $("n-first").value = ""; $("n-initial").value = ""; $("n-show").checked = false;
-    loadAthletes();
-  });
-
-  // ----- Results -----
-  $("btn-save-result").addEventListener("click", async function () {
-    if (!$("r-athlete").value) { setMsg("result-msg", "Add an athlete first.", false); return; }
-    var r = await sb.from("test_results").insert({
-      athlete_id: $("r-athlete").value, test_date: $("r-date").value,
-      f40: num("r-40"), split10: num("r-10"), split20: num("r-20"), split30: num("r-30"),
-      broad: num("r-broad"), vert: num("r-vert"), ldrill: num("r-ldrill"), shuttle: num("r-shuttle")
-    });
-    if (r.error) { setMsg("result-msg", r.error.message, false); return; }
-    setMsg("result-msg", "Result saved.", true);
-    ["r-40","r-10","r-20","r-30","r-broad","r-vert","r-ldrill","r-shuttle"].forEach(function (id) { $(id).value = ""; });
-  });
-
-  // ----- Leaderboard (public view) -----
-  async function loadBoard() {
-    var r = await sb.from("leaderboard").select("*");
-    if (r.error) { $("board-msg").textContent = "Could not load the leaderboard: " + r.error.message; return; }
-    var rows = r.data.map(function (x) { return { r: x, pts: {}, overall: null }; });
-    TESTS.forEach(function (t) {
-      var groups = {};
-      rows.forEach(function (o) {
-        var v = o.r[t.key]; if (v == null) return;
-        (groups[o.r.age_group] = groups[o.r.age_group] || []).push(Number(v));
-      });
-      rows.forEach(function (o) {
-        var v = o.r[t.key], vals = groups[o.r.age_group];
-        if (v == null || !vals) return;
-        var best = t.lower ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
-        o.pts[t.key] = t.lower ? Math.round(100 * best / v) : Math.round(100 * v / best);
-      });
-    });
-    rows.forEach(function (o) {
-      var p = Object.keys(o.pts).map(function (k) { return o.pts[k]; });
-      o.overall = p.length ? Math.round(p.reduce(function (a, b) { return a + b; }, 0) / p.length) : null;
-    });
-    var age = $("b-age").value, sort = $("b-sort").value, sportF = $("b-sport").value;
-    rows = rows.filter(function (o) { return (age === "all" || o.r.age_group === age) && (sportF === "all" || o.r.sport === sportF); });
-    rows.sort(function (a, b) {
-      if (sort === "overall") return (b.overall || 0) - (a.overall || 0);
-      var t = TESTS.filter(function (x) { return x.key === sort; })[0];
-      var av = a.r[sort], bv = b.r[sort];
-      if (av == null) return 1; if (bv == null) return -1;
-      return t.lower ? av - bv : bv - av;
-    });
-    var html = "<tr><th>#</th><th>Athlete</th><th>Age</th><th>Date</th><th>40-yd</th><th>10 / 20 / 30</th><th>Broad (in)</th><th>Vert (in)</th><th>L-drill</th><th>Shuttle</th><th>Overall</th></tr>";
-    rows.forEach(function (o, i) {
-      var x = o.r;
-      html += "<tr><td class='rank'>" + (i + 1) + "</td><td>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</td><td>" + esc(x.age_group) + "</td><td>" + esc(x.test_date) + "</td>" +
-        "<td>" + fmt(x.f40, 2) + "</td><td>" + fmt(x.split10, 2) + " / " + fmt(x.split20, 2) + " / " + fmt(x.split30, 2) + "</td>" +
-        "<td>" + fmt(x.broad, 1) + "</td><td>" + fmt(x.vert, 1) + "</td><td>" + fmt(x.ldrill, 2) + "</td><td>" + fmt(x.shuttle, 2) + "</td>" +
-        "<td><strong>" + (o.overall == null ? "-" : o.overall) + "</strong></td></tr>";
-    });
-    $("board-table").innerHTML = html;
-    $("board-msg").textContent = rows.length ? "" : "No shown results yet.";
-  }
-  $("b-age").addEventListener("change", loadBoard);
-  $("b-sort").addEventListener("change", loadBoard);
-  $("b-sport").addEventListener("change", loadBoard);
-
-  // ----- Season awards -----
-  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-  (function setAwardDates() {
-    var now = new Date(), q = Math.floor(now.getMonth() / 3), y = now.getFullYear();
-    $("aw-from").value = ymd(new Date(y, q * 3, 1));
-    $("aw-to").value = ymd(new Date(y, q * 3 + 3, 0));
-  })();
-
-  var awardCerts = [];
-  function ordinal(n) { return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"); }
-
-  $("btn-awards").addEventListener("click", async function () {
-    var from = $("aw-from").value, to = $("aw-to").value, sport = $("aw-sport").value;
-    if (!from || !to || from > to) { setMsg("aw-msg", "Pick a start date and an end date.", false); return; }
-    var r = await sb.from("leaderboard").select("*").gte("test_date", from).lte("test_date", to);
-    if (r.error) { setMsg("aw-msg", "Could not load results: " + r.error.message, false); return; }
-    var rows = (r.data || []).filter(function (x) { return sport === "all" || x.sport === sport; });
-
-    // Each athlete's best result for each test in the dates chosen.
-    var people = {};
-    rows.forEach(function (x) {
-      var key = x.first_name + "|" + (x.last_initial || "") + "|" + x.age_group;
-      var p = people[key] || (people[key] = { name: x.first_name + " " + (x.last_initial || ""), age: x.age_group, sport: x.sport, best: {} });
-      TESTS.forEach(function (t) {
-        var v = x[t.key]; if (v == null) return;
-        v = Number(v);
-        if (p.best[t.key] == null || (t.lower ? v < p.best[t.key] : v > p.best[t.key])) p.best[t.key] = v;
-      });
-    });
-    var list = Object.keys(people).map(function (k) { return people[k]; });
-
-    // Best result in each age group for each test, then score everyone against it (100 = best).
-    var groupBest = {};
-    list.forEach(function (p) {
-      TESTS.forEach(function (t) {
-        if (p.best[t.key] == null) return;
-        var g = groupBest[p.age] = groupBest[p.age] || {};
-        if (g[t.key] == null || (t.lower ? p.best[t.key] < g[t.key] : p.best[t.key] > g[t.key])) g[t.key] = p.best[t.key];
-      });
-    });
-    list.forEach(function (p) {
-      var pts = TESTS.filter(function (t) { return p.best[t.key] != null; }).map(function (t) {
-        var b = groupBest[p.age][t.key], v = p.best[t.key];
-        return t.lower ? 100 * b / v : 100 * v / b;
-      });
-      p.overall = pts.length ? Math.round(pts.reduce(function (a, b) { return a + b; }, 0) / pts.length) : null;
-    });
-
-    var html = "<tr><th>Age group</th><th>Place</th><th>Athlete</th><th>Sport</th><th>Score</th><th></th></tr>";
-    awardCerts = [];
-    ["8U", "10U", "12U", "14U", "16U", "18U"].forEach(function (age) {
-      list.filter(function (p) { return p.age === age && p.overall != null; })
-        .sort(function (a, b) { return b.overall - a.overall; })
-        .slice(0, 3)
-        .forEach(function (p, i) {
-          awardCerts.push({ name: p.name, age: age, place: i + 1, from: from, to: to });
-          html += "<tr><td>" + age + "</td><td>" + (i + 1) + "</td><td>" + esc(p.name) + "</td><td>" + esc(p.sport) + "</td><td>" + p.overall +
-            "</td><td><button class='btn alt' data-cert='" + (awardCerts.length - 1) + "'>Certificate</button></td></tr>";
-        });
-    });
-    $("awards-table").innerHTML = awardCerts.length ? html : "";
-    setMsg("aw-msg", awardCerts.length ? "" : "No shown results in those dates yet.", false);
-    if (!awardCerts.length) $("aw-msg").className = "note";
-  });
-
-  $("awards-table").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-cert]");
-    if (!b) return;
-    var c = awardCerts[Number(b.dataset.cert)];
-    var page = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Certificate - " + esc(c.name) + "</title><style>" +
-      "body{font-family:Georgia,serif;text-align:center;margin:0;padding:60px;color:#0d1b2a;border:12px double #0d1b2a;min-height:80vh;box-sizing:border-box}" +
-      "h1{font-size:44px;margin:10px 0}h2{font-size:30px;color:#e63946}.n{font-size:48px;margin:30px 0}</style></head><body>" +
-      "<h1>SUPER BATHLETES</h1><p>Certificate of Achievement</p><p>This certifies that</p><div class='n'>" + esc(c.name) + "</div>" +
-      "<h2>" + ordinal(c.place) + " place, " + esc(c.age) + " age group</h2>" +
-      "<p>Season awards, " + esc(c.from) + " to " + esc(c.to) + "</p><p style='margin-top:40px'>Coach, Super Bathletes</p></body></html>";
-    var w = window.open(URL.createObjectURL(new Blob([page], { type: "text/html" })), "_blank");
-    if (!w) setMsg("aw-msg", "Your browser blocked the certificate. Allow pop-ups for this site and try again.", false);
-  });
-
-  // ----- Session packs and invoices (parent) -----
-  var invoiceCache = {};
-  async function loadBilling() {
-    var p = await sb.from("packs").select("id, name, sessions, price_cents").order("sort_order");
-    $("pk-pack").innerHTML = (p.data || []).map(function (x) {
-      return "<option value='" + esc(x.id) + "' data-name='" + esc(x.name) + "'>" + esc(x.name) + " (" + x.sessions + " sessions, $" + (x.price_cents / 100).toFixed(2) + ")</option>";
-    }).join("");
-    var a = await sb.from("athletes").select("id, first_name, last_initial").order("created_at");
-    $("pk-athlete").innerHTML = (a.data || []).map(function (x) {
-      return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>";
-    }).join("");
-    var c = await sb.from("pack_credits").select("sessions_left, athletes(first_name)");
-    $("pack-list").innerHTML = (c.data || []).map(function (x) {
-      return "<p style='margin:4px 0'>" + esc(x.athletes ? x.athletes.first_name : "") + ": <strong>" + x.sessions_left + "</strong> pack sessions left</p>";
-    }).join("") || "<p class='note'>No pack sessions yet.</p>";
-
-    var inv = await sb.from("invoices").select("id, description, amount_cents, due_on, status, paid_on, athletes(first_name)").order("due_on", { ascending: false });
-    var today = ymd(new Date());
-    invoiceCache = {};
-    $("invoice-table").innerHTML = "<tr><th>Item</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr>" + (inv.data || []).map(function (x) {
-      invoiceCache[x.id] = x;
-      var status = x.status === "paid" ? "Paid " + esc(x.paid_on || "") : x.status === "void" ? "Cancelled" : (x.due_on < today ? "<strong>Overdue</strong>" : "Open");
-      var action = x.status === "paid" ? "<button class='btn alt' data-receipt='" + esc(x.id) + "'>Receipt</button>" : "";
-      return "<tr><td>" + esc(x.description) + (x.athletes ? "<br><span class='note'>" + esc(x.athletes.first_name) + "</span>" : "") + "</td><td>$" + (x.amount_cents / 100).toFixed(2) +
-        "</td><td>" + esc(x.due_on) + "</td><td>" + status + "</td><td>" + action + "</td></tr>";
-    }).join("");
-  }
-
-  $("invoice-table").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-receipt]");
-    if (!b) return;
-    var x = invoiceCache[b.dataset.receipt];
-    if (!x) return;
-    var page = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Receipt - Super Bathletes</title><style>body{font-family:Arial,sans-serif;margin:40px;color:#1b1b1b}h1{color:#0d1b2a}</style></head><body>" +
-      "<h1>SUPER BATHLETES</h1><h2>Receipt</h2><p><strong>Item:</strong> " + esc(x.description) + "</p>" +
-      (x.athletes ? "<p><strong>Athlete:</strong> " + esc(x.athletes.first_name) + "</p>" : "") +
-      "<p><strong>Amount paid:</strong> $" + (x.amount_cents / 100).toFixed(2) + "</p><p><strong>Paid on:</strong> " + esc(x.paid_on || "") + "</p>" +
-      "<p style='margin-top:30px;font-size:13px;color:#555'>Use File, Print, Save as PDF to keep a copy.</p></body></html>";
-    var w = window.open(URL.createObjectURL(new Blob([page], { type: "text/html" })), "_blank");
-    if (!w) setMsg("inv-msg", "Your browser blocked the receipt. Allow pop-ups for this site and try again.", false);
-  });
-
-  $("btn-request-pack").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    var opt = $("pk-pack").selectedOptions[0];
-    if (!sess || !opt || !$("pk-athlete").value) { setMsg("pk-msg", "Add an athlete first.", false); return; }
-    var r = await sb.from("pack_requests").insert({ parent_id: sess.user.id, athlete_id: $("pk-athlete").value, pack_id: opt.value, pack_name: opt.dataset.name });
-    if (r.error) { setMsg("pk-msg", r.error.message, false); return; }
-    setMsg("pk-msg", "Request sent. Kory will send you an invoice.", true);
-  });
-
-  // ----- Packs and invoices (admin) -----
-  var pendingRequest = null, adminPacks = {}, adminRequests = {};
-  async function loadAdminBilling() {
-    var a = await sb.from("athletes").select("id, first_name, last_initial, parent_id").order("first_name");
-    $("iv-athlete").innerHTML = (a.data || []).map(function (x) {
-      return "<option value='" + esc(x.id) + "' data-parent='" + esc(x.parent_id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>";
-    }).join("");
-
-    var p = await sb.from("packs").select("id, name, sessions, price_cents, active").order("sort_order");
-    adminPacks = {};
-    $("admin-packs").innerHTML = "<tr><th>Pack</th><th>Sessions</th><th>Price</th><th>Shown</th><th></th></tr>" + (p.data || []).map(function (x) {
-      adminPacks[x.id] = x;
-      return "<tr><td>" + esc(x.name) + "</td><td>" + x.sessions + "</td><td>$" + (x.price_cents / 100).toFixed(2) + "</td><td>" + (x.active ? "Yes" : "No") + "</td><td>" +
-        "<button class='btn alt' data-act='pack-toggle' data-id='" + esc(x.id) + "' data-on='" + (x.active ? "1" : "0") + "'>" + (x.active ? "Hide" : "Show") + "</button> " +
-        "<button class='btn alt' data-act='pack-del' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
-    }).join("");
-
-    var pr = await sb.from("pack_requests").select("id, pack_name, pack_id, athlete_id, status, created_at, athletes(first_name, last_initial)").order("created_at", { ascending: false });
-    adminRequests = {};
-    $("admin-pack-requests").innerHTML = "<tr><th>Date</th><th>Athlete</th><th>Pack</th><th>Status</th><th></th></tr>" + (pr.data || []).map(function (x) {
-      adminRequests[x.id] = x;
-      var who = x.athletes ? x.athletes.first_name + " " + (x.athletes.last_initial || "") : "";
-      return "<tr><td>" + esc(String(x.created_at).slice(0, 10)) + "</td><td>" + esc(who) + "</td><td>" + esc(x.pack_name) + "</td><td>" + esc(x.status) + "</td><td>" +
-        (x.status === "new" ? "<button class='btn' data-act='pack-fill' data-id='" + esc(x.id) + "'>Make invoice</button>" : "") + "</td></tr>";
-    }).join("");
-
-    var iv = await sb.from("invoices").select("id, description, amount_cents, due_on, status, paid_on, athletes(first_name)").order("due_on", { ascending: false });
-    var today = ymd(new Date());
-    $("admin-invoices").innerHTML = "<tr><th>Athlete</th><th>Item</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr>" + (iv.data || []).map(function (x) {
-      var status = x.status === "paid" ? "Paid " + (x.paid_on || "") : x.status === "void" ? "Cancelled" : (x.due_on < today ? "Overdue" : "Open");
-      var action = x.status === "open"
-        ? "<button class='btn' data-act='inv-paid' data-id='" + esc(x.id) + "'>Mark paid</button> <button class='btn alt' data-act='inv-void' data-id='" + esc(x.id) + "'>Cancel</button>"
-        : "";
-      return "<tr><td>" + esc(x.athletes ? x.athletes.first_name : "") + "</td><td>" + esc(x.description) + "</td><td>$" + (x.amount_cents / 100).toFixed(2) + "</td><td>" + esc(x.due_on) + "</td><td>" + status + "</td><td>" + action + "</td></tr>";
-    }).join("");
-  }
-
-  $("btn-make-invoice").addEventListener("click", async function () {
-    var opt = $("iv-athlete").selectedOptions[0];
-    var amt = Math.round(Number($("iv-amt").value) * 100);
-    var desc = $("iv-desc").value.trim(), due = $("iv-due").value;
-    if (!opt || !desc || !(amt > 0) || !due) { setMsg("iv-msg", "Pick an athlete and fill in the description, amount, and due date.", false); return; }
-    var r = await sb.from("invoices").insert({
-      parent_id: opt.dataset.parent, athlete_id: opt.value, description: desc, amount_cents: amt,
-      pack_sessions: Number($("iv-pack").value) || 0, due_on: due
-    });
-    if (r.error) { setMsg("iv-msg", r.error.message, false); return; }
-    if (pendingRequest) { await sb.from("pack_requests").update({ status: "invoiced" }).eq("id", pendingRequest); pendingRequest = null; }
-    setMsg("iv-msg", "Invoice created. The parent can see it on their account.", true);
-    $("iv-desc").value = ""; $("iv-amt").value = ""; $("iv-due").value = ""; $("iv-pack").value = "0";
-    loadAdminBilling();
-  });
-
-  $("btn-add-pack").addEventListener("click", async function () {
-    var name = $("pk-name").value.trim(), sessions = Number($("pk-sessions").value), price = Math.round(Number($("pk-price").value) * 100);
-    if (!name || !(sessions > 0) || !(price >= 0)) { setMsg("pk-admin-msg", "Give the pack a name, a number of sessions, and a price.", false); return; }
-    var r = await sb.from("packs").insert({ name: name, sessions: sessions, price_cents: price });
-    if (r.error) { setMsg("pk-admin-msg", r.error.message, false); return; }
-    setMsg("pk-admin-msg", "Pack added.", true);
-    $("pk-name").value = ""; $("pk-price").value = "";
-    loadAdminBilling(); loadBilling();
-  });
-
-  // ----- Workouts -----
-  async function loadWorkouts() {
-    var uid = (await sb.auth.getUser()).data.user.id;
-    var r = await sb.from("assignments")
-      .select("id, assigned_on, completed_at, notes, athletes!inner(first_name, last_initial, parent_id), workouts(title, details, workout_videos(title, url))")
-      .eq("athletes.parent_id", uid)
-      .order("assigned_on", { ascending: false });
-    if (r.error) { setMsg("workout-msg", r.error.message, false); return; }
-    var rows = r.data || [];
-    var html = "<tr><th>Athlete</th><th>Workout</th><th>Assigned</th><th>Done</th><th>Notes</th><th></th></tr>";
-    rows.forEach(function (x) {
-      var who = x.athletes ? esc(x.athletes.first_name) + " " + esc(x.athletes.last_initial || "") : "";
-      var w = x.workouts || {};
-      var vids = (w.workout_videos || []).map(function (v) { return "<a href='" + esc(v.url) + "' target='_blank' rel='noopener'>" + esc(v.title) + "</a>"; }).join("<br>");
-      html += "<tr><td>" + who + "</td><td><strong>" + esc(w.title) + "</strong><br><span class='note'>" + esc(w.details || "") + "</span>" + (vids ? "<br>" + vids : "") + "</td>" +
-        "<td>" + esc(x.assigned_on) + "</td>" +
-        "<td><input type='checkbox' data-act='done' data-id='" + esc(x.id) + "'" + (x.completed_at ? " checked" : "") + "></td>" +
-        "<td><input id='note-" + esc(x.id) + "' value='" + esc(x.notes || "") + "'></td>" +
-        "<td><button class='btn alt' data-act='save' data-id='" + esc(x.id) + "'>Save note</button></td></tr>";
-    });
-    $("workout-table").innerHTML = rows.length ? html : "<tr><td>No workouts assigned yet.</td></tr>";
-  }
-
-  $("workout-table").addEventListener("change", async function (e) {
-    var cb = e.target;
-    if (cb.dataset.act !== "done") return;
-    var r = await sb.from("assignments").update({ completed_at: cb.checked ? new Date().toISOString() : null }).eq("id", cb.dataset.id);
-    if (r.error) { setMsg("workout-msg", r.error.message, false); loadWorkouts(); return; }
-    setMsg("workout-msg", cb.checked ? "Marked done." : "Marked not done.", true);
-  });
-
-  $("workout-table").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-act='save']");
-    if (!btn) return;
-    var id = btn.dataset.id;
-    var note = $("note-" + id).value.trim();
-    var r = await sb.from("assignments").update({ notes: note || null }).eq("id", id);
-    if (r.error) { setMsg("workout-msg", r.error.message, false); return; }
-    setMsg("workout-msg", "Note saved.", true);
-  });
-
-  // ----- Admin -----
-  async function isAdmin() {
-    var r = await sb.rpc("is_admin");
-    return !r.error && r.data === true;
-  }
-
-  function adminMsg(text, ok) { setMsg("admin-msg", text, ok); }
-
-  async function loadAdmin() {
-    var s = await sb.from("sessions").select("*").order("starts_at");
-    var w = await sb.from("workouts").select("*").order("title");
-    var a = await sb.from("athletes").select("id, first_name, last_initial, age_group, show_on_board").order("first_name");
-    var as = await sb.from("assignments").select("id, assigned_on, completed_at, athletes(first_name, last_initial), workouts(title)").order("assigned_on", { ascending: false });
-    var m = await sb.from("memberships").select("plan, status, current_period_end, created_at, athletes(first_name)").order("created_at", { ascending: false });
-    loadContentEditor();
-    loadOnsiteAdmin();
-    loadServicesAdmin();
-    loadVideosAndPrograms();
-    loadAttendance();
-    loadLeads();
-    loadAdminShop();
-    loadAdminBilling();
-    loadGiftCards();
-    loadAdminMessages();
-    loadThread();
-    var firstErr = s.error || w.error || a.error || as.error || m.error;
-    if (firstErr) { adminMsg("Could not load: " + firstErr.message, false); return; }
-
-    var delBtn = function (table, id) { return "<button class='btn alt' data-del='" + table + "' data-id='" + esc(id) + "'>Delete</button>"; };
-
-    $("admin-sessions").innerHTML = "<tr><th>When</th><th>Title</th><th>Where</th><th>Spots</th><th></th></tr>" +
-      (s.data || []).map(function (x) {
-        return "<tr><td>" + fmtTime(x.starts_at) + "</td><td>" + esc(x.title) + "</td><td>" + esc(x.location || "-") + "</td><td>" + x.capacity + "</td><td>" + delBtn("sessions", x.id) + "</td></tr>";
-      }).join("");
-
-    $("admin-workouts").innerHTML = "<tr><th>Title</th><th>Details</th><th></th></tr>" +
-      (w.data || []).map(function (x) {
-        return "<tr><td>" + esc(x.title) + "</td><td>" + esc(x.details || "") + "</td><td>" + delBtn("workouts", x.id) + "</td></tr>";
-      }).join("");
-
-    $("aa-athlete").innerHTML = (a.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + " (" + esc(x.age_group) + ")</option>"; }).join("");
-    $("aa-workout").innerHTML = (w.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.title) + "</option>"; }).join("");
-
-    $("admin-assignments").innerHTML = "<tr><th>Athlete</th><th>Workout</th><th>Date</th><th>Done</th><th></th></tr>" +
-      (as.data || []).map(function (x) {
-        var who = x.athletes ? esc(x.athletes.first_name) + " " + esc(x.athletes.last_initial || "") : "";
-        return "<tr><td>" + who + "</td><td>" + esc(x.workouts ? x.workouts.title : "") + "</td><td>" + esc(x.assigned_on) + "</td><td>" + (x.completed_at ? "Yes" : "No") + "</td><td>" + delBtn("assignments", x.id) + "</td></tr>";
-      }).join("");
-
-    $("admin-athletes").innerHTML = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th><th></th></tr>" +
-      (a.data || []).map(function (x) {
-        return "<tr><td>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</td><td>" + esc(x.age_group) + "</td><td>" + (x.show_on_board ? "Yes" : "No") + "</td><td>" + delBtn("athletes", x.id) + "</td></tr>";
-      }).join("");
-
-    $("admin-memberships").innerHTML = "<tr><th>Athlete</th><th>Plan</th><th>Status</th><th>Paid through</th></tr>" +
-      (m.data || []).map(function (x) {
-        return "<tr><td>" + esc(x.athletes ? x.athletes.first_name : "-") + "</td><td>" + esc(x.plan) + "</td><td>" + esc(x.status) + "</td><td>" + (x.current_period_end ? esc(x.current_period_end.slice(0, 10)) : "-") + "</td></tr>";
-      }).join("");
-  }
-
-  $("btn-add-session").addEventListener("click", async function () {
-    var r = await sb.from("sessions").insert({
-      title: $("as-title").value.trim(),
-      starts_at: new Date($("as-start").value).toISOString(),
-      ends_at: new Date($("as-end").value).toISOString(),
-      location: $("as-location").value.trim() || null,
-      capacity: Number($("as-capacity").value) || 10,
-      kind: $("as-kind").value,
-      price_cents: Math.round(Number($("as-price").value || 0) * 100)
-    });
-    if (r.error) { adminMsg(r.error.message, false); return; }
-    adminMsg("Session added.", true);
-    loadAdmin();
-  });
-
-  $("btn-add-workout").addEventListener("click", async function () {
-    var r = await sb.from("workouts").insert({ title: $("aw-title").value.trim(), details: $("aw-details").value.trim() || null });
-    if (r.error) { adminMsg(r.error.message, false); return; }
-    adminMsg("Workout added.", true);
-    $("aw-title").value = ""; $("aw-details").value = "";
-    loadAdmin();
-  });
-
-  $("btn-assign").addEventListener("click", async function () {
-    var r = await sb.from("assignments").insert({
-      athlete_id: $("aa-athlete").value,
-      workout_id: $("aa-workout").value,
-      assigned_on: $("aa-date").value || new Date().toISOString().slice(0, 10)
-    });
-    if (r.error) { adminMsg(r.error.message, false); return; }
-    adminMsg("Workout assigned.", true);
-    loadAdmin();
-  });
-
-  $("page-admin").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-del]");
-    if (!btn) return;
-    var table = btn.dataset.del;
-    var warn = table === "athletes" ? " This also deletes their results and bookings." : "";
-    if (!confirm("Delete this item?" + warn + " This cannot be undone.")) return;
-    var r = await sb.from(table).delete().eq("id", btn.dataset.id);
-    if (r.error) { adminMsg(r.error.message, false); return; }
-    adminMsg("Deleted.", true);
-    loadAdmin();
-  });
-
-  // ----- Payments (Stripe) -----
-  async function loadPayAthletes() {
-    var sess = (await sb.auth.getSession()).data.session;
-    var sel = $("pay-athlete");
-    if (!sess) {
-      sel.innerHTML = "<option value=''>Sign in first</option>";
-      setMsg("pay-msg", "Please sign in on the Parent Account tab first.", false);
-      return;
-    }
-    var r = await sb.from("athletes").select("id, first_name, last_initial").eq("parent_id", sess.user.id).order("created_at");
-    var list = r.data || [];
-    sel.innerHTML = list.length
-      ? list.map(function (a) { return "<option value='" + esc(a.id) + "'>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</option>"; }).join("")
-      : "<option value=''>Add an athlete first</option>";
-    if (location.search.indexOf("paid=1") !== -1) setMsg("pay-msg", "Thank you! Your payment is being confirmed.", true);
-    if (location.search.indexOf("paid=0") !== -1) setMsg("pay-msg", "Payment was cancelled. Nothing was charged.", false);
-  }
-
-  $("page-signup").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-pay]");
-    if (!btn) return;
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) { setMsg("pay-msg", "Please sign in on the Parent Account tab first.", false); return; }
-    var athleteId = $("pay-athlete").value;
-    if (!athleteId) { setMsg("pay-msg", "Add an athlete on the Parent Account tab first.", false); return; }
-    setMsg("pay-msg", "Opening secure checkout...", true);
-    var r = await sb.functions.invoke("create-checkout", { body: { plan: btn.dataset.pay, athlete_id: athleteId } });
-    if (r.error || !r.data || !r.data.url) { setMsg("pay-msg", "Payment could not be started. Please try again or contact Kory.", false); return; }
-    window.location.href = r.data.url;
-  });
-
-  // ----- Schedule -----
-  function fmtTime(iso) {
-    var d = new Date(iso);
-    return d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  }
-
-  async function loadSchedule() {
-    var table = $("schedule-table");
-    var now = new Date().toISOString();
-    var r = await sb.from("session_counts").select("*").gte("ends_at", now).order("starts_at");
-    if (r.error) { $("schedule-msg").textContent = "Could not load the schedule: " + r.error.message; return; }
-    var sess = r.data || [];
-    var user = (await sb.auth.getUser()).data.user;
-    var mine = [];
-    if (user) {
-      var b = await sb.from("bookings").select("session_id, athlete_id").eq("parent_id", user.id);
-      if (!b.error) mine = b.data;
-    }
-    var kids = athletes || [];
-    var html = "<tr><th>When</th><th>Session</th><th>Where</th><th>Spots left</th><th></th></tr>";
-    sess.forEach(function (s) {
-      var left = s.capacity - s.booked;
-      var booked = mine.filter(function (x) { return x.session_id === s.id; });
-      var bookedNames = booked.map(function (x) {
-        var k = kids.filter(function (a) { return a.id === x.athlete_id; })[0];
-        return k ? esc(k.first_name) : "";
-      }).join(", ");
-      var action;
-      if (!user) action = "<span class='note'>Sign in to book</span>";
-      else if (left <= 0 && !bookedNames) {
-        var wopts = kids.map(function (a) { return "<option value='" + esc(a.id) + "'>" + esc(a.first_name) + "</option>"; }).join("");
-        action = "<span class='note'>Full.</span> <select class='wait-pick' data-session='" + esc(s.id) + "'>" + wopts + "</select> <button class='btn alt' data-wait='" + esc(s.id) + "'>Join waitlist</button>";
-      }
-      else {
-        var opts = kids.filter(function (a) { return !booked.some(function (x) { return x.athlete_id === a.id; }); })
-          .map(function (a) { return "<option value='" + a.id + "'>" + esc(a.first_name) + "</option>"; }).join("");
-        action = bookedNames ? "<span class='note'>Booked: " + bookedNames + "</span> " : "";
-        if (opts && left > 0) action += "<select class='book-pick' data-session='" + esc(s.id) + "'>" + opts + "</select> <button class='btn' data-book='" + esc(s.id) + "'>Book</button>";
-        else if (!opts && !bookedNames) action = "<span class='note'>Add an athlete first</span>";
-      }
-      html += "<tr><td>" + fmtTime(s.starts_at) + "</td><td>" + esc(s.title) + "</td><td>" + esc(s.location || "-") + "</td><td>" + (left > 0 ? left : 0) + " of " + s.capacity + "</td><td>" + action + " <button class='btn alt' data-ics='" + esc(s.id) + "'>Add to calendar</button></td></tr>";
-    });
-    table.innerHTML = sess.length ? html : "<tr><td>No upcoming sessions yet.</td></tr>";
-  }
-
-  $("schedule-table").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-book]");
-    if (!btn) return;
-    var sessionId = btn.dataset.book;
-    var pick = document.querySelector("select.book-pick[data-session='" + sessionId + "']");
-    if (!pick || !pick.value) { $("schedule-msg").textContent = "Pick an athlete first."; return; }
-    var u = (await sb.auth.getUser()).data.user;
-    var r = await sb.from("bookings").insert({ session_id: sessionId, athlete_id: pick.value, parent_id: u.id });
-    if (r.error) { $("schedule-msg").textContent = r.error.message === "This session is full" ? "Sorry, that session just filled up." : r.error.message; loadSchedule(); return; }
-    $("schedule-msg").textContent = "Booked. See you there!";
-    loadSchedule();
-  });
-
-  // ----- Referrals, gift cards, text reminders -----
-  var refFromUrl = new URLSearchParams(location.search).get("ref");
-  if (refFromUrl) localStorage.setItem("sb_ref", refFromUrl.toUpperCase());
-
-  async function loadGrowth() {
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) return;
-    var c = await sb.rpc("make_referral_code");
-    if (c.data) {
-      $("my-code").textContent = c.data;
-      $("my-link").textContent = location.origin + location.pathname + "?ref=" + c.data;
-    }
-    var rem = await sb.from("profiles").select("reminders_ok").eq("user_id", sess.user.id).maybeSingle();
-    $("rem-ok").checked = !rem.data || rem.data.reminders_ok !== false;
-    var r = await sb.from("referrals").select("id").eq("referrer_id", sess.user.id);
-    $("ref-count").textContent = (r.data || []).length + " families joined with your code.";
-  }
-
-  $("btn-save-reminders").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) return;
-    var r = await sb.from("profiles").upsert({ user_id: sess.user.id, reminders_ok: $("rem-ok").checked });
-    setMsg("grow-msg", r.error ? r.error.message : ($("rem-ok").checked ? "You'll get reminder emails." : "Reminder emails are off."), !r.error);
-  });
-
-  $("btn-redeem-gc").addEventListener("click", async function () {
-    var code = $("gc-code").value.trim();
-    if (!code) { setMsg("grow-msg", "Type the code from the gift card.", false); return; }
-    var r = await sb.rpc("redeem_gift_card", { p_code: code });
-    if (r.error) { setMsg("grow-msg", r.error.message, false); return; }
-    setMsg("grow-msg", "Gift card redeemed: $" + (r.data / 100).toFixed(2) + " credit. Kory will apply it to your next payment.", true);
-    $("gc-code").value = "";
-  });
-
-  // ----- Waivers, waitlist, calendar -----
-  function download(name, type, text) {
-    var blob = new Blob([text], { type: type });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  }
-
-  function icsTime(d) { return new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
-
-  $("schedule-table").addEventListener("click", async function (e) {
-    var ics = e.target.closest("button[data-ics]");
-    if (ics) {
-      var r = await sb.from("session_counts").select("*").eq("id", ics.dataset.ics).maybeSingle();
-      if (!r.data) return;
-      var s = r.data;
-      var text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Super Bathletes//EN", "BEGIN:VEVENT",
-        "UID:" + s.id + "@superbathletes", "DTSTAMP:" + icsTime(new Date()), "DTSTART:" + icsTime(s.starts_at),
-        "DTEND:" + icsTime(s.ends_at), "SUMMARY:" + String(s.title).replace(/[,;]/g, " "),
-        "LOCATION:" + String(s.location || "").replace(/[,;]/g, " "), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-      download("superbathletes-session.ics", "text/calendar", text);
-      return;
-    }
-    var wait = e.target.closest("button[data-wait]");
-    if (wait) {
-      var pick = document.querySelector("select.wait-pick[data-session='" + wait.dataset.wait + "']");
-      var u = (await sb.auth.getUser()).data.user;
-      if (!u || !pick || !pick.value) { $("schedule-msg").textContent = "Sign in and pick an athlete first."; return; }
-      var w = await sb.from("waitlist").insert({ session_id: wait.dataset.wait, parent_id: u.id, athlete_id: pick.value });
-      $("schedule-msg").textContent = w.error ? w.error.message : "You're on the waitlist. We'll let you know if a spot opens.";
-    }
-  });
-
-  $("btn-sign-waiver").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    var name = $("wv-name").value.trim();
-    if (!sess) { setMsg("wv-msg", "Please sign in first.", false); return; }
-    if (!$("wv-athlete").value) { setMsg("wv-msg", "Add an athlete first.", false); return; }
-    if (name.length < 2) { setMsg("wv-msg", "Type the full name of the parent or guardian.", false); return; }
-    if (!$("wv-agree").checked) { setMsg("wv-msg", "Please tick the box to agree.", false); return; }
-    var r = await sb.from("waivers").insert({ parent_id: sess.user.id, athlete_id: $("wv-athlete").value, version: "2026-12-18", signed_name: name });
-    if (r.error) { setMsg("wv-msg", r.error.message.indexOf("duplicate") !== -1 ? "That athlete has already signed." : r.error.message, false); return; }
-    setMsg("wv-msg", "Waiver signed. Thank you.", true);
-    $("wv-name").value = ""; $("wv-agree").checked = false;
-    loadWaivers();
-  });
-
-  async function loadWaivers() {
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) return;
-    var a = await sb.from("athletes").select("id, first_name, last_initial").eq("parent_id", sess.user.id).order("created_at");
-    var w = await sb.from("waivers").select("athlete_id").eq("version", "2026-12-18");
-    var signed = (w.data || []).map(function (x) { return x.athlete_id; });
-    var list = a.data || [];
-    $("wv-athlete").innerHTML = list.map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>"; }).join("");
-    $("waiver-status").innerHTML = list.length ? "<table><tr><th>Athlete</th><th>Waiver</th></tr>" + list.map(function (x) {
-      return "<tr><td>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</td><td>" + (signed.indexOf(x.id) !== -1 ? "Signed" : "<strong>Not signed yet</strong>") + "</td></tr>";
-    }).join("") + "</table>" : "<p class='note'>Add an athlete to sign a waiver.</p>";
-  }
-
-  // ----- Progress, personal bests, result card, recruiting report -----
-  var LOWER_BETTER = { f40: true, split10: true, split20: true, split30: true, ldrill: true, shuttle: true };
-  var METRICS = [["f40", "40-yd"], ["split10", "10-yd"], ["split20", "20-yd"], ["split30", "30-yd"], ["broad", "Broad (in)"], ["vert", "Vertical (in)"], ["ldrill", "L-drill"], ["shuttle", "Shuttle"]];
-
-  async function loadResultsCard() {
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) return;
-    var a = await sb.from("athletes").select("id, first_name, last_initial").eq("parent_id", sess.user.id).order("created_at");
-    var sel = $("res-athlete");
-    sel.innerHTML = (a.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>"; }).join("");
-    loadResults();
-  }
-
-  async function fetchResults(athleteId) {
-    var r = await sb.from("test_results").select("*").eq("athlete_id", athleteId).order("test_date");
-    return r.data || [];
-  }
-
-  function personalBests(rows) {
-    var pb = {};
-    METRICS.forEach(function (m) {
-      rows.forEach(function (x) {
-        if (x[m[0]] == null) return;
-        var v = Number(x[m[0]]);
-        if (pb[m[0]] == null || (LOWER_BETTER[m[0]] ? v < pb[m[0]] : v > pb[m[0]])) pb[m[0]] = v;
-      });
-    });
-    return pb;
-  }
-
-  async function loadResults() {
-    var id = $("res-athlete").value;
-    if (!id) { $("res-table").innerHTML = ""; $("res-pbs").textContent = ""; $("res-chart").innerHTML = ""; return; }
-    var rows = await fetchResults(id);
-    var pb = personalBests(rows);
-    var names = METRICS.map(function (m) {
-      return pb[m[0]] != null ? m[1] + " " + Number(pb[m[0]]).toFixed(m[0] === "f40" || m[0].indexOf("split") === 0 || m[0] === "ldrill" || m[0] === "shuttle" ? 2 : 1) : null;
-    }).filter(Boolean);
-    $("res-pbs").textContent = names.length ? "Personal bests: " + names.join(" · ") : "No results yet.";
-
-    $("res-table").innerHTML = "<tr><th>Date</th><th>40-yd</th><th>Broad</th><th>Vert</th><th>L-drill</th><th>Shuttle</th></tr>" + rows.map(function (x) {
-      var cell = function (k, dec) {
-        var v = x[k]; if (v == null) return "-";
-        var star = pb[k] != null && Number(v) === Number(pb[k]) ? " <strong style='color:#e63946'>PB</strong>" : "";
-        return Number(v).toFixed(dec) + star;
-      };
-      return "<tr><td>" + esc(x.test_date) + "</td><td>" + cell("f40", 2) + "</td><td>" + cell("broad", 1) + "</td><td>" + cell("vert", 1) + "</td><td>" + cell("ldrill", 2) + "</td><td>" + cell("shuttle", 2) + "</td></tr>";
-    }).join("");
-
-    var pts = rows.filter(function (x) { return x.f40 != null; });
-    if (pts.length < 2) { $("res-chart").innerHTML = "<p class='note'>The chart shows once there are two or more 40-yard times.</p>"; return; }
-    var vals = pts.map(function (x) { return Number(x.f40); });
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), W = 560, H = 160, pad = 24;
-    var xy = pts.map(function (x, i) {
-      var px = pad + i * (W - 2 * pad) / (pts.length - 1);
-      var py = pad + (Number(x.f40) - lo) / ((hi - lo) || 1) * (H - 2 * pad);
-      return px.toFixed(1) + "," + py.toFixed(1);
-    });
-    $("res-chart").innerHTML = "<div class='note'>40-yard time over time (lower is faster)</div><svg viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:560px;background:#fff;border:1px solid #e3e7ee;border-radius:8px;'><polyline fill='none' stroke='#0d1b2a' stroke-width='3' points='" + xy.join(" ") + "'/>" +
-      xy.map(function (p) { var c = p.split(","); return "<circle cx='" + c[0] + "' cy='" + c[1] + "' r='5' fill='#e63946'/>"; }).join("") + "</svg>";
-  }
-
-  $("res-athlete").addEventListener("change", loadResults);
-
-  $("btn-result-card").addEventListener("click", async function () {
-    var id = $("res-athlete").value;
-    var rows = await fetchResults(id);
-    if (!rows.length) { setMsg("res-msg", "No results to make a card from yet.", false); return; }
-    var last = rows[rows.length - 1];
-    var name = $("res-athlete").selectedOptions[0] ? $("res-athlete").selectedOptions[0].textContent : "";
-    var c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
-    var g = c.getContext("2d");
-    g.fillStyle = "#0d1b2a"; g.fillRect(0, 0, 1080, 1080);
-    g.fillStyle = "#e63946"; g.fillRect(0, 0, 1080, 18);
-    g.fillStyle = "#ffffff"; g.font = "bold 72px Arial"; g.fillText("SUPER BATHLETES", 80, 140);
-    g.font = "bold 96px Arial"; g.fillText(name, 80, 280);
-    g.font = "40px Arial"; g.fillStyle = "#cfd8e3"; g.fillText("Test date " + last.test_date, 80, 340);
-    var lines = [];
-    if (last.f40 != null) lines.push(["40-yard", Number(last.f40).toFixed(2) + " s"]);
-    if (last.broad != null) lines.push(["Broad jump", Number(last.broad).toFixed(1) + " in"]);
-    if (last.vert != null) lines.push(["Vertical", Number(last.vert).toFixed(1) + " in"]);
-    if (last.ldrill != null) lines.push(["L-drill", Number(last.ldrill).toFixed(2) + " s"]);
-    if (last.shuttle != null) lines.push(["Shuttle", Number(last.shuttle).toFixed(2) + " s"]);
-    lines.forEach(function (ln, i) {
-      var y = 450 + i * 105;
-      g.fillStyle = "#ffffff"; g.font = "bold 64px Arial"; g.fillText(ln[1], 80, y);
-      g.fillStyle = "#f4a261"; g.font = "44px Arial"; g.fillText(ln[0], 560, y);
-    });
-    g.fillStyle = "#cfd8e3"; g.font = "36px Arial"; g.fillText("superbathletes.com", 80, 1000);
-    c.toBlob(function (blob) {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "superbathletes-result-card.png"; a.click();
-    }, "image/png");
-    setMsg("res-msg", "Result card downloaded.", true);
-  });
-
-  $("btn-recruit-report").addEventListener("click", async function () {
-    var id = $("res-athlete").value;
-    var name = $("res-athlete").selectedOptions[0] ? $("res-athlete").selectedOptions[0].textContent : "Athlete";
-    var rows = await fetchResults(id);
-    if (!rows.length) { setMsg("res-msg", "No results yet for a report.", false); return; }
-    var pb = personalBests(rows);
-    var body = "<h1>" + esc(name) + "</h1><p>Super Bathletes testing record. Printed " + new Date().toLocaleDateString("en-US") + ".</p>" +
-      "<h2>Personal bests</h2><ul>" + METRICS.filter(function (m) { return pb[m[0]] != null; }).map(function (m) {
-        return "<li>" + esc(m[1]) + ": " + Number(pb[m[0]]).toFixed(2) + "</li>";
-      }).join("") + "</ul>" +
-      "<h2>All results</h2><table border='1' cellpadding='6' style='border-collapse:collapse'><tr><th>Date</th><th>40-yd</th><th>10/20/30</th><th>Broad (in)</th><th>Vert (in)</th><th>L-drill</th><th>Shuttle</th></tr>" +
-      rows.map(function (x) {
-        return "<tr><td>" + esc(x.test_date) + "</td><td>" + (x.f40 ?? "-") + "</td><td>" + (x.split10 ?? "-") + " / " + (x.split20 ?? "-") + " / " + (x.split30 ?? "-") + "</td><td>" + (x.broad ?? "-") + "</td><td>" + (x.vert ?? "-") + "</td><td>" + (x.ldrill ?? "-") + "</td><td>" + (x.shuttle ?? "-") + "</td></tr>";
-      }).join("") + "</table>" +
-      "<p style='margin-top:20px;font-size:13px;color:#555'>Shared by the parent or guardian. Use File, Print, Save as PDF to keep a copy.</p>";
-    var html = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Recruiting report - " + esc(name) + "</title><style>body{font-family:Arial,sans-serif;margin:32px;color:#1b1b1b}h1{color:#0d1b2a}</style></head><body>" + body + "</body></html>";
-    var w = window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank");
-    if (!w) setMsg("res-msg", "Your browser blocked the report. Allow pop-ups for this site and try again.", false);
-  });
-
-  // ----- Messages -----
-  async function loadThread() {
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) return;
-    var r = await sb.from("messages").select("body, from_coach, created_at").eq("parent_id", sess.user.id).order("created_at");
-    if (r.error) { setMsg("msg-msg", r.error.message, false); return; }
-    $("msg-thread").innerHTML = (r.data || []).length ? r.data.map(function (m) {
-      return "<p style='margin:6px 0;padding:8px 12px;border-radius:10px;background:" + (m.from_coach ? "#e8eef6" : "#fde8ea") + ";'><strong>" + (m.from_coach ? "Kory" : "You") + ":</strong> " + esc(m.body) + "</p>";
-    }).join("") : "<p class='note'>No messages yet. Say hello.</p>";
-    $("msg-thread").scrollTop = $("msg-thread").scrollHeight;
-  }
-
-  $("btn-send-msg").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    var text = $("msg-body").value.trim();
-    if (!sess || !text) return;
-    var r = await sb.from("messages").insert({ parent_id: sess.user.id, from_coach: false, body: text });
-    if (r.error) { setMsg("msg-msg", r.error.message, false); return; }
-    $("msg-body").value = "";
-    loadThread();
-  });
-
-  async function loadAdminMessages() {
-    var m = await sb.from("messages").select("parent_id, body, from_coach, created_at").order("created_at", { ascending: false });
-    var a = await sb.from("athletes").select("parent_id, first_name, last_initial");
-    if (m.error) { setMsg("am-msg", m.error.message, false); return; }
-    var names = {};
-    (a.data || []).forEach(function (x) { names[x.parent_id] = (names[x.parent_id] || []).concat(x.first_name + (x.last_initial ? " " + x.last_initial : "")); });
-    var seen = {}, families = [];
-    (m.data || []).forEach(function (x) { if (!seen[x.parent_id]) { seen[x.parent_id] = true; families.push(x.parent_id); } });
-    var current = $("am-parent").value;
-    $("am-parent").innerHTML = families.length ? families.map(function (p) {
-      return "<option value='" + esc(p) + "'>" + esc((names[p] || ["Family"]).join(", ")) + "</option>";
-    }).join("") : "<option value=''>No messages yet</option>";
-    if (current && families.indexOf(current) !== -1) $("am-parent").value = current;
-    loadAdminThread();
-  }
-
-  async function loadAdminThread() {
-    var p = $("am-parent").value;
-    if (!p) { $("am-thread").innerHTML = ""; return; }
-    var r = await sb.from("messages").select("body, from_coach, created_at").eq("parent_id", p).order("created_at");
-    $("am-thread").innerHTML = (r.data || []).map(function (x) {
-      return "<p style='margin:6px 0;padding:8px 12px;border-radius:10px;background:" + (x.from_coach ? "#e8eef6" : "#fde8ea") + ";'><strong>" + (x.from_coach ? "Kory" : "Parent") + ":</strong> " + esc(x.body) + "</p>";
-    }).join("");
-    $("am-thread").scrollTop = $("am-thread").scrollHeight;
-  }
-
-  $("am-parent").addEventListener("change", loadAdminThread);
-  $("btn-am-send").addEventListener("click", async function () {
-    var p = $("am-parent").value, text = $("am-body").value.trim();
-    if (!p || !text) return;
-    var r = await sb.from("messages").insert({ parent_id: p, from_coach: true, body: text });
-    if (r.error) { setMsg("am-msg", r.error.message, false); return; }
-    $("am-body").value = "";
-    loadAdminMessages();
-  });
-
-  // ----- Attendance, waitlist, sign-ups, exports (admin) -----
-  async function loadAttendance() {
-    var s = await sb.from("sessions").select("id, title, starts_at").order("starts_at", { ascending: false });
-    var cur = $("att-session").value;
-    $("att-session").innerHTML = (s.data || []).map(function (x) {
-      return "<option value='" + esc(x.id) + "'>" + fmtTime(x.starts_at) + " - " + esc(x.title) + "</option>";
-    }).join("");
-    if (cur) $("att-session").value = cur;
-    var id = $("att-session").value;
-    if (!id) return;
-    var b = await sb.from("bookings").select("id, attended, athletes(first_name, last_initial)").eq("session_id", id);
-    $("admin-attendance").innerHTML = "<tr><th>Athlete</th><th>Attended</th></tr>" + (b.data || []).map(function (x) {
-      return "<tr><td>" + esc(x.athletes ? x.athletes.first_name + " " + (x.athletes.last_initial || "") : "") + "</td><td><input type='checkbox' data-att='" + esc(x.id) + "'" + (x.attended ? " checked" : "") + "></td></tr>";
-    }).join("");
-    var w = await sb.from("waitlist").select("id, created_at, athletes(first_name, last_initial)").eq("session_id", id).order("created_at");
-    $("admin-waitlist").innerHTML = "<tr><th>Athlete</th><th>Joined</th><th></th></tr>" + (w.data || []).map(function (x) {
-      return "<tr><td>" + esc(x.athletes ? x.athletes.first_name + " " + (x.athletes.last_initial || "") : "") + "</td><td>" + esc(x.created_at.slice(0, 10)) + "</td><td><button class='btn alt' data-del='waitlist' data-id='" + esc(x.id) + "'>Remove</button></td></tr>";
-    }).join("");
-  }
-
-  $("att-session").addEventListener("change", loadAttendance);
-  $("admin-attendance").addEventListener("change", async function (e) {
-    var cb = e.target;
-    if (!cb.dataset.att) return;
-    var r = await sb.from("bookings").update({ attended: cb.checked }).eq("id", cb.dataset.att);
-    if (r.error) { adminMsg(r.error.message, false); cb.checked = !cb.checked; return; }
-    adminMsg("Attendance saved.", true);
-  });
-
-  async function loadLeads() {
-    var r = await sb.from("leads").select("id, name, email, created_at").order("created_at", { ascending: false });
-    $("admin-leads").innerHTML = "<tr><th>Name</th><th>Email</th><th>Signed up</th><th></th></tr>" + (r.data || []).map(function (x) {
-      return "<tr><td>" + esc(x.name || "") + "</td><td>" + esc(x.email) + "</td><td>" + esc(x.created_at.slice(0, 10)) + "</td><td><button class='btn alt' data-del='leads' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
-    }).join("");
-  }
-
-  function toCsv(rows) {
-    if (!rows.length) return "";
-    var cols = Object.keys(rows[0]);
-    var cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    return [cols.join(",")].concat(rows.map(function (r) { return cols.map(function (c) { return cell(r[c]); }).join(","); })).join("\r\n");
-  }
-
-  $("page-admin").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-export]");
-    if (!btn) return;
-    var t = btn.dataset.export;
-    var r = await sb.from(t).select("*");
-    if (r.error) { setMsg("exp-msg", r.error.message, false); return; }
-    download("superbathletes-" + t + ".csv", "text/csv", toCsv(r.data || []));
-    setMsg("exp-msg", "Downloaded " + (r.data || []).length + " rows.", true);
-  });
-
-  $("btn-lead-signup").addEventListener("click", async function () {
-    var email = $("lead-email").value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg("lead-msg", "Enter a valid email address.", false); return; }
-    var r = await sb.from("leads").insert({ name: $("lead-name").value.trim() || null, email: email });
-    if (r.error) { setMsg("lead-msg", "Could not sign you up. Please try again.", false); return; }
-    setMsg("lead-msg", "Thank you! You're on the list.", true);
-    $("lead-name").value = ""; $("lead-email").value = "";
-  });
-
-  // ----- Gift cards and newsletter (admin) -----
-  async function loadGiftCards() {
-    var r = await sb.from("gift_cards").select("code, amount_cents, note, redeemed_at").order("created_at", { ascending: false });
-    $("admin-giftcards").innerHTML = "<tr><th>Code</th><th>Amount</th><th>Note</th><th>Used</th></tr>" + (r.data || []).map(function (x) {
-      return "<tr><td><strong>" + esc(x.code) + "</strong></td><td>$" + (x.amount_cents / 100).toFixed(2) + "</td><td>" + esc(x.note || "") + "</td><td>" + (x.redeemed_at ? esc(x.redeemed_at.slice(0, 10)) : "No") + "</td></tr>";
-    }).join("");
-  }
-
-  $("btn-make-gc").addEventListener("click", async function () {
-    var code = Array.from(crypto.getRandomValues(new Uint8Array(6))).map(function (b) { return "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[b % 32]; }).join("");
-    var amt = Math.round(Number($("gc-amt").value) * 100);
-    if (!amt || amt <= 0) { setMsg("gc-msg", "Enter an amount.", false); return; }
-    var r = await sb.from("gift_cards").insert({ code: code, amount_cents: amt, note: $("gc-note").value.trim() || null });
-    if (r.error) { setMsg("gc-msg", r.error.message, false); return; }
-    setMsg("gc-msg", "Gift card made. Code: " + code, true);
-    $("gc-note").value = "";
-    loadGiftCards();
-  });
-
-  $("btn-send-news").addEventListener("click", async function () {
-    var subject = $("nl-subject").value.trim(), body = $("nl-body").value.trim();
-    if (!subject || !body) { setMsg("nl-msg", "Add a subject and a message.", false); return; }
-    if (!confirm("Send this update to everyone who signed up? This cannot be unsent.")) return;
-    var sess = (await sb.auth.getSession()).data.session;
-    var r = await sb.functions.invoke("send-newsletter", { body: { subject: subject, body: body }, headers: { Authorization: "Bearer " + sess.access_token } });
-    if (r.error || !r.data || r.data.error) { setMsg("nl-msg", (r.data && r.data.error) || "Could not send. Try again.", false); return; }
-    setMsg("nl-msg", "Sent to " + r.data.sent + " people.", true);
-    $("nl-subject").value = ""; $("nl-body").value = "";
-  });
-
-  // ----- Videos and programs (admin) -----
-  async function loadVideosAndPrograms() {
-    var w = await sb.from("workouts").select("id, title").order("title");
-    var wl = w.data || [];
-    $("av-workout").innerHTML = wl.map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.title) + "</option>"; }).join("");
-    $("ap-workout").innerHTML = $("av-workout").innerHTML;
-
-    var v = await sb.from("workout_videos").select("id, title, url, workouts(title)").order("created_at");
-    $("admin-videos").innerHTML = "<tr><th>Workout</th><th>Video</th><th>Link</th><th></th></tr>" + (v.data || []).map(function (x) {
-      return "<tr><td>" + esc(x.workouts ? x.workouts.title : "") + "</td><td>" + esc(x.title) + "</td><td><a href='" + esc(x.url) + "' target='_blank' rel='noopener'>open</a></td><td><button class='btn alt' data-del='workout_videos' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
-    }).join("");
-
-    var p = await sb.from("programs").select("id, title, description, program_workouts(day_number, workouts(title))").order("title");
-    var pl = p.data || [];
-    $("ap-program").innerHTML = pl.map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.title) + "</option>"; }).join("");
-    $("pa-program").innerHTML = $("ap-program").innerHTML;
-    $("admin-programs").innerHTML = "<tr><th>Program</th><th>Days</th><th></th></tr>" + pl.map(function (x) {
-      var days = (x.program_workouts || []).sort(function (a, b) { return a.day_number - b.day_number; })
-        .map(function (d) { return "Day " + d.day_number + ": " + esc(d.workouts ? d.workouts.title : ""); }).join("<br>");
-      return "<tr><td><strong>" + esc(x.title) + "</strong><br><span class='note'>" + esc(x.description || "") + "</span></td><td>" + (days || "<span class='note'>No workouts yet</span>") + "</td><td><button class='btn alt' data-del='programs' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
-    }).join("");
-
-    var a = await sb.from("athletes").select("id, first_name, last_initial").order("first_name");
-    $("pa-athlete").innerHTML = (a.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>"; }).join("");
-  }
-
-  $("btn-add-video").addEventListener("click", async function () {
-    var url = $("av-url").value.trim();
-    if (!/^https?:\/\//i.test(url)) { setMsg("admin-msg", "The link must start with https://", false); return; }
-    var r = await sb.from("workout_videos").insert({ workout_id: $("av-workout").value, title: $("av-title").value.trim() || "Video", url: url });
-    if (r.error) { setMsg("admin-msg", r.error.message, false); return; }
-    setMsg("admin-msg", "Video added.", true);
-    $("av-title").value = ""; $("av-url").value = "";
-    loadVideosAndPrograms();
-  });
-
-  $("btn-add-program").addEventListener("click", async function () {
-    var t = $("ap-title").value.trim();
-    if (!t) { setMsg("prog-msg", "Give the program a name.", false); return; }
-    var r = await sb.from("programs").insert({ title: t, description: $("ap-desc").value.trim() || null });
-    if (r.error) { setMsg("prog-msg", r.error.message, false); return; }
-    setMsg("prog-msg", "Program created.", true);
-    $("ap-title").value = ""; $("ap-desc").value = "";
-    loadVideosAndPrograms();
-  });
-
-  $("btn-add-program-day").addEventListener("click", async function () {
-    var r = await sb.from("program_workouts").insert({ program_id: $("ap-program").value, workout_id: $("ap-workout").value, day_number: Number($("ap-day").value) || 1 });
-    if (r.error) { setMsg("prog-msg", r.error.message, false); return; }
-    setMsg("prog-msg", "Workout added to the program.", true);
-    loadVideosAndPrograms();
-  });
-
-  $("btn-assign-program").addEventListener("click", async function () {
-    var start = $("pa-start").value;
-    if (!start) { setMsg("prog-msg", "Pick a start date.", false); return; }
-    var pw = await sb.from("program_workouts").select("workout_id, day_number").eq("program_id", $("pa-program").value);
-    if (pw.error || !(pw.data || []).length) { setMsg("prog-msg", "That program has no workouts yet.", false); return; }
-    var rows = pw.data.map(function (d) {
-      var dt = new Date(start + "T00:00:00");
-      dt.setDate(dt.getDate() + (d.day_number - 1));
-      return { athlete_id: $("pa-athlete").value, workout_id: d.workout_id, assigned_on: dt.toISOString().slice(0, 10) };
-    });
-    var r = await sb.from("assignments").insert(rows);
-    if (r.error) { setMsg("prog-msg", r.error.message, false); return; }
-    setMsg("prog-msg", "Program assigned: " + rows.length + " workouts.", true);
-  });
-
-  // ----- On-location testing -----
-  function money(cents) { return cents ? "$" + (cents / 100).toFixed(2) : "Quote"; }
-  var STATUS_LABEL = { requested: "Requested", quoted: "Quoted", accepted: "Accepted", scheduled: "Scheduled", completed: "Completed", cancelled: "Cancelled" };
-  var STATUSES = Object.keys(STATUS_LABEL);
-
-  async function loadOnsite() {
-    var s = await sb.from("services").select("*").eq("active", true).order("sort_order");
-    var list = s.data || [];
-    $("onsite-services").innerHTML = "<tr><th>Service</th><th>What it is</th><th>Price</th></tr>" +
-      list.map(function (x) { return "<tr><td><strong>" + esc(x.name) + "</strong></td><td>" + esc(x.description || "") + "</td><td>" + money(x.price_cents) + "</td></tr>"; }).join("");
-    $("on-service").innerHTML = list.map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.name) + "</option>"; }).join("");
-
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) {
-      $("on-athlete").innerHTML = "<option value=''>Sign in first</option>";
-      $("onsite-mine").innerHTML = "";
-      setMsg("on-msg", "Please sign in on the Parent Account tab to send a request.", false);
-      return;
-    }
-    var a = await sb.from("athletes").select("id, first_name, last_initial").eq("parent_id", sess.user.id).order("created_at");
-    $("on-athlete").innerHTML = "<option value=''>No specific athlete</option>" + (a.data || []).map(function (x) {
-      return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>";
-    }).join("");
-
-    var r = await sb.from("service_requests").select("id, requested_date, city, status, quote_cents, services(name)").order("created_at", { ascending: false });
-    var rows = r.data || [];
-    $("onsite-mine").innerHTML = "<tr><th>Service</th><th>Date</th><th>City</th><th>Status</th><th>Quote</th><th></th></tr>" +
-      rows.map(function (x) {
-        var cancel = x.status === "requested" ? "<button class='btn alt' data-cancel='" + esc(x.id) + "'>Cancel</button>" : "";
-        return "<tr><td>" + esc(x.services ? x.services.name : "") + "</td><td>" + esc(x.requested_date || "Flexible") + "</td><td>" + esc(x.city) + "</td><td>" + esc(STATUS_LABEL[x.status] || x.status) + "</td><td>" + (x.quote_cents ? money(x.quote_cents) : "-") + "</td><td>" + cancel + "</td></tr>";
-      }).join("");
-    if (!rows.length) $("onsite-mine").innerHTML += "<tr><td>No requests yet.</td></tr>";
-  }
-
-  $("btn-send-request").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) { setMsg("on-msg", "Please sign in first.", false); return; }
-    var city = $("on-city").value.trim();
-    if (!city) { setMsg("on-msg", "Please enter your city.", false); return; }
-    var r = await sb.from("service_requests").insert({
-      parent_id: sess.user.id,
-      service_id: $("on-service").value,
-      athlete_id: $("on-athlete").value || null,
-      requested_date: $("on-date").value || null,
-      preferred_time: $("on-time").value.trim() || null,
-      city: city,
-      address: $("on-address").value.trim() || null,
-      notes: $("on-notes").value.trim() || null
-    });
-    if (r.error) { setMsg("on-msg", r.error.message, false); return; }
-    setMsg("on-msg", "Request sent. Kory will reply with a quote.", true);
-    ["on-date", "on-time", "on-city", "on-address", "on-notes"].forEach(function (id) { $(id).value = ""; });
-    loadOnsite();
-  });
-
-  $("onsite-mine").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-cancel]");
-    if (!btn) return;
-    if (!confirm("Cancel this request?")) return;
-    var r = await sb.from("service_requests").delete().eq("id", btn.dataset.cancel);
-    if (r.error) { setMsg("on-msg", r.error.message, false); return; }
-    setMsg("on-msg", "Request cancelled.", true);
-    loadOnsite();
-  });
-
-  async function loadOnsiteAdmin() {
-    var r = await sb.from("service_requests").select("id, requested_date, preferred_time, city, address, notes, status, quote_cents, admin_notes, created_at, services(name), athletes(first_name, last_initial)").order("created_at", { ascending: false });
-    if (r.error) { setMsg("req-msg", r.error.message, false); return; }
-    $("admin-requests").innerHTML = "<tr><th>Athlete</th><th>Service</th><th>Date</th><th>City</th><th>Status</th><th>Quote ($)</th><th>Note to parent</th><th></th></tr>" +
-      (r.data || []).map(function (x) {
-        var who = x.athletes ? esc(x.athletes.first_name) + " " + esc(x.athletes.last_initial || "") : "-";
-        var opts = STATUSES.map(function (k) { return "<option value='" + k + "'" + (k === x.status ? " selected" : "") + ">" + STATUS_LABEL[k] + "</option>"; }).join("");
-        return "<tr><td>" + who + "</td><td>" + esc(x.services ? x.services.name : "") + "</td><td>" + esc(x.requested_date || "Flexible") + " " + esc(x.preferred_time || "") + "</td><td>" + esc(x.city) + (x.address ? "<br><span class='note'>" + esc(x.address) + "</span>" : "") + "</td>" +
-          "<td><select id='rs-" + x.id + "'>" + opts + "</select></td>" +
-          "<td><input id='rq-" + x.id + "' style='width:90px' value='" + (x.quote_cents ? (x.quote_cents / 100).toFixed(2) : "") + "'></td>" +
-          "<td><input id='rn-" + x.id + "' value='" + esc(x.admin_notes || "") + "'></td>" +
-          "<td><button class='btn alt' data-save-req='" + x.id + "'>Save</button></td></tr>";
-      }).join("");
-  }
-
-  $("admin-requests").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-save-req]");
-    if (!btn) return;
-    var id = btn.dataset.saveReq;
-    var q = $("rq-" + id).value.trim();
-    var quote = q === "" ? null : Math.round(Number(q) * 100);
-    var r = await sb.from("service_requests").update({
-      status: $("rs-" + id).value,
-      quote_cents: quote,
-      admin_notes: $("rn-" + id).value.trim() || null
-    }).eq("id", id);
-    if (r.error) { setMsg("req-msg", r.error.message, false); return; }
-    setMsg("req-msg", "Saved.", true);
-  });
-
-  async function loadServicesAdmin() {
-    var r = await sb.from("services").select("*").order("sort_order");
-    if (r.error) { setMsg("svc-msg", r.error.message, false); return; }
-    $("admin-services").innerHTML = "<tr><th>Service</th><th>Price ($)</th><th>Shown</th><th></th></tr>" +
-      (r.data || []).map(function (x) {
-        return "<tr><td>" + esc(x.name) + "</td><td><input id='sp-" + x.id + "' style='width:110px' value='" + (x.price_cents / 100).toFixed(2) + "'></td>" +
-          "<td><input type='checkbox' id='sa-" + x.id + "'" + (x.active ? " checked" : "") + "></td>" +
-          "<td><button class='btn alt' data-save-svc='" + x.id + "'>Save</button></td></tr>";
-      }).join("");
-  }
-
-  $("admin-services").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-save-svc]");
-    if (!btn) return;
-    var id = btn.dataset.saveSvc;
-    var price = Math.round(Number($("sp-" + id).value || 0) * 100);
-    var r = await sb.from("services").update({ price_cents: price, active: $("sa-" + id).checked }).eq("id", id);
-    if (r.error) { setMsg("svc-msg", r.error.message, false); return; }
-    setMsg("svc-msg", "Saved.", true);
-  });
-
-  // ----- Website text (editable by admins) -----
-  async function loadSiteContent() {
-    var r = await sb.from("site_content").select("key, value");
-    if (r.error || !r.data) return;
-    var map = {};
-    r.data.forEach(function (x) { map[x.key] = x.value; });
-    document.querySelectorAll("[data-content]").forEach(function (el) {
-      var k = el.dataset.content;
-      if (map[k] !== undefined) el.textContent = map[k];
-    });
-    document.querySelectorAll("img[data-image]").forEach(function (img) {
-      var v = map[img.dataset.image];
-      if (v) { img.src = v; img.style.display = ""; }
-    });
-  }
-
-  async function loadContentEditor() {
-    var r = await sb.from("site_content").select("key, value").order("key");
-    if (r.error) { setMsg("content-msg", r.error.message, false); return; }
-    var pics = (r.data || []).filter(function (x) { return x.key.indexOf("img_") === 0 && x.value; });
-    $("pic-current").innerHTML = pics.length
-      ? pics.map(function (x) { return "<div><img src='" + esc(x.value) + "' style='height:90px;border-radius:6px;'><div class='note'>" + esc(x.key) + "</div></div>"; }).join("")
-      : "<p class='note'>No pictures uploaded yet. The logo on the site is the default one.</p>";
-    $("content-editor").innerHTML = (r.data || []).filter(function (x) { return x.key.indexOf("img_") !== 0; }).map(function (x) {
-      return "<label>" + esc(x.key) + "</label>" +
-        "<textarea id='ct-" + esc(x.key) + "' rows='2' style='width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;'>" + esc(x.value) + "</textarea>" +
-        "<button class='btn alt' data-save='" + esc(x.key) + "'>Save</button>";
-    }).join("");
-  }
-
-  $("content-editor").addEventListener("click", async function (e) {
-    var btn = e.target.closest("button[data-save]");
-    if (!btn) return;
-    var key = btn.dataset.save;
-    var value = $("ct-" + key).value;
-    var r = await sb.from("site_content").update({ value: value, updated_at: new Date().toISOString() }).eq("key", key);
-    if (r.error) { setMsg("content-msg", r.error.message, false); return; }
-    setMsg("content-msg", "Saved. The public page shows it after a refresh.", true);
-  });
-
-  $("btn-upload-pic").addEventListener("click", async function () {
-    var f = $("pic-file").files[0];
-    var key = $("pic-key").value;
-    if (!f) { setMsg("pic-msg", "Choose a picture first.", false); return; }
-    if (["image/jpeg", "image/png", "image/webp"].indexOf(f.type) === -1) { setMsg("pic-msg", "Use a JPG, PNG or WebP picture.", false); return; }
-    if (f.size > 5 * 1024 * 1024) { setMsg("pic-msg", "Please use a picture under 5 MB.", false); return; }
-    setMsg("pic-msg", "Uploading...", true);
-    var ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-    var path = key + "-" + Date.now() + "." + ext;
-    var up = await sb.storage.from("site-images").upload(path, f, { contentType: f.type, cacheControl: "3600" });
-    if (up.error) { setMsg("pic-msg", up.error.message, false); return; }
-    var url = sb.storage.from("site-images").getPublicUrl(path).data.publicUrl;
-    var u = await sb.from("site_content").update({ value: url, updated_at: new Date().toISOString() }).eq("key", key);
-    if (u.error) { setMsg("pic-msg", u.error.message, false); return; }
-    $("pic-file").value = "";
-    setMsg("pic-msg", "Picture saved. It shows on the site after a refresh.", true);
-    loadSiteContent();
-    loadContentEditor();
-  });
-
-  loadSiteContent();
-  loadHomeExtras();
-
-  // ----- Shop, partners, reviews (home page) -----
-  async function loadHomeExtras() {
+  // Shop, partners, reviews
+  async function loadShop() {
     var items = await sb.from("merch_items").select("id, name, description, price_cents").order("sort_order");
     var list = items.data || [];
     $("mo-item").innerHTML = list.map(function (x) {
@@ -1973,6 +502,7 @@
       return "<p style='margin:6px 0'>&ldquo;" + esc(x.body) + "&rdquo;<br><span class='note'>- " + esc(x.display_name) + "</span></p>";
     }).join("") || "<p class='note'>Reviews show here once Kory approves them.</p>";
   }
+  loadShop();
 
   $("btn-order").addEventListener("click", async function () {
     var opt = $("mo-item").selectedOptions[0];
@@ -1991,224 +521,102 @@
     $("mo-qty").value = "1"; $("mo-size").value = ""; $("mo-note").value = "";
   });
 
-  // ----- Goals, coach notes, video checks, reviews (parent) -----
-  var LOWER_IS_BETTER = { f40: true, ldrill: true, shuttle: true };
-  var METRIC_NAMES = { f40: "40-yard", ldrill: "L-drill", shuttle: "Shuttle", broad: "Broad jump", vert: "Vertical" };
+  $("btn-lead-signup").addEventListener("click", async function () {
+    var email = $("lead-email").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg("lead-msg", "Enter a valid email address.", false); return; }
+    var r = await sb.from("leads").insert({ name: $("lead-name").value.trim() || null, email: email });
+    if (r.error) { setMsg("lead-msg", "Could not sign you up. Please try again.", false); return; }
+    setMsg("lead-msg", "Thank you! You're on the list.", true);
+    $("lead-name").value = ""; $("lead-email").value = "";
+  });
 
-  async function loadParentExtras() {
-    var a = await sb.from("athletes").select("id, first_name, last_initial").order("created_at");
-    var opts = (a.data || []).map(function (x) {
-      return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>";
-    }).join("");
-    $("gl-athlete").innerHTML = opts;
-    $("fc-athlete").innerHTML = opts;
-    loadGoals();
-    loadNotes();
-    loadFormChecks();
+  // Leaderboard (public)
+  async function loadBoard() {
+    var r = await sb.from("leaderboard").select("*");
+    if (r.error) { $("w-board-msg").textContent = "Could not load the leaderboard: " + r.error.message; return; }
+    var rows = r.data.map(function (x) { return { r: x, pts: {}, overall: null }; });
+    TESTS.forEach(function (t) {
+      var groups = {};
+      rows.forEach(function (o) {
+        var v = o.r[t.key]; if (v == null) return;
+        (groups[o.r.age_group] = groups[o.r.age_group] || []).push(Number(v));
+      });
+      rows.forEach(function (o) {
+        var v = o.r[t.key], vals = groups[o.r.age_group];
+        if (v == null || !vals) return;
+        var best = t.lower ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
+        o.pts[t.key] = t.lower ? Math.round(100 * best / v) : Math.round(100 * v / best);
+      });
+    });
+    rows.forEach(function (o) {
+      var p = Object.keys(o.pts).map(function (k) { return o.pts[k]; });
+      o.overall = p.length ? Math.round(p.reduce(function (a, b) { return a + b; }, 0) / p.length) : null;
+    });
+    var age = $("w-b-age").value, sort = $("w-b-sort").value, sportF = $("w-b-sport").value, townF = $("w-b-town").value;
+    rows = rows.filter(function (o) { return (age === "all" || o.r.age_group === age) && (sportF === "all" || o.r.sport === sportF) && (townF === "all" || o.r.town === townF); });
+    rows.sort(function (a, b) {
+      if (sort === "overall") return (b.overall || 0) - (a.overall || 0);
+      var t = TESTS.filter(function (x) { return x.key === sort; })[0];
+      var av = a.r[sort], bv = b.r[sort];
+      if (av == null) return 1; if (bv == null) return -1;
+      return t.lower ? av - bv : bv - av;
+    });
+    var html = "<tr><th>#</th><th>Athlete</th><th>Age</th><th>Date</th><th>40-yd</th><th>10 / 20 / 30</th><th>Broad (in)</th><th>Vert (in)</th><th>L-drill</th><th>Shuttle</th><th>Overall</th></tr>";
+    rows.forEach(function (o, i) {
+      var x = o.r;
+      html += "<tr><td class='rank'>" + (i + 1) + "</td><td>" + esc(x.first_name) + " " + esc(x.last_initial || "") + (x.town ? " <span class='note'>(" + esc(x.town) + ")</span>" : "") + "</td><td>" + esc(x.age_group) + "</td><td>" + esc(x.test_date) + "</td>" +
+        "<td>" + fmt(x.f40, 2) + "</td><td>" + fmt(x.split10, 2) + " / " + fmt(x.split20, 2) + " / " + fmt(x.split30, 2) + "</td>" +
+        "<td>" + fmt(x.broad, 1) + "</td><td>" + fmt(x.vert, 1) + "</td><td>" + fmt(x.ldrill, 2) + "</td><td>" + fmt(x.shuttle, 2) + "</td>" +
+        "<td><strong>" + (o.overall == null ? "-" : o.overall) + "</strong></td></tr>";
+    });
+    $("w-board-table").innerHTML = html;
+    $("w-board-msg").textContent = rows.length ? "" : "No shown results yet.";
   }
+  ["w-b-age", "w-b-sort", "w-b-sport", "w-b-town"].forEach(function (id) { $(id).addEventListener("change", loadBoard); });
+  loadBoard();
 
-  async function loadGoals() {
-    var g = await sb.from("goals").select("id, metric, target, due_on, athlete_id, athletes(first_name)").order("created_at");
-    var t = await sb.from("test_results").select("athlete_id, f40, broad, vert, ldrill, shuttle");
-    var rows = t.data || [];
-    var goals = g.data || [];
-    $("goal-list").innerHTML = goals.length ? "<table><tr><th>Athlete</th><th>Goal</th><th>Best so far</th><th>Status</th><th></th></tr>" + goals.map(function (x) {
-      var vals = rows.filter(function (r) { return r.athlete_id === x.athlete_id && r[x.metric] != null; }).map(function (r) { return Number(r[x.metric]); });
-      var lower = !!LOWER_IS_BETTER[x.metric];
-      var best = vals.length ? (lower ? Math.min.apply(null, vals) : Math.max.apply(null, vals)) : null;
-      var reached = best != null && (lower ? best <= Number(x.target) : best >= Number(x.target));
-      var status = best == null ? "No test yet" : reached ? "<strong>Reached!</strong>" : "Keep going: " + Math.abs(best - Number(x.target)).toFixed(2) + " to go";
-      return "<tr><td>" + esc(x.athletes ? x.athletes.first_name : "") + "</td><td>" + esc(METRIC_NAMES[x.metric]) + " " + (lower ? "under" : "over") + " " + Number(x.target) + (x.due_on ? " by " + esc(x.due_on) : "") + "</td><td>" + (best == null ? "-" : best.toFixed(2)) + "</td><td>" + status + "</td><td><button class='btn alt' data-act='del-goal' data-id='" + esc(x.id) + "'>Remove</button></td></tr>";
-    }).join("") + "</table>" : "<p class='note'>No goals yet.</p>";
+  // Community: approved family reviews and an athlete spotlight (opted-in leaderboard only)
+  async function loadCommunity() {
+    var rv = await sb.from("reviews").select("display_name, body").eq("approved", true).order("created_at", { ascending: false }).limit(3);
+    $("community-reviews").innerHTML = (rv.data || []).length
+      ? rv.data.map(function (x) { return "<blockquote style='margin:8px 0;padding:10px 12px;border-left:3px solid #69BE28;background:#002244;border-radius:8px'><p style='margin:0'>" + esc(x.body) + "</p><p class='note' style='margin:4px 0 0'>— " + esc(x.display_name) + "</p></blockquote>"; }).join("")
+      : "<p class='note'>Family reviews will appear here once they are approved.</p>";
+    var sp = await sb.from("leaderboard").select("first_name, last_initial, age_group, sport, f40").not("f40", "is", null).order("f40", { ascending: true }).limit(1);
+    var s = (sp.data || [])[0];
+    $("spotlight").innerHTML = s
+      ? "<strong>" + esc(s.first_name) + " " + esc(s.last_initial || "") + "</strong> · " + esc(s.age_group) + (s.sport && s.sport !== "Not set" ? " · " + esc(s.sport) : "") + "<br>Fastest 40-yard on the shown leaderboard: <strong>" + Number(s.f40).toFixed(2) + " s</strong>"
+      : "<span class='note'>Athletes whose families choose to be shown will appear here.</span>";
   }
+  loadCommunity();
 
-  async function loadNotes() {
-    var n = await sb.from("session_notes").select("note, created_at, athletes(first_name)").order("created_at", { ascending: false }).limit(30);
-    $("notes-list").innerHTML = (n.data || []).map(function (x) {
-      return "<p style='margin:6px 0'><strong>" + esc(x.athletes ? x.athletes.first_name : "") + "</strong> - " + esc(String(x.created_at).slice(0, 10)) + "<br>" + esc(x.note) + "</p>";
-    }).join("") || "<p class='note'>No coach notes yet.</p>";
+  // Published camps, combines and events
+  async function loadEvents() {
+    var r = await sb.from("combine_events").select("title, event_date, start_time, location, description, price_cents, capacity").eq("published", true).gte("event_date", new Date().toISOString().slice(0, 10)).order("event_date");
+    if (r.error) { $("event-list").innerHTML = "<p class='note'>Could not load events right now.</p>"; return; }
+    $("event-list").innerHTML = (r.data || []).map(function (x) {
+      return "<p style='margin:8px 0'><strong>" + esc(x.title) + "</strong><br>" + esc(x.event_date) + (x.start_time ? " at " + esc(x.start_time) : "") +
+        (x.location ? " - " + esc(x.location) : "") + "<br>" + (x.price_cents ? "$" + (x.price_cents / 100).toFixed(2) : "Free") +
+        (x.capacity ? " - " + x.capacity + " spots" : "") + (x.description ? "<br><span class='note'>" + esc(x.description) + "</span>" : "") + "</p>";
+    }).join("") || "<p class='note'>No upcoming events right now. Check back soon.</p>";
   }
+  loadEvents();
 
-  async function loadFormChecks() {
-    var f = await sb.from("form_checks").select("id, video_link, note, reply, status, athletes(first_name)").order("created_at", { ascending: false });
-    $("fc-list").innerHTML = (f.data || []).map(function (x) {
-      return "<p style='margin:6px 0'><strong>" + esc(x.athletes ? x.athletes.first_name : "") + "</strong> - " + (x.status === "answered" ? "Answered" : "Waiting for Kory") +
-        "<br><a href='" + esc(x.video_link) + "' target='_blank' rel='noopener'>Your video</a>" +
-        (x.note ? "<br><span class='note'>" + esc(x.note) + "</span>" : "") +
-        (x.reply ? "<br><strong>Kory:</strong> " + esc(x.reply) : "") + "</p>";
-    }).join("") || "<p class='note'>No video checks sent yet.</p>";
-  }
-
-  $("btn-goal").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    var target = Number($("gl-target").value);
-    if (!sess || !$("gl-athlete").value) { setMsg("gl-msg", "Add an athlete first.", false); return; }
-    if (!(target > 0)) { setMsg("gl-msg", "Enter a target above zero.", false); return; }
-    var r = await sb.from("goals").insert({ athlete_id: $("gl-athlete").value, parent_id: sess.user.id, metric: $("gl-metric").value, target: target, due_on: $("gl-due").value || null });
-    if (r.error) { setMsg("gl-msg", r.error.message, false); return; }
-    setMsg("gl-msg", "Goal saved.", true);
-    $("gl-target").value = "";
-    loadGoals();
+  // Team partnership inquiry
+  $("btn-partner-send").addEventListener("click", async function () {
+    var org = $("pi-org").value.trim(), name = $("pi-name").value.trim(), email = $("pi-email").value.trim();
+    if (org.length < 2) { setMsg("pi-msg", "Please type your organization or team name.", false); return; }
+    if (name.length < 2) { setMsg("pi-msg", "Please type your name.", false); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg("pi-msg", "Please enter a valid email address.", false); return; }
+    var r = await sb.from("team_partnerships").insert({
+      organization: org, contact_name: name, contact_email: email,
+      contact_phone: $("pi-phone").value.trim() || null, city: $("pi-city").value.trim() || null,
+      sport: $("pi-sport").value.trim() || null, request_type: $("pi-type").value,
+      details: $("pi-details").value.trim() || null, status: "new"
+    });
+    if (r.error) { setMsg("pi-msg", "Could not send your inquiry. Please try again.", false); return; }
+    setMsg("pi-msg", "Thank you! Kory will be in touch soon.", true);
+    ["pi-org", "pi-name", "pi-email", "pi-phone", "pi-city", "pi-sport", "pi-details"].forEach(function (id) { $(id).value = ""; });
   });
-
-  $("btn-form-check").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    var link = $("fc-link").value.trim();
-    if (!sess || !$("fc-athlete").value) { setMsg("fc-msg", "Add an athlete first.", false); return; }
-    if (!/^https?:\/\//i.test(link)) { setMsg("fc-msg", "Paste a full video link that starts with https://", false); return; }
-    var r = await sb.from("form_checks").insert({ athlete_id: $("fc-athlete").value, parent_id: sess.user.id, video_link: link, note: $("fc-note").value.trim() || null });
-    if (r.error) { setMsg("fc-msg", r.error.message, false); return; }
-    setMsg("fc-msg", "Sent. Kory will confirm the details and reply here.", true);
-    $("fc-link").value = ""; $("fc-note").value = "";
-    loadFormChecks();
-  });
-
-  $("btn-review").addEventListener("click", async function () {
-    var sess = (await sb.auth.getSession()).data.session;
-    var name = $("rv-name").value.trim(), body = $("rv-body").value.trim();
-    if (!sess) { setMsg("rv-msg", "Please sign in first.", false); return; }
-    if (name.length < 2) { setMsg("rv-msg", "Type the name to show.", false); return; }
-    if (body.length < 10) { setMsg("rv-msg", "Please write at least a sentence.", false); return; }
-    var r = await sb.from("reviews").insert({ parent_id: sess.user.id, display_name: name, body: body });
-    if (r.error) { setMsg("rv-msg", r.error.message, false); return; }
-    setMsg("rv-msg", "Thank you! Kory will review it before it shows on the site.", true);
-    $("rv-name").value = ""; $("rv-body").value = "";
-  });
-
-  // ----- Shop, partners, reviews, notes, video checks (admin) -----
-  async function loadAdminShop() {
-    var m = await sb.from("merch_items").select("id, name, price_cents, active").order("sort_order");
-    $("admin-merch").innerHTML = "<tr><th>Item</th><th>Price</th><th>Shown</th><th></th></tr>" + (m.data || []).map(function (x) {
-      return "<tr><td>" + esc(x.name) + "</td><td>$" + (x.price_cents / 100).toFixed(2) + "</td><td>" + (x.active ? "Yes" : "No") + "</td><td>" +
-        "<button class='btn alt' data-act='merch-toggle' data-id='" + esc(x.id) + "' data-on='" + (x.active ? "1" : "0") + "'>" + (x.active ? "Hide" : "Show") + "</button> " +
-        "<button class='btn alt' data-act='merch-del' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
-    }).join("");
-
-    var o = await sb.from("merch_orders").select("id, item_name, quantity, size, buyer_name, buyer_email, note, status, created_at").order("created_at", { ascending: false });
-    $("admin-orders").innerHTML = "<tr><th>Date</th><th>Item</th><th>Qty</th><th>Size</th><th>Buyer</th><th>Status</th></tr>" + (o.data || []).map(function (x) {
-      var opts = ["new", "paid", "shipped", "cancelled"].map(function (s) { return "<option" + (s === x.status ? " selected" : "") + ">" + s + "</option>"; }).join("");
-      return "<tr><td>" + esc(String(x.created_at).slice(0, 10)) + "</td><td>" + esc(x.item_name) + "</td><td>" + x.quantity + "</td><td>" + esc(x.size || "") + "</td><td>" + esc(x.buyer_name) +
-        "<br><span class='note'>" + esc(x.buyer_email) + "</span>" + (x.note ? "<br><span class='note'>" + esc(x.note) + "</span>" : "") +
-        "</td><td><select data-order-status='" + esc(x.id) + "'>" + opts + "</select></td></tr>";
-    }).join("");
-
-    var p = await sb.from("partners").select("id, name, offer").order("sort_order");
-    $("admin-partners").innerHTML = "<tr><th>Business</th><th>Offer</th><th></th></tr>" + (p.data || []).map(function (x) {
-      return "<tr><td>" + esc(x.name) + "</td><td>" + esc(x.offer) + "</td><td><button class='btn alt' data-act='partner-del' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
-    }).join("");
-
-    var r = await sb.from("reviews").select("id, display_name, body, approved").order("created_at", { ascending: false });
-    $("admin-reviews").innerHTML = "<tr><th>Name</th><th>Review</th><th>Status</th><th></th></tr>" + (r.data || []).map(function (x) {
-      return "<tr><td>" + esc(x.display_name) + "</td><td>" + esc(x.body) + "</td><td>" + (x.approved ? "Showing on site" : "Waiting") + "</td><td>" +
-        "<button class='btn' data-act='review-set' data-id='" + esc(x.id) + "' data-on='" + (x.approved ? "0" : "1") + "'>" + (x.approved ? "Hide" : "Approve") + "</button> " +
-        "<button class='btn alt' data-act='review-del' data-id='" + esc(x.id) + "'>Delete</button></td></tr>";
-    }).join("");
-
-    var f = await sb.from("form_checks").select("id, video_link, note, reply, status, athletes(first_name)").order("created_at", { ascending: false });
-    $("admin-checks").innerHTML = (f.data || []).map(function (x) {
-      return "<div style='border-bottom:1px solid #e3e7ee;padding:10px 0'><strong>" + esc(x.athletes ? x.athletes.first_name : "") + "</strong> - " + (x.status === "answered" ? "Answered" : "<strong>Needs reply</strong>") +
-        "<br><a href='" + esc(x.video_link) + "' target='_blank' rel='noopener'>Open video</a>" +
-        (x.note ? "<br><span class='note'>Parent asked: " + esc(x.note) + "</span>" : "") +
-        "<br><input id='reply-" + esc(x.id) + "' value='" + esc(x.reply || "") + "' placeholder='Your reply'> " +
-        "<button class='btn' data-act='check-reply' data-id='" + esc(x.id) + "'>Send reply</button></div>";
-    }).join("") || "<p class='note'>No video checks yet.</p>";
-
-    var a = await sb.from("athletes").select("id, first_name, last_initial").order("first_name");
-    $("cn-athlete").innerHTML = (a.data || []).map(function (x) {
-      return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>";
-    }).join("");
-  }
-
-  $("btn-add-merch").addEventListener("click", async function () {
-    var name = $("mi-name").value.trim(), price = Math.round(Number($("mi-price").value) * 100);
-    if (!name || !(price >= 0)) { setMsg("mi-msg", "Give the item a name and a price.", false); return; }
-    var r = await sb.from("merch_items").insert({ name: name, description: $("mi-desc").value.trim() || null, price_cents: price });
-    if (r.error) { setMsg("mi-msg", r.error.message, false); return; }
-    setMsg("mi-msg", "Item added.", true);
-    $("mi-name").value = ""; $("mi-price").value = ""; $("mi-desc").value = "";
-    loadAdminShop(); loadHomeExtras();
-  });
-
-  $("btn-add-partner").addEventListener("click", async function () {
-    var name = $("pt-name").value.trim(), offer = $("pt-offer").value.trim();
-    if (!name || !offer) { setMsg("pt-msg", "Add the business name and the offer.", false); return; }
-    var r = await sb.from("partners").insert({ name: name, offer: offer, website: $("pt-web").value.trim() || null });
-    if (r.error) { setMsg("pt-msg", r.error.message, false); return; }
-    setMsg("pt-msg", "Partner added.", true);
-    $("pt-name").value = ""; $("pt-offer").value = ""; $("pt-web").value = "";
-    loadAdminShop(); loadHomeExtras();
-  });
-
-  $("btn-add-note").addEventListener("click", async function () {
-    var text = $("cn-note").value.trim();
-    if (!$("cn-athlete").value || text.length < 2) { setMsg("cn-msg", "Pick an athlete and write a note.", false); return; }
-    var r = await sb.from("session_notes").insert({ athlete_id: $("cn-athlete").value, note: text });
-    if (r.error) { setMsg("cn-msg", r.error.message, false); return; }
-    setMsg("cn-msg", "Note saved. The parent can see it on their account.", true);
-    $("cn-note").value = "";
-  });
-
-  $("btn-qr").addEventListener("click", function () {
-    var url = location.origin + location.pathname;
-    var html = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Sign up - Super Bathletes</title><style>body{font-family:Arial,sans-serif;text-align:center;margin:40px;color:#0d1b2a}</style></head><body>" +
-      "<h1>SUPER BATHLETES</h1><h2>Scan to get updates, testing days and camps</h2><div id='qr' style='display:inline-block'></div><p>" + esc(url) + "</p>" +
-      "<script src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'><\/script>" +
-      "<script>new QRCode(document.getElementById('qr'),{text:" + JSON.stringify(url) + ",width:360,height:360});<\/script></body></html>";
-    var w = window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank");
-    if (!w) adminMsg("Your browser blocked the sign. Allow pop-ups for this site and try again.", false);
-  });
-
-  // One listener handles the buttons in these lists.
-  document.addEventListener("click", async function (e) {
-    var b = e.target.closest("[data-act]");
-    if (!b) return;
-    var act = b.dataset.act, id = b.dataset.id, r = null;
-    if (act === "del-goal") { r = await sb.from("goals").delete().eq("id", id); loadGoals(); }
-    else if (act === "merch-toggle") { r = await sb.from("merch_items").update({ active: b.dataset.on !== "1" }).eq("id", id); loadAdminShop(); loadHomeExtras(); }
-    else if (act === "merch-del") { if (!confirm("Delete this item? Past orders keep its name.")) return; r = await sb.from("merch_items").delete().eq("id", id); loadAdminShop(); loadHomeExtras(); }
-    else if (act === "partner-del") { if (!confirm("Delete this partner?")) return; r = await sb.from("partners").delete().eq("id", id); loadAdminShop(); loadHomeExtras(); }
-    else if (act === "review-set") { r = await sb.from("reviews").update({ approved: b.dataset.on === "1" }).eq("id", id); loadAdminShop(); loadHomeExtras(); }
-    else if (act === "review-del") { if (!confirm("Delete this review? This cannot be undone.")) return; r = await sb.from("reviews").delete().eq("id", id); loadAdminShop(); loadHomeExtras(); }
-    else if (act === "check-reply") {
-      var txt = $("reply-" + id).value.trim();
-      if (!txt) return;
-      r = await sb.from("form_checks").update({ reply: txt, status: "answered" }).eq("id", id);
-      loadAdminShop(); loadFormChecks();
-    }
-    else if (act === "pack-toggle") { r = await sb.from("packs").update({ active: b.dataset.on !== "1" }).eq("id", id); loadAdminBilling(); loadBilling(); }
-    else if (act === "pack-del") { if (!confirm("Delete this pack? Past invoices keep their details.")) return; r = await sb.from("packs").delete().eq("id", id); loadAdminBilling(); loadBilling(); }
-    else if (act === "pack-fill") {
-      var q = adminRequests[id];
-      if (!q) return;
-      var pk = adminPacks[q.pack_id];
-      pendingRequest = id;
-      $("iv-athlete").value = q.athlete_id;
-      $("iv-desc").value = q.pack_name;
-      $("iv-amt").value = pk ? (pk.price_cents / 100).toFixed(2) : "";
-      $("iv-pack").value = pk ? pk.sessions : 0;
-      $("iv-due").value = ymd(new Date(Date.now() + 7 * 86400 * 1000));
-      setMsg("iv-msg", "Check the amount and due date, then click Create invoice.", true);
-      $("iv-desc").scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    else if (act === "inv-paid") { r = await sb.rpc("mark_invoice_paid", { p_id: id }); loadAdminBilling(); }
-    else if (act === "inv-void") { if (!confirm("Cancel this invoice?")) return; r = await sb.from("invoices").update({ status: "void" }).eq("id", id); loadAdminBilling(); }
-    else return;
-    if (r && r.error) alert(r.error.message);
-  });
-
-  document.addEventListener("change", async function (e) {
-    var orderId = e.target.dataset ? e.target.dataset.orderStatus : null;
-    if (!orderId) return;
-    var r = await sb.from("merch_orders").update({ status: e.target.value }).eq("id", orderId);
-    if (r.error) alert(r.error.message);
-  });
-
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
-  }
-
-  // Keep signed-in state
-  sb.auth.getSession().then(function (r) { if (r.data.session) showApp(r.data.session.user); });
 })();
 </script>
 </body>

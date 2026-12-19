@@ -1,7 +1,7 @@
 // Minimal service worker: lets the site open from the home screen and keeps the main page files.
 // Live data (sign-in, schedule, messages) always comes from the network, never the cache.
-const CACHE = "superbathletes-v1";
-const SHELL = ["./", "index.html", "logo.jpg", "manifest.webmanifest"];
+const CACHE = "superbathletes-v4";
+const SHELL = ["./", "index.html", "app/", "app/index.html", "logo.png", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
