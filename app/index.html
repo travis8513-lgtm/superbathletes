@@ -379,6 +379,12 @@
           <div><label>30-yard split (s)</label><input id="r-30" type="number" step="0.01"></div>
         </div>
         <div class="row">
+          <div><label>15-yard split (s)</label><input id="r-15" type="number" step="0.01"></div>
+          <div><label>Top speed, first 40 yards (mph)</label><input id="r-top" type="number" step="0.01"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="r-standing"> Standing start: the athlete started from a standstill</label>
+        <p class="note">Top 10 speed board: enter the 10-yard split, the 15-yard split and the top speed together. Tick standing start only if the athlete started from a standstill. Without standing start, the result is saved but not counted on the Top 10.</p>
+        <div class="row">
           <div><label>Broad jump (in)</label><input id="r-broad" type="number" step="0.5"></div>
           <div><label>Vertical (in)</label><input id="r-vert" type="number" step="0.5"></div>
           <div><label>L-drill (s)</label><input id="r-ldrill" type="number" step="0.01"></div>
@@ -1317,14 +1323,25 @@
   // ----- Results -----
   $("btn-save-result").addEventListener("click", async function () {
     if (!$("r-athlete").value) { setMsg("result-msg", "Add an athlete first.", false); return; }
-    var r = await sb.from("test_results").insert({
+    var split10 = num("r-10"), split15 = num("r-15"), topMph = num("r-top"), standing = $("r-standing").checked;
+    var speedTouched = split15 != null || topMph != null || standing;
+    if (speedTouched) {
+      if (split10 == null || split15 == null || topMph == null) { setMsg("result-msg", "For the Top 10 speed board, enter the 10-yard split, the 15-yard split and the top speed together.", false); return; }
+      if (split15 <= split10) { setMsg("result-msg", "The 15-yard time must be later than the 10-yard time.", false); return; }
+      if (split15 < 0.5 || split15 > 10) { setMsg("result-msg", "Check the 15-yard time: it should be between 0.5 and 10 seconds.", false); return; }
+      if (topMph < 5 || topMph > 35) { setMsg("result-msg", "Check the top speed: it should be between 5 and 35 mph.", false); return; }
+    }
+    var row = {
       athlete_id: $("r-athlete").value, test_date: $("r-date").value,
-      f40: num("r-40"), split10: num("r-10"), split20: num("r-20"), split30: num("r-30"),
+      f40: num("r-40"), split10: split10, split20: num("r-20"), split30: num("r-30"),
       broad: num("r-broad"), vert: num("r-vert"), ldrill: num("r-ldrill"), shuttle: num("r-shuttle")
-    });
+    };
+    if (speedTouched) { row.split15 = split15; row.top_speed_mph = topMph; row.standing_start = standing; }
+    var r = await sb.from("test_results").insert(row);
     if (r.error) { setMsg("result-msg", r.error.message, false); return; }
-    setMsg("result-msg", "Result saved.", true);
-    ["r-40","r-10","r-20","r-30","r-broad","r-vert","r-ldrill","r-shuttle"].forEach(function (id) { $(id).value = ""; });
+    setMsg("result-msg", speedTouched && !standing ? "Result saved. It is not counted on the Top 10 until standing start is ticked." : "Result saved.", true);
+    ["r-40","r-10","r-20","r-30","r-broad","r-vert","r-ldrill","r-shuttle","r-15","r-top"].forEach(function (id) { $(id).value = ""; });
+    $("r-standing").checked = false;
   });
 
   // ----- Leaderboard (public view) -----

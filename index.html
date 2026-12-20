@@ -274,6 +274,12 @@
   <!-- LEADERBOARD -->
   <section id="board">
     <div class="card">
+      <h2>Top 10 speed board</h2>
+      <p class="note">The ten fastest speed scores. Speed score = 100 − ((10-yard time + 15-yard time) ÷ top speed in mph × 100). Higher is better; ties go to the faster 10-yard time. Names show first name and last initial only. No splits are shown here.</p>
+      <div style="overflow-x:auto"><table id="t10-table"></table></div>
+      <p class="note" id="t10-msg"></p>
+    </div>
+    <div class="card">
       <h2>Leaderboard</h2>
       <p class="note">Only athletes whose parents chose to be shown appear here. Names show first name and last initial only.</p>
       <div class="row">
@@ -574,6 +580,21 @@
   }
   ["w-b-age", "w-b-sort", "w-b-sport", "w-b-town"].forEach(function (id) { $(id).addEventListener("change", loadBoard); });
   loadBoard();
+
+  // Top 10 speed board (public): one database function returns the ten rows
+  async function loadTop10() {
+    var r = await sb.rpc("speed_top10");
+    if (r.error) { $("t10-table").innerHTML = ""; $("t10-msg").textContent = "The Top 10 speed board is not available yet."; return; }
+    var rows = r.data || [];
+    var html = "<tr><th>#</th><th>Athlete</th><th>Speed score</th><th>Test date</th></tr>";
+    rows.forEach(function (x) {
+      var day = new Date(x.test_date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      html += "<tr><td class='rank'>" + esc(x.place) + "</td><td>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</td><td><strong>" + Number(x.speed_score).toFixed(2) + "</strong></td><td>" + esc(day) + "</td></tr>";
+    });
+    $("t10-table").innerHTML = html;
+    $("t10-msg").textContent = rows.length ? "" : "No speed scores shown yet.";
+  }
+  loadTop10();
 
   // Community: approved family reviews and an athlete spotlight (opted-in leaderboard only)
   async function loadCommunity() {
