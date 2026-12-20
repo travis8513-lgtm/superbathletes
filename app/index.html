@@ -348,6 +348,8 @@
       <div class="card">
         <h2>My athletes</h2>
         <div style="overflow-x:auto"><table id="athlete-table"></table></div>
+        <p class="note">Comparison shows where an athlete stands against athletes in the same age group, in every town. It is off unless you turn it on. Teens with their own login need an approval first: a parent, or Superb Athletes for a teen who is 18 or older. No names are shown.</p>
+        <div id="teen-approval" style="margin-top:14px;"></div>
       </div>
 
       <div class="card">
@@ -432,6 +434,7 @@
         <div id="ach-cert" style="display:none;"></div>
         <div id="res-chart" style="margin-top:10px;"></div>
         <div style="overflow-x:auto"><table id="res-table"></table></div>
+        <div id="res-standing" style="margin-top:16px;"></div>
         <button class="btn alt" id="btn-result-card">Make result card (latest test)</button>
         <button class="btn alt" id="btn-recruit-report">Recruiting report</button>
         <p class="msg" id="res-msg"></p>
@@ -597,6 +600,18 @@
       <h3 style="margin:14px 0 8px">Coming up</h3>
       <div class="dash-split" id="ao-next"></div>
       <div class="status-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.5 14.5l-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></svg><span id="ao-status">Checking...</span></div>
+    </div>
+    <div class="card" data-apptab="athletes">
+      <h2>Teen comparison approvals</h2>
+      <p class="note">A teen makes a code in their own login and shows it to you. Enter the code and choose why it is allowed. Choose "A parent gave permission" only after a parent has told you so. Choose "18 or older" only after you have checked the person's age. Nobody under 18 can approve themselves. Taking an approval back turns comparison off straight away. No results are shown here.</p>
+      <div class="row">
+        <div><label>Code from the teen's login</label><input id="ta-code" maxlength="12" autocomplete="off" placeholder="Code" style="text-transform:uppercase"></div>
+        <div><label>Why it is allowed</label><select id="ta-basis"><option value="">Choose one</option><option value="admin_parent_permission">A parent gave permission</option><option value="admin_adult_checked">The person is 18 or older (I checked)</option></select></div>
+      </div>
+      <button class="btn" id="ta-approve">Approve comparison</button>
+      <p class="msg" id="ta-msg"></p>
+      <h3 style="margin:14px 0 8px;color:var(--navy)">Current approvals</h3>
+      <div id="ta-list"><p class="note">Loading...</p></div>
     </div>
     <div class="card">
       <h2>Performance passports: coach notes and videos</h2>
@@ -1144,10 +1159,12 @@
       athleteViewSet = true;
       setDashMode("athlete");
     }
-    var html = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th><th></th></tr>";
+    var html = "<tr><th>Name</th><th>Age</th><th>On leaderboard</th><th>Comparison</th><th></th></tr>";
     athletes.forEach(function (a) {
-      html += "<tr><td>" + esc(a.first_name) + " " + esc(a.last_initial || "") + (a.is_self ? " <span class='pill'>me</span>" : "") + "</td><td>" + esc(a.age_group) + "</td><td>" + (a.show_on_board ? "Yes" : "No") + "</td>" +
+      var cmp = a.is_self && !a.parent_approved_at ? "Needs approval" : (a.compare_ok ? "On" : "Off");
+      html += "<tr><td>" + esc(a.first_name) + " " + esc(a.last_initial || "") + (a.is_self ? " <span class='pill'>me</span>" : "") + "</td><td>" + esc(a.age_group) + "</td><td>" + (a.show_on_board ? "Yes" : "No") + "</td><td>" + cmp + "</td>" +
         "<td><button class='btn alt' data-act='toggle' data-id='" + esc(a.id) + "'>" + (a.show_on_board ? "Hide from leaderboard" : "Show on leaderboard") + "</button> " +
+        (a.is_self && !a.parent_approved_at ? "" : "<button class='btn alt' data-act='compare' data-id='" + esc(a.id) + "'>" + (a.compare_ok ? "Turn off comparison" : "Turn on comparison") + "</button> ") +
         "<button class='btn alt' data-act='edit' data-id='" + esc(a.id) + "'>Edit</button> " +
         "<button class='btn alt' data-act='remove' data-id='" + esc(a.id) + "'>Remove</button></td></tr>";
     });
@@ -1161,6 +1178,7 @@
     }).join("");
     if (keepPh) $("ph-athlete").value = keepPh;
     showPhoto();
+    loadTeenApproval();
   }
 
   // Athlete photos (private bucket; shown with a link that expires after an hour)
@@ -1206,6 +1224,31 @@
     await loadAthletes();
   });
 
+  // Teen approval box: a teen makes a code, a parent enters it, a parent can take the approval back
+  $("teen-approval").addEventListener("click", async function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    if (btn.dataset.act === "make-code") {
+      var made = await sb.rpc("create_teen_approval_code");
+      if (made.error) { setMsg("athlete-msg", made.error.message, false); return; }
+      await loadAthletes();
+      setMsg("athlete-msg", "Code made. Show it to a parent. It works for 24 hours.", true);
+    } else if (btn.dataset.act === "approve-code") {
+      var typed = ($("approval-code").value || "").trim();
+      if (!typed) { setMsg("athlete-msg", "Type the code first.", false); return; }
+      var ok = await sb.rpc("approve_teen_comparison", { p_code: typed });
+      if (ok.error) { setMsg("athlete-msg", ok.error.message, false); return; }
+      await loadAthletes();
+      setMsg("athlete-msg", "Approved " + (ok.data || "") + ". They can now turn comparison on from their own login.", true);
+    } else if (btn.dataset.act === "withdraw") {
+      if (!confirm("Take back approval? Comparison for this teen turns off right away.")) return;
+      var gone = await sb.rpc("withdraw_teen_comparison_approval", { p_athlete: btn.dataset.id });
+      if (gone.error) { setMsg("athlete-msg", gone.error.message, false); return; }
+      await loadAthletes();
+      setMsg("athlete-msg", "Approval taken back. Comparison is off for that teen.", true);
+    }
+  });
+
   $("athlete-table").addEventListener("click", async function (e) {
     var btn = e.target.closest("button[data-act]");
     if (!btn) return;
@@ -1216,6 +1259,19 @@
       var t = await sb.from("athletes").update({ show_on_board: !a.show_on_board }).eq("id", id);
       if (t.error) { setMsg("athlete-msg", t.error.message, false); return; }
       setMsg("athlete-msg", a.show_on_board ? a.first_name + " is hidden from the leaderboard." : a.first_name + " is now on the leaderboard.", true);
+      loadAthletes();
+    } else if (btn.dataset.act === "compare") {
+      var turnOn = !a.compare_ok;
+      if (turnOn && !confirm(a.is_self
+        ? "Turn on comparison for " + a.first_name + "?\n\nResults count, with no name shown, for athletes in the same age group in every town. " + a.first_name + " will see where they stand and the all-star standard. You can turn this off at any time."
+        : "Turn on comparison for " + a.first_name + "?\n\n" + a.first_name + "'s results will count, with no name shown, for families in the same age group, in every town. The family will see where " + a.first_name + " stands and the all-star standard. You can turn this off at any time.")) return;
+      var c = await sb.from("athletes").update({ compare_ok: turnOn }).eq("id", id);
+      if (c.error) {
+        var needsApproval = String(c.error.message || "").indexOf("athletes_compare_needs_approval") !== -1;
+        setMsg("athlete-msg", needsApproval ? "Comparison needs an approval first. Use the box below the table." : c.error.message, false);
+        return;
+      }
+      setMsg("athlete-msg", turnOn ? a.first_name + " is now included in comparisons (no name shown)." : a.first_name + " is no longer included in comparisons.", true);
       loadAthletes();
     } else if (btn.dataset.act === "edit") {
       var newName = prompt("First name:", a.first_name);
@@ -1563,6 +1619,42 @@
 
   function adminMsg(text, ok) { setMsg("admin-msg", text, ok); }
 
+  // ----- Teen comparison approvals (admin): approve a teen's code with a reason; take it back -----
+  var TA_WHY = { admin_parent_permission: "A parent gave permission", admin_adult_checked: "18 or older (age checked)", parent: "A parent approved" };
+  async function loadTeenApprovalsAdmin() {
+    var box = $("ta-list");
+    if (!box) return;
+    var r = await sb.from("athletes").select("id, first_name, last_initial, age_group, compare_ok, parent_approved_at, approval_basis").eq("is_self", true).not("parent_approved_at", "is", null).order("parent_approved_at", { ascending: false });
+    if (r.error) { box.innerHTML = "<p class='note'>Could not load the approvals: " + esc(r.error.message) + "</p>"; return; }
+    if (!r.data.length) { box.innerHTML = "<p class='note'>No teen comparison approvals yet.</p>"; return; }
+    var html = "<div style='overflow-x:auto'><table><tr><th>Teen</th><th>Age group</th><th>Why allowed</th><th>Approved</th><th>Comparison</th><th></th></tr>";
+    r.data.forEach(function (t) {
+      html += "<tr><td>" + esc(t.first_name) + " " + esc(t.last_initial || "") + "</td><td>" + esc(t.age_group || "") + "</td><td>" + esc(TA_WHY[t.approval_basis] || "Not recorded") + "</td><td>" + esc(String(t.parent_approved_at).slice(0, 10)) + "</td><td>" + (t.compare_ok ? "On" : "Off") + "</td><td><button class='btn alt' data-ta-withdraw='" + esc(t.id) + "'>Take back approval</button></td></tr>";
+    });
+    html += "</table></div>";
+    box.innerHTML = html;
+  }
+  $("ta-approve").addEventListener("click", async function () {
+    var code = ($("ta-code").value || "").trim();
+    var basis = $("ta-basis").value;
+    if (!code) { setMsg("ta-msg", "Type the code from the teen's login first.", false); return; }
+    if (!basis) { setMsg("ta-msg", "Choose why this teen is allowed before you approve.", false); return; }
+    var r = await sb.rpc("admin_approve_teen_comparison", { p_code: code, p_basis: basis });
+    if (r.error) { setMsg("ta-msg", r.error.message, false); return; }
+    $("ta-code").value = ""; $("ta-basis").value = "";
+    setMsg("ta-msg", "Approved " + (r.data || "") + ". Comparison can now be turned on from their own login.", true);
+    loadTeenApprovalsAdmin();
+  });
+  $("ta-list").addEventListener("click", async function (e) {
+    var b = e.target.closest ? e.target.closest("[data-ta-withdraw]") : null;
+    if (!b) return;
+    if (!confirm("Take back this approval? Comparison for this teen turns off right away.")) return;
+    var r = await sb.rpc("admin_withdraw_teen_approval", { p_athlete: b.dataset.taWithdraw });
+    if (r.error) { setMsg("ta-msg", r.error.message, false); return; }
+    setMsg("ta-msg", "Approval taken back. Comparison is off for that teen.", true);
+    loadTeenApprovalsAdmin();
+  });
+
   async function loadAdmin() {
     var s = await sb.from("sessions").select("*").order("starts_at");
     var w = await sb.from("workouts").select("*").order("title");
@@ -1581,6 +1673,7 @@
     loadGiftCards();
     loadAdminMessages();
     loadThread();
+    loadTeenApprovalsAdmin();
     var firstErr = s.error || w.error || a.error || as.error || m.error;
     if (firstErr) { adminMsg("Could not load: " + firstErr.message, false); return; }
 
@@ -1877,9 +1970,113 @@
     return pb;
   }
 
+  // ----- Teen approval: a parent approves a teen's comparison once; the teen then switches it on or off -----
+  function teenApprovalOpen() {
+    // Shown to accounts that manage children (or have none yet). Teen-only logins see the teen part only.
+    return !(athletes.length === 1 && athletes[0].is_self);
+  }
+
+  // Who approved a teen's comparison, in plain words (never a name)
+  function approvalSourceText(teen) {
+    var when = esc(String(teen.parent_approved_at).slice(0, 10));
+    if (teen.approval_basis === "admin_parent_permission") return "Superb Athletes approved comparison on " + when + " after a parent gave permission.";
+    if (teen.approval_basis === "admin_adult_checked") return "Superb Athletes approved comparison on " + when + " because this athlete is 18 or older (age checked).";
+    return "A parent approved comparison on " + when + ".";
+  }
+
+  async function loadTeenApproval() {
+    var box = $("teen-approval");
+    if (!box) return;
+    var html = "";
+    var teen = athletes.filter(function (a) { return a.is_self; })[0];
+    if (teen) {
+      html += "<h3 style='margin:0 0 6px;color:var(--navy)'>Comparison for " + esc(teen.first_name) + "</h3>";
+      if (teen.parent_approved_at) {
+        html += "<p class='note'>" + approvalSourceText(teen) + " Turn it on or off in the table above. No names are shown.</p>";
+      } else {
+        var live = !!teen.approval_code && new Date(teen.approval_code_expires_at) > new Date();
+        html += "<p class='note'>Comparison needs an approval first. Get a code and show it to a parent. If you are 18 or older, show the code to Superb Athletes instead. The code works for 24 hours.</p>";
+        if (live) html += "<p>Your code: <strong>" + esc(teen.approval_code) + "</strong></p>";
+        html += "<button class='btn alt' data-act='make-code'>" + (live ? "Make a new code" : "Get a code") + "</button>";
+      }
+    }
+    if (await isAdmin()) {
+      html += "<p class='note' style='margin-top:16px'>This is the admin login. Teens are approved from the admin area, under Athletes: Teen comparison approvals.</p>";
+    } else if (teenApprovalOpen()) {
+      html += "<h3 style='margin:16px 0 6px;color:var(--navy)'>Approve a teen's comparison</h3>";
+      html += "<p class='note'>If your teen has their own login, they will show you a code. Enter it here. You can take the approval back at any time, and comparison for that teen turns off.</p>";
+      html += "<input id='approval-code' placeholder='Teen code' maxlength='12' autocomplete='off' style='text-transform:uppercase;max-width:200px;'> ";
+      html += "<button class='btn alt' data-act='approve-code'>Approve</button>";
+      var list = await sb.rpc("my_teen_approvals");
+      var rows = list.data || [];
+      if (rows.length) {
+        html += "<div style='overflow-x:auto'><table style='margin-top:10px'><tr><th>Teen</th><th>Comparison</th><th>Approved</th><th></th></tr>";
+        rows.forEach(function (x) {
+          html += "<tr><td>" + esc(x.first_name) + "</td><td>" + (x.compare_on ? "On" : "Off") + "</td><td>" + esc(String(x.approved_at).slice(0, 10)) + "</td><td><button class='btn alt' data-act='withdraw' data-id='" + esc(x.athlete_id) + "'>Take back approval</button></td></tr>";
+        });
+        html += "</table></div>";
+      } else {
+        html += "<p class='note' style='margin-top:10px'>No teens approved from this login yet.</p>";
+      }
+    }
+    box.innerHTML = html;
+  }
+
+  // ----- Where my child stands (anonymous comparison; see child_standing in the database) -----
+  var STANDING_NAME = { f40: "40-yard time", split10: "10-yard split", split20: "20-yard split", split30: "30-yard split", broad: "Broad jump", vert: "Vertical jump", ldrill: "L-drill", shuttle: "Shuttle run" };
+  var STANDING_LOWER_IS_BETTER = { f40: true, split10: true, split20: true, split30: true, broad: false, vert: false, ldrill: true, shuttle: true };
+  var STANDING_BAND = { top: "Top third", middle: "Middle third", bottom: "Bottom third" };
+
+  function standingValue(measure, value) {
+    var isTime = STANDING_LOWER_IS_BETTER[measure];
+    return Number(value).toFixed(isTime ? 2 : 1) + (isTime ? " s" : " in");
+  }
+
+  // How far the child is from the all-star standard, or "" when no standard is set
+  function standingToGo(x) {
+    if (x.all_star_target === null || x.all_star_target === undefined) return "";
+    var isTime = STANDING_LOWER_IS_BETTER[x.measure];
+    var gap = isTime ? Number(x.my_value) - Number(x.all_star_target) : Number(x.all_star_target) - Number(x.my_value);
+    if (gap <= 0) return "Reached all-star";
+    return isTime ? gap.toFixed(2) + " s faster" : gap.toFixed(1) + " in more";
+  }
+
+  async function loadStanding(athleteId) {
+    var box = $("res-standing");
+    var a = await sb.from("athletes").select("first_name, compare_ok, is_self, parent_approved_at").eq("id", athleteId).maybeSingle();
+    if (a.error || !a.data) { box.innerHTML = ""; return; }
+    var name = esc(a.data.first_name);
+    var head = "<h3 style='margin:0 0 6px;color:var(--navy)'>Where " + name + " stands</h3>";
+    if (a.data.is_self && !a.data.parent_approved_at) {
+      box.innerHTML = head + "<p class='note'>Comparison needs an approval first. Under My athletes, get a code and show it to a parent. If you are 18 or older, show it to Superb Athletes instead.</p>";
+      return;
+    }
+    if (!a.data.compare_ok) {
+      box.innerHTML = head + "<p class='note'>Comparison is off for " + name + ". Turn it on under My athletes to see where " + name + " stands. No names are shown.</p>";
+      return;
+    }
+    var r = await sb.rpc("child_standing", { p_athlete: athleteId });
+    if (r.error) { box.innerHTML = head + "<p class='note'>Could not load the comparison: " + esc(r.error.message) + "</p>"; return; }
+    var rows = r.data || [];
+    if (!rows.length) { box.innerHTML = head + "<p class='note'>No results in the last 12 months yet.</p>"; return; }
+    var html = head + "<p class='note'>Compared with every athlete in the same age group, in any town, whose family turned on comparison. No other athlete's name or numbers are shown. For times, the top third is the fastest third.</p>";
+    html += "<div style='overflow-x:auto'><table><tr><th>Test</th><th>Latest</th><th>Where " + name + " stands</th><th>All-star standard</th><th>To reach it</th></tr>";
+    var focus = [];
+    rows.forEach(function (x) {
+      var label = STANDING_NAME[x.measure] || x.measure;
+      var where = x.band ? STANDING_BAND[x.band] + " (of " + x.group_size + " athletes)" : "Not enough athletes yet (needs 5 in the age group)";
+      var star = (x.all_star_target === null || x.all_star_target === undefined) ? "Not set yet" : standingValue(x.measure, x.all_star_target);
+      if (x.band === "bottom") focus.push(label);
+      html += "<tr><td>" + esc(label) + "</td><td>" + esc(standingValue(x.measure, x.my_value)) + " (" + esc(x.my_test_date) + ")</td><td>" + esc(where) + "</td><td>" + esc(star) + "</td><td>" + esc(standingToGo(x) || "-") + "</td></tr>";
+    });
+    html += "</table></div>";
+    if (focus.length) html += "<p class='note'><b>Focus on:</b> " + focus.map(function (f) { return esc(f); }).join(", ") + " (bottom third).</p>";
+    box.innerHTML = html;
+  }
+
   async function loadResults() {
     var id = $("res-athlete").value;
-    if (!id) { $("res-table").innerHTML = ""; $("res-pbs").textContent = ""; $("res-chart").innerHTML = ""; $("ach-box").innerHTML = ""; return; }
+    if (!id) { $("res-table").innerHTML = ""; $("res-pbs").textContent = ""; $("res-chart").innerHTML = ""; $("ach-box").innerHTML = ""; $("res-standing").innerHTML = ""; return; }
     var rows = await fetchResults(id);
     loadPassport(id, rows);
     dashAthlete = id; dashRows = rows;
@@ -1889,6 +2086,7 @@
     }).filter(Boolean);
     $("res-pbs").textContent = names.length ? "Personal bests: " + names.join(" · ") : "No results yet.";
     loadAchievements(id, rows);
+    loadStanding(id);
 
     $("res-table").innerHTML = "<tr><th>Date</th><th>40-yd</th><th>Broad</th><th>Vert</th><th>L-drill</th><th>Shuttle</th></tr>" + rows.map(function (x) {
       var cell = function (k, dec) {
