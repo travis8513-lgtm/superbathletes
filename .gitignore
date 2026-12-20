@@ -1,0 +1,19 @@
+# Built pages and build output contain the live project address, so they stay out of git.
+app/sprint/
+sprint-lab/dist/
+
+# Local Supabase link files point at a project, so they stay out of git.
+sprint-lab/supabase/.temp/
+
+# Video, secrets and dependencies never go in git.
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.avi
+*.mkv
+.env
+.env.*
+*.key
+*.pem
+node_modules/
