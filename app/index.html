@@ -1024,33 +1024,32 @@
   <section class="page" id="page-signup">
     <h2>Sign Up and Pay</h2>
     <div class="card">
-      <p data-content="signup_intro">Sign in on the My Account tab first, then pick the athlete and the plan. Payment is handled securely by Stripe.</p>
-      <label>Athlete</label>
-      <select id="pay-athlete"></select>
+      <p><strong>Our main service is the individual mini combine:</strong> a speed test for one athlete. It has a $150 one-time fee, then $100 a quarter, with no contract. Training is also available. To book the mini combine or sign up for training, email Kory at <span data-content="contact_email">Korywilson@superbathletes.org</span> with your athlete's name and the plan or test you want. Online sign-up and card payments are coming soon. For a one-time payment, such as the $150 fee, you can also send it on Venmo to <strong data-content="venmo_handle">@superb_is</strong>.</p>
+      <div style="display:none">
+        <label>Athlete</label>
+        <select id="pay-athlete"></select>
+      </div>
     </div>
     <div class="prices" id="pay-plans">
       <div class="card price">
-        <h2>Training 1x per week</h2>
+        <h2>Individual mini combine</h2>
+        <div class="amt">$100<small> / quarter</small></div>
+        <p>One quarterly test for one athlete. $150 one-time fee. No contract.</p>
+      </div>
+      <div class="card price">
+        <h2>Training 2x per week</h2>
         <div class="amt">$400<small> / month</small></div>
         <p>Billed monthly until you cancel.</p>
-        <button class="btn" data-pay="train_1x">Sign up and pay</button>
       </div>
       <div class="card price">
         <h2>Training 3x per week</h2>
         <div class="amt">$500<small> / month</small></div>
         <p>Billed monthly until you cancel.</p>
-        <button class="btn" data-pay="train_3x">Sign up and pay</button>
-      </div>
-      <div class="card price">
-        <h2>Speed Testing</h2>
-        <div class="amt">$100<small> / quarter</small></div>
-        <p>One quarterly test for one athlete.</p>
-        <button class="btn" data-pay="speed_test">Pay for testing</button>
       </div>
     </div>
     <div class="card">
-      <p class="msg" id="pay-msg"></p>
-      <p class="note">Prefer Venmo for a one-time payment? Send it to <strong data-content="venmo_handle">@superb_is</strong>. Questions: <span data-content="contact_email">Korywilson@superbathletes.org</span></p>
+      <p class="msg" id="pay-msg" style="display:none"></p>
+      <p class="note">Questions: <span data-content="contact_email">Korywilson@superbathletes.org</span></p>
     </div>
   </section>
 
