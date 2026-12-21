@@ -211,6 +211,7 @@
         location: r.location || "",
         capacity: Number(r.capacity) || 0,
         kind: r.kind || "session",
+        priceCents: Number(r.price_cents) || 0,
         bookedCount: 0
       };
     }).sort(function (a, b) { return a.startsAt - b.startsAt; });
@@ -261,7 +262,7 @@
     return {
       load: async function (sinceIso) {
         var sessions = ok(await sb.from("sessions")
-          .select("id, title, starts_at, ends_at, location, capacity, kind")
+          .select("id, title, starts_at, ends_at, location, capacity, kind, price_cents")
           .gte("starts_at", sinceIso).order("starts_at"));
         var bookings = ok(await sb.from("bookings")
           .select("id, session_id, athlete_id, parent_id, attended, credit_used, athletes(first_name, last_initial), sessions!inner(starts_at)")
@@ -320,6 +321,9 @@
     return state.bookings.filter(function (b) { return b.athleteId === athleteId; }).map(function (b) { return b.sessionId; });
   }
   function leftFor(athleteId) { return state.credits[athleteId] || 0; }
+  // A training session with a price is one-time: booking it uses no pack session. Camps are not changed.
+  function oneTime(s) { return s.kind !== "camp" && s.priceCents > 0; }
+  function priceLabel(cents) { var d = cents / 100; return "$" + (d % 1 === 0 ? d.toFixed(0) : d.toFixed(2)); }
   function leftClass(n) { return n <= 0 ? "zero" : (n <= 2 ? "low" : ""); }
 
   // ---------- drawing ----------
@@ -342,7 +346,7 @@
     var name = displayName(b.firstName, b.lastInitial);
     var left = leftFor(b.athleteId);
     var past = s.startsAt <= now;
-    var leftText = '<span class="left ' + leftClass(left) + '">' + left + ' left in pack</span>';
+    var leftText = oneTime(s) ? '<span class="left">one-time, no pack used</span>' : '<span class="left ' + leftClass(left) + '">' + left + ' left in pack</span>';
     if (past) {
       return '<div class="chip">' + esc(name) + ' ' + leftText + '</div>';
     }
@@ -369,7 +373,8 @@
     }).join("");
     var where = s.location ? esc(s.location) + " · " : "";
     return '<div class="sc' + (past ? " past" : "") + '" data-session="' + esc(s.id) + '">' +
-      '<div><strong>' + esc(timeLabel(s.startsAt)) + '</strong> ' + esc(s.title) + (s.kind === "camp" ? " <em>(camp)</em>" : "") + '</div>' +
+      '<div><strong>' + esc(timeLabel(s.startsAt)) + '</strong> ' + esc(s.title) + (s.kind === "camp" ? " <em>(camp)</em>" : "") +
+      (s.priceCents > 0 ? " <em>" + esc(priceLabel(s.priceCents)) + (oneTime(s) ? " one-time, no pack used" : "") + "</em>" : "") + '</div>' +
       '<div class="note">' + where + list.length + ' of ' + s.capacity + ' booked' + (full ? " · full" : "") + '</div>' +
       list.map(function (b) { return chipHtml(b, s, now); }).join("") +
       (past ? "" :
@@ -437,8 +442,15 @@
           return '<tr><td>' + esc(label) + '</td><td>' + esc(what) + '</td><td>' + esc(status) + '</td></tr>';
         }).join("") + '</table>';
       if (ready.length) {
-        html += '<p class="note">This books ' + plural(ready.length, "pack session") + '. ' + esc(a.firstName) +
-          ' has ' + left + ' left.' + (left < ready.length ? " Not enough pack sessions: the bookings still go through." : "") + '</p>' +
+        var packReady = ready.filter(function (x) { return !(x.session && oneTime(x.session)); }).length;
+        var seriesNote = "";
+        if (packReady) seriesNote += "This books " + plural(packReady, "pack session") + ". " + esc(a.firstName) +
+          " has " + left + " left." + (left < packReady ? " Not enough pack sessions: the bookings still go through." : "");
+        if (ready.length > packReady) {
+          var oneTimeCount = ready.length - packReady;
+          seriesNote += " " + plural(oneTimeCount, "one-time session") + (oneTimeCount === 1 ? " uses" : " use") + " no pack session.";
+        }
+        html += '<p class="note">' + seriesNote + '</p>' +
           '<button type="button" class="btn" data-series-book="1">Book these ' + ready.length + '</button>';
       }
     }
@@ -459,7 +471,7 @@
 
   function shellHtml() {
     return '<p class="note">Drag a name onto another session to move it, or use its Move list. ' +
-      'Pack sessions count down when someone is booked, and come back if the booking is removed before its session starts.</p>' +
+      'Pack sessions count down when someone is booked, and come back if the booking is removed before its session starts. A training session with a price is one-time: booking it uses no pack session.</p>' +
       '<div class="sched-nav">' +
         '<button type="button" class="btn" data-nav="-1">Earlier week</button>' +
         '<button type="button" class="btn" data-nav="0">This week</button>' +
@@ -543,7 +555,8 @@
     try {
       await state.api.book({ sessionId: s.id, athleteId: a.id, parentId: a.parentId });
       var text = "Booked " + a.name + " into " + whenLabel(s.startsAt) + ".";
-      if (before <= 0) text += " " + a.firstName + " has no pack sessions left, so this booking did not use one.";
+      if (oneTime(s)) text += " One-time session: no pack session was used.";
+      else if (before <= 0) text += " " + a.firstName + " has no pack sessions left, so this booking did not use one.";
       setMsg(text, true);
     } catch (err) {
       setMsg(explain(err), false);

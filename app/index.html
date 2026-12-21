@@ -787,6 +787,28 @@
       <div id="sched-admin"></div>
     </div>
     <div class="card">
+      <h2>Manual speed times</h2>
+      <p class="note">For times taken by hand, when there is no OVR file. Times in seconds (example 4.62). Leave blank if not timed. Check every number against your sheet before you save: a saved time cannot be edited or removed on the site yet.</p>
+      <div class="row">
+        <div><label>Athlete</label><select id="mt-athlete"></select></div>
+        <div><label>Test date</label><input id="mt-date" type="date"></div>
+      </div>
+      <div class="row">
+        <div><label>40-yard (s)</label><input id="mt-40" type="number" step="0.01"></div>
+        <div><label>10-yard split (s)</label><input id="mt-10" type="number" step="0.01"></div>
+        <div><label>20-yard split (s)</label><input id="mt-20" type="number" step="0.01"></div>
+        <div><label>30-yard split (s)</label><input id="mt-30" type="number" step="0.01"></div>
+      </div>
+      <div class="row">
+        <div><label>15-yard split (s)</label><input id="mt-15" type="number" step="0.01"></div>
+        <div><label>Top speed, first 40 yards (mph)</label><input id="mt-top" type="number" step="0.01"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="mt-standing"> Standing start: the athlete started from a standstill</label>
+      <p class="note">Top 10 speed board: enter the 10-yard split, the 15-yard split and the top speed together. Without standing start, the result is saved but not counted on the Top 10.</p>
+      <button class="btn" id="btn-mt-save">Save times</button>
+      <p class="msg" id="mt-msg"></p>
+    </div>
+    <div class="card">
       <h2>Schedule sessions</h2>
       <div class="row">
         <div><label>Title</label><input id="as-title" placeholder="Speed testing, Saturday"></div>
@@ -795,7 +817,7 @@
         <div><label>Location</label><input id="as-location"></div>
         <div><label>Spots</label><input id="as-capacity" type="number" min="1" value="10"></div>
         <div><label>Type</label><select id="as-kind"><option value="session">Training session</option><option value="camp">Camp</option></select></div>
-        <div><label>Price ($, 0 for free)</label><input id="as-price" type="number" min="0" step="0.01" value="0"></div>
+        <div><label>Price ($). 0 = free (uses a pack). A price on a training session = one-time, no pack used</label><input id="as-price" type="number" min="0" step="0.01" value="0"></div>
       </div>
       <button class="btn" id="btn-add-session">Add session</button>
       <div style="overflow-x:auto"><table id="admin-sessions"></table></div>
@@ -1394,6 +1416,32 @@
     $("r-standing").checked = false;
   });
 
+  // ----- Manual speed times (admin): times taken by hand, when there is no OVR file -----
+  $("btn-mt-save").addEventListener("click", async function () {
+    if (!$("mt-athlete").value) { setMsg("mt-msg", "Pick an athlete first.", false); return; }
+    if (!$("mt-date").value) { setMsg("mt-msg", "Enter the test date.", false); return; }
+    var anyTime = ["mt-40", "mt-10", "mt-20", "mt-30", "mt-15", "mt-top"].some(function (id) { return num(id) != null; });
+    if (!anyTime && !$("mt-standing").checked) { setMsg("mt-msg", "Enter at least one time.", false); return; }
+    var split10 = num("mt-10"), split15 = num("mt-15"), topMph = num("mt-top"), standing = $("mt-standing").checked;
+    var speedTouched = split15 != null || topMph != null || standing;
+    if (speedTouched) {
+      if (split10 == null || split15 == null || topMph == null) { setMsg("mt-msg", "For the Top 10 speed board, enter the 10-yard split, the 15-yard split and the top speed together.", false); return; }
+      if (split15 <= split10) { setMsg("mt-msg", "The 15-yard time must be later than the 10-yard time.", false); return; }
+      if (split15 < 0.5 || split15 > 10) { setMsg("mt-msg", "Check the 15-yard time: it should be between 0.5 and 10 seconds.", false); return; }
+      if (topMph < 5 || topMph > 35) { setMsg("mt-msg", "Check the top speed: it should be between 5 and 35 mph.", false); return; }
+    }
+    var row = {
+      athlete_id: $("mt-athlete").value, test_date: $("mt-date").value,
+      f40: num("mt-40"), split10: split10, split20: num("mt-20"), split30: num("mt-30")
+    };
+    if (speedTouched) { row.split15 = split15; row.top_speed_mph = topMph; row.standing_start = standing; }
+    var r = await sb.from("test_results").insert(row);
+    if (r.error) { setMsg("mt-msg", r.error.message, false); return; }
+    setMsg("mt-msg", speedTouched && !standing ? "Saved. It is not counted on the Top 10 until standing start is ticked." : "Saved.", true);
+    ["mt-40", "mt-10", "mt-20", "mt-30", "mt-15", "mt-top"].forEach(function (id) { $(id).value = ""; });
+    $("mt-standing").checked = false;
+  });
+
   // ----- Leaderboard (public view) -----
   async function loadBoard(pfx) {
     pfx = pfx || "";
@@ -1721,6 +1769,14 @@
     loadTeenApprovalsAdmin();
   });
 
+  // Price text for sessions. A training session with a price is one-time: no pack session is used.
+  function sessionPriceText(x) {
+    if (!x.price_cents) return "Free (uses a pack)";
+    var d = x.price_cents / 100;
+    var amount = "$" + (d % 1 === 0 ? d.toFixed(0) : d.toFixed(2));
+    return x.kind === "camp" ? amount + " camp (uses a pack)" : amount + " one-time (no pack used)";
+  }
+
   async function loadAdmin() {
     var s = await sb.from("sessions").select("*").order("starts_at");
     var w = await sb.from("workouts").select("*").order("title");
@@ -1745,9 +1801,9 @@
 
     var delBtn = function (table, id) { return "<button class='btn alt' data-del='" + table + "' data-id='" + esc(id) + "'>Delete</button>"; };
 
-    $("admin-sessions").innerHTML = "<tr><th>When</th><th>Title</th><th>Where</th><th>Spots</th><th></th></tr>" +
+    $("admin-sessions").innerHTML = "<tr><th>When</th><th>Title</th><th>Where</th><th>Spots</th><th>Price</th><th></th></tr>" +
       (s.data || []).map(function (x) {
-        return "<tr><td>" + fmtTime(x.starts_at) + "</td><td>" + esc(x.title) + "</td><td>" + esc(x.location || "-") + "</td><td>" + x.capacity + "</td><td>" + delBtn("sessions", x.id) + "</td></tr>";
+        return "<tr><td>" + fmtTime(x.starts_at) + "</td><td>" + esc(x.title) + "</td><td>" + esc(x.location || "-") + "</td><td>" + x.capacity + "</td><td>" + esc(sessionPriceText(x)) + "</td><td>" + delBtn("sessions", x.id) + "</td></tr>";
       }).join("");
 
     $("admin-workouts").innerHTML = "<tr><th>Title</th><th>Details</th><th></th></tr>" +
@@ -1757,6 +1813,8 @@
 
     $("aa-athlete").innerHTML = (a.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + " (" + esc(x.age_group) + ")</option>"; }).join("");
     $("aa-workout").innerHTML = (w.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.title) + "</option>"; }).join("");
+    $("mt-athlete").innerHTML = (a.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + " (" + esc(x.age_group) + ")</option>"; }).join("");
+    if (!$("mt-date").value) $("mt-date").value = new Date().toISOString().slice(0, 10);
 
     $("admin-assignments").innerHTML = "<tr><th>Athlete</th><th>Workout</th><th>Date</th><th>Done</th><th></th></tr>" +
       (as.data || []).map(function (x) {
@@ -1873,6 +1931,16 @@
     return d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   }
 
+  // One-time training sessions (a training session with a price) are paid on Venmo, outside the app.
+  // Set ONE_TIME_VENMO to the Venmo username (letters, numbers, - or _). Blank = no Venmo line is shown.
+  var ONE_TIME_VENMO = "superb_";
+  var oneTimePrice = {};
+  function venmoName() {
+    var name = ONE_TIME_VENMO.replace(/^@/, "");
+    return /^[A-Za-z0-9_-]{3,30}$/.test(name) ? name : "";
+  }
+  function moneyText(cents) { var d = cents / 100; return "$" + (d % 1 === 0 ? d.toFixed(0) : d.toFixed(2)); }
+
   async function loadSchedule() {
     var table = $("schedule-table");
     var now = new Date().toISOString();
@@ -1888,6 +1956,7 @@
     var kids = athletes || [];
     var html = "<tr><th>When</th><th>Session</th><th>Where</th><th>Spots left</th><th></th></tr>";
     sess.forEach(function (s) {
+      if (s.kind !== "camp" && s.price_cents > 0) oneTimePrice[s.id] = s.price_cents; else delete oneTimePrice[s.id];
       var left = s.capacity - s.booked;
       var booked = mine.filter(function (x) { return x.session_id === s.id; });
       var bookedNames = booked.map(function (x) {
@@ -1907,7 +1976,7 @@
         if (opts && left > 0) action += "<select class='book-pick' data-session='" + esc(s.id) + "'>" + opts + "</select> <button class='btn' data-book='" + esc(s.id) + "'>Book</button>";
         else if (!opts && !bookedNames) action = "<span class='note'>Add an athlete first</span>";
       }
-      html += "<tr><td>" + fmtTime(s.starts_at) + "</td><td>" + esc(s.title) + "</td><td>" + esc(s.location || "-") + "</td><td>" + (left > 0 ? left : 0) + " of " + s.capacity + "</td><td>" + action + " <button class='btn alt' data-ics='" + esc(s.id) + "'>Add to calendar</button></td></tr>";
+      html += "<tr><td>" + fmtTime(s.starts_at) + "</td><td>" + esc(s.title) + (s.price_cents > 0 ? " <span class='pill'>" + esc(sessionPriceText(s)) + "</span>" : "") + (user && oneTimePrice[s.id] && venmoName() ? "<br><span class='note'>Pay " + esc(moneyText(s.price_cents)) + " on Venmo: <a href='https://venmo.com/" + esc(venmoName()) + "' target='_blank' rel='noopener'>@" + esc(venmoName()) + "</a></span>" : "") + "</td><td>" + esc(s.location || "-") + "</td><td>" + (left > 0 ? left : 0) + " of " + s.capacity + "</td><td>" + action + " <button class='btn alt' data-ics='" + esc(s.id) + "'>Add to calendar</button></td></tr>";
     });
     table.innerHTML = sess.length ? html : "<tr><td>No upcoming sessions yet.</td></tr>";
   }
@@ -1921,7 +1990,11 @@
     var u = (await sb.auth.getUser()).data.user;
     var r = await sb.from("bookings").insert({ session_id: sessionId, athlete_id: pick.value, parent_id: u.id });
     if (r.error) { $("schedule-msg").textContent = r.error.message === "This session is full" ? "Sorry, that session just filled up." : r.error.message; loadSchedule(); return; }
-    $("schedule-msg").textContent = "Booked. See you there!";
+    if (oneTimePrice[sessionId]) {
+      $("schedule-msg").textContent = "Booked. This is a one-time session, so no pack session was used." + (venmoName() ? " Pay " + moneyText(oneTimePrice[sessionId]) + " on Venmo to @" + venmoName() + "." : "");
+    } else {
+      $("schedule-msg").textContent = "Booked. See you there!";
+    }
     loadSchedule();
   });
 
@@ -3529,7 +3602,7 @@
 
   // ----- Admin center: bottom tabs and business overview (real numbers only) -----
   var ADMIN_TAB_OF = {
-    "Athletes": "athletes", "Performance passports: coach notes and videos": "athletes", "Coach notes": "athletes", "Video form checks": "athletes", "Workout videos": "athletes", "Workouts": "athletes", "Assign a workout": "athletes", "Challenges": "athletes", "Training plans": "athletes", "Exercise library": "athletes", "Programs": "athletes", "Training calendar": "athletes",
+    "Athletes": "athletes", "Performance passports: coach notes and videos": "athletes", "Coach notes": "athletes", "Video form checks": "athletes", "Workout videos": "athletes", "Workouts": "athletes", "Assign a workout": "athletes", "Challenges": "athletes", "Training plans": "athletes", "Exercise library": "athletes", "Programs": "athletes", "Training calendar": "athletes", "Manual speed times": "athletes",
     "Reports": "analytics", "Sign-ups and exports": "analytics", "Attendance and waitlist": "analytics", "Memberships": "analytics", "Invoices": "analytics", "Session packs": "analytics", "Gift cards": "analytics", "Coupons": "analytics", "Messages": "analytics", "Parent reviews": "analytics",
     "Website text": "settings", "Pictures": "settings", "Print a sign-up sign": "settings", "More downloads": "settings", "Send an update email": "settings", "Partner discounts": "settings", "Shop items and orders": "settings", "On-location prices": "settings", "On-location requests": "settings", "Schedule sessions": "settings"
   };
