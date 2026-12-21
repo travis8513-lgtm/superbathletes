@@ -1773,6 +1773,11 @@
 
   // ----- Payments (Stripe) -----
   var payBusy = false;
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return; // page came back from the browser's back cache
+    payBusy = false;
+    if ($("pay-msg").textContent === "Opening secure checkout...") $("pay-msg").style.display = "none";
+  });
   async function loadPayAthletes() {
     var sess = (await sb.auth.getSession()).data.session;
     var sel = $("pay-athlete");
