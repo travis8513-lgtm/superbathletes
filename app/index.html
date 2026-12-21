@@ -1313,7 +1313,16 @@
       is_self: $("n-self").checked,
       town: $("n-town").value || null, show_town: $("n-show-town").checked
     });
-    if (r.error) { setMsg("athlete-msg", r.error.code === "23505" ? "This login already has an athlete marked as me." : r.error.message, false); return; }
+    if (r.error) {
+      if (r.error.code === "23505" && $("n-self").checked) {
+        // The database allows only one "This is me" athlete per login. Untick the box so the next try is not refused the same way.
+        $("n-self").checked = false;
+        setMsg("athlete-msg", "Only one athlete on this login can be marked 'This is me', and this login already has one. The box has been unticked for you. Press Add athlete again to add this athlete.", false);
+      } else {
+        setMsg("athlete-msg", r.error.message, false);
+      }
+      return;
+    }
     setMsg("athlete-msg", "Athlete added.", true);
     $("n-first").value = ""; $("n-initial").value = ""; $("n-show").checked = false; $("n-self").checked = false;
     $("n-town").value = ""; $("n-show-town").checked = false;
