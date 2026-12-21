@@ -592,6 +592,7 @@
       <div class="menu-grid">
         <button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6zM15 14.2c3.6.2 7 2.2 7 5.8h-5c0-2.2-.6-4-2-5.8z"/></svg></span><strong>Athlete management</strong><span>View, edit and manage athlete accounts</span></button>
         <button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h3v4H2zm3-2h2v8H5zm2 3h10v2H7zm10-3h2v8h-2zm2 2h3v4h-3z"/></svg></span><strong>Training programs</strong><span>Create and assign workout programs</span></button>
+        <button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zm2 2v14h10V5zm2 3h6v2H9zm0 4h6v2H9z"/></svg></span><strong>Import OVR times</strong><span>Load gate times from an OVR Connect file</span></button>
         <button class="menu-tile" data-goto-admin="more"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M10 14h4v3h2v3H8v-3h2z"/></svg></span><strong>Events &amp; camps</strong><span>Manage camps, combines and registrations</span></button>
         <button class="menu-tile" data-goto-admin="more"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6H14L17.29 2.7A1 1 0 0 1 18.71 2.7L21.29 5.29A1 1 0 0 1 21.29 6.7L19 9H11V11A1 1 0 0 1 10 12A1 1 0 0 1 9 11V8A2 2 0 0 1 11 6M5 11V15L2.71 17.29A1 1 0 0 0 2.71 18.7L5.29 21.29A1 1 0 0 0 6.71 21.29L11 17H15A1 1 0 0 0 16 16V15H17A1 1 0 0 0 18 14V13H19A1 1 0 0 0 20 12V11H13V12A2 2 0 0 1 11 14H9A2 2 0 0 1 7 12V9Z"/></svg></span><strong>Team partnerships</strong><span>Handle team requests and partnerships</span></button>
         <button class="menu-tile" data-goto-admin="analytics"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zm2 2v2h2V8zm16 0v2h2V8zM2 12h2v2H2zm16 0h2v2h-2zM8 10h8v4H8z"/></svg></span><strong>Payments &amp; memberships</strong><span>View payments, plans and invoices</span></button>
@@ -1064,6 +1065,7 @@
 <footer data-content="footer_text">Superb Athletes. Kids' results are shown only when a parent turns that on.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ovr-import.js"></script>
 <script>
 (function () {
   var SUPABASE_URL = "https://sxriqdjqlukvcvhkekzh.supabase.co";
@@ -3512,6 +3514,7 @@
   document.querySelectorAll("[data-goto-admin]").forEach(function (b) {
     b.addEventListener("click", function () { showAdminTab(b.dataset.gotoAdmin); });
   });
+  try { if (window.OVRImport) { OVRImport.mount({ sb: sb }); } } catch (e) { console.error("OVR import panel did not load", e); }
   $("ao-board").addEventListener("click", function () {
     var t = document.querySelector('.tab[data-page="board"]'); if (t) t.click();
   });
