@@ -783,6 +783,10 @@
       <div style="overflow-x:auto"><table id="pi-table"></table></div>
     </div>
     <div class="card">
+      <h2>Training calendar</h2>
+      <div id="sched-admin"></div>
+    </div>
+    <div class="card">
       <h2>Schedule sessions</h2>
       <div class="row">
         <div><label>Title</label><input id="as-title" placeholder="Speed testing, Saturday"></div>
@@ -1079,6 +1083,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="ovr-import.js"></script>
+<script src="schedule-admin.js"></script>
 <script>
 (function () {
   var SUPABASE_URL = "https://sxriqdjqlukvcvhkekzh.supabase.co";
@@ -3524,7 +3529,7 @@
 
   // ----- Admin center: bottom tabs and business overview (real numbers only) -----
   var ADMIN_TAB_OF = {
-    "Athletes": "athletes", "Performance passports: coach notes and videos": "athletes", "Coach notes": "athletes", "Video form checks": "athletes", "Workout videos": "athletes", "Workouts": "athletes", "Assign a workout": "athletes", "Challenges": "athletes", "Training plans": "athletes", "Exercise library": "athletes", "Programs": "athletes",
+    "Athletes": "athletes", "Performance passports: coach notes and videos": "athletes", "Coach notes": "athletes", "Video form checks": "athletes", "Workout videos": "athletes", "Workouts": "athletes", "Assign a workout": "athletes", "Challenges": "athletes", "Training plans": "athletes", "Exercise library": "athletes", "Programs": "athletes", "Training calendar": "athletes",
     "Reports": "analytics", "Sign-ups and exports": "analytics", "Attendance and waitlist": "analytics", "Memberships": "analytics", "Invoices": "analytics", "Session packs": "analytics", "Gift cards": "analytics", "Coupons": "analytics", "Messages": "analytics", "Parent reviews": "analytics",
     "Website text": "settings", "Pictures": "settings", "Print a sign-up sign": "settings", "More downloads": "settings", "Send an update email": "settings", "Partner discounts": "settings", "Shop items and orders": "settings", "On-location prices": "settings", "On-location requests": "settings", "Schedule sessions": "settings"
   };
@@ -3549,6 +3554,7 @@
     b.addEventListener("click", function () { showAdminTab(b.dataset.gotoAdmin); });
   });
   try { if (window.OVRImport) { OVRImport.mount({ sb: sb }); } } catch (e) { console.error("OVR import panel did not load", e); }
+  try { if (window.SBSchedule) { SBSchedule.mount({ sb: sb }); } } catch (e) { console.error("Training calendar did not load", e); }
   $("ao-board").addEventListener("click", function () {
     var t = document.querySelector('.tab[data-page="board"]'); if (t) t.click();
   });
@@ -3602,6 +3608,7 @@
   $("btn-menu").addEventListener("click", function () { $("top-nav").classList.toggle("open"); });
   var adminTabBtn = document.querySelector('.tab[data-page="admin"]');
   if (adminTabBtn) adminTabBtn.addEventListener("click", function () { loadAdminOverview(); loadAdminExtras(); showAdminTab("dashboard"); });
+  if (adminTabBtn) adminTabBtn.addEventListener("click", function () { if (window.SBSchedule) { SBSchedule.refresh(); } });
 
   // ----- Dashboards: athlete view and parent view (real data only) -----
   var dashMode = "athlete", dashAthlete = null, dashRows = [], achSummary = null, athleteViewSet = false;
