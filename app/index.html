@@ -603,6 +603,7 @@
       </div>
       <h3 style="margin:14px 0 8px">Manage</h3>
       <div class="menu-grid">
+        <button class="menu-tile" data-scroll-to="schedule-sessions-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v18H3zm2 6v10h14V10zM5 6v2h14V6z"/></svg></span><strong>Schedule sessions</strong><span>Add training, one-time sessions and camps</span></button>
         <button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6zM15 14.2c3.6.2 7 2.2 7 5.8h-5c0-2.2-.6-4-2-5.8z"/></svg></span><strong>Athlete management</strong><span>View, edit and manage athlete accounts</span></button>
         <button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h3v4H2zm3-2h2v8H5zm2 3h10v2H7zm10-3h2v8h-2zm2 2h3v4h-3z"/></svg></span><strong>Training programs</strong><span>Create and assign workout programs</span></button>
         <button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zm2 2v14h10V5zm2 3h6v2H9zm0 4h6v2H9z"/></svg></span><strong>Import OVR times</strong><span>Load gate times from an OVR Connect file</span></button>
@@ -808,7 +809,7 @@
       <button class="btn" id="btn-mt-save">Save times</button>
       <p class="msg" id="mt-msg"></p>
     </div>
-    <div class="card">
+    <div class="card" id="schedule-sessions-card">
       <h2>Schedule sessions</h2>
       <div class="row">
         <div><label>Title</label><input id="as-title" placeholder="Speed testing, Saturday"></div>
@@ -816,8 +817,8 @@
         <div><label>Ends</label><input id="as-end" type="datetime-local"></div>
         <div><label>Location</label><input id="as-location"></div>
         <div><label>Spots</label><input id="as-capacity" type="number" min="1" value="10"></div>
-        <div><label>Type</label><select id="as-kind"><option value="session">Training session</option><option value="camp">Camp</option></select></div>
-        <div><label>Price ($). 0 = free (uses a pack). A price on a training session = one-time, no pack used</label><input id="as-price" type="number" min="0" step="0.01" value="0"></div>
+        <div><label>Type</label><select id="as-kind"><option value="session">Training session (uses a pack)</option><option value="onetime">One-time training session (no pack used)</option><option value="camp">Camp (uses a pack)</option></select></div>
+        <div><label>Price ($). One-time sessions start at $45 (no pack used). Pack sessions and camps stay at 0</label><input id="as-price" type="number" min="0" step="0.01" value="0"></div>
       </div>
       <button class="btn" id="btn-add-session">Add session</button>
       <div style="overflow-x:auto"><table id="admin-sessions"></table></div>
@@ -1091,6 +1092,11 @@
         <h2>Training 3x per week</h2>
         <div class="amt">$500<small> / month</small></div>
         <p>Billed monthly until you cancel. To cancel, email Kory at the address below.</p>
+      </div>
+      <div class="card price">
+        <h2>One-time training session</h2>
+        <div class="amt">$45<small> / session</small></div>
+        <p>Pays for one training session for one athlete. It is not a plan: no contract, and it uses no pack session. Sign in on My Account, book a time on the Schedule tab, then send $45 on Venmo to <strong data-content="venmo_handle">@superb_</strong>.</p>
       </div>
     </div>
     <div class="card">
@@ -1833,6 +1839,13 @@
       }).join("");
   }
 
+  // The price follows the type: a one-time training session starts at $45 (no pack used); pack sessions and camps start at 0.
+  function setPriceForType() {
+    $("as-price").value = $("as-kind").value === "onetime" ? "45" : "0";
+  }
+  $("as-kind").addEventListener("change", setPriceForType);
+  setPriceForType();
+
   $("btn-add-session").addEventListener("click", async function () {
     var r = await sb.from("sessions").insert({
       title: $("as-title").value.trim(),
@@ -1840,7 +1853,7 @@
       ends_at: new Date($("as-end").value).toISOString(),
       location: $("as-location").value.trim() || null,
       capacity: Number($("as-capacity").value) || 10,
-      kind: $("as-kind").value,
+      kind: $("as-kind").value === "camp" ? "camp" : "session",
       price_cents: Math.round(Number($("as-price").value || 0) * 100)
     });
     if (r.error) { adminMsg(r.error.message, false); return; }
@@ -3604,7 +3617,7 @@
   var ADMIN_TAB_OF = {
     "Athletes": "athletes", "Performance passports: coach notes and videos": "athletes", "Coach notes": "athletes", "Video form checks": "athletes", "Workout videos": "athletes", "Workouts": "athletes", "Assign a workout": "athletes", "Challenges": "athletes", "Training plans": "athletes", "Exercise library": "athletes", "Programs": "athletes", "Training calendar": "athletes", "Manual speed times": "athletes",
     "Reports": "analytics", "Sign-ups and exports": "analytics", "Attendance and waitlist": "analytics", "Memberships": "analytics", "Invoices": "analytics", "Session packs": "analytics", "Gift cards": "analytics", "Coupons": "analytics", "Messages": "analytics", "Parent reviews": "analytics",
-    "Website text": "settings", "Pictures": "settings", "Print a sign-up sign": "settings", "More downloads": "settings", "Send an update email": "settings", "Partner discounts": "settings", "Shop items and orders": "settings", "On-location prices": "settings", "On-location requests": "settings", "Schedule sessions": "settings"
+    "Website text": "settings", "Pictures": "settings", "Print a sign-up sign": "settings", "More downloads": "settings", "Send an update email": "settings", "Partner discounts": "settings", "Shop items and orders": "settings", "On-location prices": "settings", "On-location requests": "settings", "Schedule sessions": "dashboard"
   };
   document.querySelectorAll("#page-admin > .card").forEach(function (c) {
     if (c.dataset.apptab) return;
@@ -3622,6 +3635,12 @@
   }
   document.querySelectorAll("#admin-tabs button").forEach(function (b) {
     b.addEventListener("click", function () { showAdminTab(b.dataset.admintab); });
+  });
+  document.querySelectorAll("[data-scroll-to]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = $(b.dataset.scrollTo);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   });
   document.querySelectorAll("[data-goto-admin]").forEach(function (b) {
     b.addEventListener("click", function () { showAdminTab(b.dataset.gotoAdmin); });
