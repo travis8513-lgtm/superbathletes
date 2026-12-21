@@ -2480,7 +2480,7 @@
     var byProgram = {};
     paidYear.forEach(function (x) { var k = x.description || "Other"; byProgram[k] = (byProgram[k] || 0) + x.amount_cents; });
     var monthPaid = paid.filter(function (x) { return (x.paid_on || x.created_at.slice(0, 10)) >= monthStart; }).reduce(function (s, x) { return s + x.amount_cents; }, 0);
-    var unpaid = (inv.data || []).filter(function (x) { return x.status !== "paid"; }).reduce(function (s, x) { return s + x.amount_cents; }, 0);
+    var unpaid = (inv.data || []).filter(function (x) { return x.status === "open"; }).reduce(function (s, x) { return s + x.amount_cents; }, 0);
     var newLeads = (ld.data || []).filter(function (x) { return x.created_at.slice(0, 10) >= monthStart; }).length;
     var leadsByStatus = {}; (ld.data || []).forEach(function (x) { leadsByStatus[x.status] = (leadsByStatus[x.status] || 0) + 1; });
     var activeMem = (mem.data || []).filter(function (x) { return x.status === "active"; }).length;
