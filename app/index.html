@@ -1076,7 +1076,7 @@
   var athletes = [];
 
   function $(id) { return document.getElementById(id); }
-  function setMsg(id, text, ok) { var el = $(id); el.textContent = text; el.className = "msg " + (ok ? "good" : "bad"); }
+  function setMsg(id, text, ok) { var el = $(id); el.textContent = text; el.className = "msg " + (ok ? "good" : "bad"); if (text) el.style.display = ""; }
   function num(id) { var v = $(id).value; return v === "" ? null : Number(v); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function fmt(v, d) { return v == null ? "-" : Number(v).toFixed(d); }
@@ -1772,6 +1772,7 @@
   });
 
   // ----- Payments (Stripe) -----
+  var payBusy = false;
   async function loadPayAthletes() {
     var sess = (await sb.auth.getSession()).data.session;
     var sel = $("pay-athlete");
@@ -1785,6 +1786,7 @@
     sel.innerHTML = list.length
       ? list.map(function (a) { return "<option value='" + esc(a.id) + "'>" + esc(a.first_name) + " " + esc(a.last_initial || "") + "</option>"; }).join("")
       : "<option value=''>Add an athlete first</option>";
+    sel.parentNode.style.display = list.length > 1 ? "" : "none";
     if (location.search.indexOf("paid=1") !== -1) setMsg("pay-msg", "Thank you! Your payment is being confirmed.", true);
     if (location.search.indexOf("paid=0") !== -1) setMsg("pay-msg", "Payment was cancelled. Nothing was charged.", false);
   }
@@ -1796,9 +1798,17 @@
     if (!sess) { setMsg("pay-msg", "Please sign in on the My Account tab first.", false); return; }
     var athleteId = $("pay-athlete").value;
     if (!athleteId) { setMsg("pay-msg", "Add an athlete on the My Account tab first.", false); return; }
+    if (payBusy) return;
+    payBusy = true;
     setMsg("pay-msg", "Opening secure checkout...", true);
     var r = await sb.functions.invoke("create-checkout", { body: { plan: btn.dataset.pay, athlete_id: athleteId } });
-    if (r.error || !r.data || !r.data.url) { setMsg("pay-msg", "Payment could not be started. Please try again or contact Kory.", false); return; }
+    if (r.error || !r.data || !r.data.url) {
+      payBusy = false;
+      var code = (r.error && r.error.context && r.error.context.status) || 0;
+      var what = btn.dataset.pay.indexOf("train") === 0 ? "training plan" : "mini combine plan";
+      setMsg("pay-msg", code === 409 ? "This athlete already has a " + what + ". To change plans, email Kory at the address below." : "Payment could not be started. Please try again or contact Kory.", false);
+      return;
+    }
     window.location.href = r.data.url;
   });
 
