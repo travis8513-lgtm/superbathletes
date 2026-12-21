@@ -592,6 +592,12 @@
       <button data-admintab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>More</span></button>
     </nav>
     <h2>Admin</h2>
+    <div class="card" data-apptab="dashboard" id="coach-news">
+      <h2>What's new for coaches</h2>
+      <p class="note" id="coach-news-note"></p>
+      <button class="btn" id="coach-news-open">See what's new</button>
+      <div id="coach-news-list" class="hidden" style="margin-top:10px"></div>
+    </div>
     <div class="card" data-apptab="dashboard" id="admin-overview">
       <div class="dash-hero"><div style="display:flex;align-items:center;gap:12px"><svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><circle cx="12" cy="11" r="2.6" fill="#001A33"/></svg><div><div style="font-family:Orbitron,Rajdhani,Arial,sans-serif;font-size:20px;color:#FFFFFF;letter-spacing:1px">ADMIN CENTER</div><div class="note" style="margin:0">Business dashboard &amp; management</div></div></div><button class="bell-btn" id="ao-bell" aria-label="New leads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1z"/></svg><span class="badge" id="ao-bell-count"></span></button></div>
       <div class="ov-head"><div class="ov-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h3v-6H3zm5 0h3V8H8zm5 0h3V4h-3zm5 0h3v-9h-3z"/></svg><span>Business overview</span></div><select id="ao-period"><option value="this">This month</option><option value="last">Last month</option></select></div>
@@ -787,7 +793,7 @@
       <h2>Training calendar</h2>
       <div id="sched-admin"></div>
     </div>
-    <div class="card">
+    <div class="card" id="manual-times-card">
       <h2>Manual speed times</h2>
       <p class="note">For times taken by hand, when there is no OVR file. Times in seconds (example 4.62). Leave blank if not timed. Check every number against your sheet before you save: a saved time cannot be edited or removed on the site yet.</p>
       <div class="row">
@@ -841,6 +847,13 @@
       </div>
       <button class="btn" id="btn-assign">Assign</button>
       <div style="overflow-x:auto"><table id="admin-assignments"></table></div>
+    </div>
+    <div class="card" data-apptab="athletes" id="tiers-card">
+      <h2>Athlete tiers</h2>
+      <p class="note">Coaches and admins only. Each athlete with a result in the last 12 months is placed in the first tier where their area is in the bottom third of their gender and age group: 1 Max velocity, 2 Acceleration, 3 Power, 4 Change of direction. Only athletes whose families have agreed to comparison are placed, and a group needs at least 5 other athletes before a tier is given.</p>
+      <button class="btn" id="btn-tiers">Work out tiers</button>
+      <p class="msg" id="tiers-msg"></p>
+      <div id="tiers-out"></div>
     </div>
     <div class="card">
       <h2>Athletes</h2>
@@ -1170,6 +1183,171 @@
     showApp(r.data.user);
   }
   async function signOut() { await sb.auth.signOut(); showAuth(); }
+
+  // ----- What's new for coaches and admins (modeled on Stagger's What's new) -----
+  // Add a new entry at the TOP each time something coaches should know about is added, with the next number in v.
+  // tab = the admin tab the item is on, target = the id of its card. "Show me" takes the coach there.
+  var COACH_NEWS = [
+    { v: 2, when: "December 2026", items: [
+      { icon: "🎯", title: "Athlete tiers", text: "Each athlete with results is placed in a tier: 1 Max velocity, 2 Acceleration, 3 Power or 4 Change of direction. Coaches and admins only.", tab: "athletes", target: "tiers-card" }
+    ] },
+    { v: 1, when: "December 2026", items: [
+      { icon: "📅", title: "One-time $45 sessions", text: "Schedule sessions has a one-time choice. Picking it fills in $45, and a one-time session uses no pack session.", tab: "dashboard", target: "schedule-sessions-card" },
+      { icon: "⏱️", title: "Manual speed times", text: "Enter times taken by hand when there is no OVR file.", tab: "athletes", target: "manual-times-card" }
+    ] }
+  ];
+  function coachNewsFresh() {
+    var seen = Number(localStorage.getItem("sb_coach_news_seen")) || 0;
+    return COACH_NEWS.filter(function (n) { return n.v > seen; });
+  }
+  function coachNewsGo(it) {
+    showAdminTab(it.tab);
+    var target = $(it.target);
+    if (target) setTimeout(function () { target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 0);
+  }
+  function coachNewsOpen(onlyNew) {
+    var list = onlyNew ? coachNewsFresh() : COACH_NEWS, box = $("coach-news-list");
+    box.innerHTML = list.map(function (n) {
+      return "<h3 style='margin:12px 0 4px'>" + esc(n.when) + "</h3>" + n.items.map(function (it, i) {
+        return "<div class='card' style='padding:12px 14px;margin:8px 0'><strong>" + esc(it.icon) + " " + esc(it.title) + "</strong>" +
+          "<p class='note' style='margin:4px 0 8px'>" + esc(it.text) + "</p>" +
+          "<button class='btn ghost' data-news='" + n.v + "-" + i + "'>Show me</button></div>";
+      }).join("");
+    }).join("") + "<button class='btn' id='coach-news-close' style='margin-top:6px'>Got it</button>";
+    box.querySelectorAll("[data-news]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.dataset.news.split("-");
+        var entry = COACH_NEWS.filter(function (n) { return n.v === Number(k[0]); })[0];
+        coachNewsGo(entry.items[Number(k[1])]);
+      });
+    });
+    $("coach-news-close").addEventListener("click", function () { box.classList.add("hidden"); });
+    box.classList.remove("hidden");
+    localStorage.setItem("sb_coach_news_seen", String(Math.max.apply(null, COACH_NEWS.map(function (n) { return n.v; }))));
+  }
+  function coachNewsCheck() {
+    var fresh = coachNewsFresh();
+    $("coach-news-note").textContent = fresh.length
+      ? "New since your last visit: " + fresh.map(function (n) { return n.items.map(function (it) { return it.title; }).join(", "); }).join(", ") + "."
+      : "Nothing new since your last visit.";
+    if (fresh.length) coachNewsOpen(true);
+  }
+  $("coach-news-open").addEventListener("click", function () { coachNewsOpen(false); });
+  $("tab-admin").addEventListener("click", coachNewsCheck);
+
+  // ----- Athlete tiers (coaches and admins only) -----
+  // TIERS-START
+  // Sample tests read this block between the markers, so keep them.
+  var TIER_AREAS = [
+    { tier: 1, key: "max_velocity", label: "Max velocity", tests: [["top_speed_mph", true]] },
+    { tier: 2, key: "acceleration", label: "Acceleration", tests: [["split10", false], ["split15", false], ["split20", false], ["split30", false]] },
+    { tier: 3, key: "power", label: "Power", tests: [["broad", true], ["vert", true]] },
+    { tier: 4, key: "change_of_direction", label: "Change of direction", tests: [["ldrill", false], ["shuttle", false]] }
+  ];
+  var TIER_TEEN_GROUPS = ["14U", "16U", "18U", "Adult"];
+  var TIER_MIN_PEERS = 5;
+  var TIER_CUTOFF = 100 / 3;
+  function computeTiers(athletes, results, now) {
+    var from = new Date(now.getTime());
+    from.setFullYear(from.getFullYear() - 1);
+    var fromStr = from.toISOString().slice(0, 10);
+    // Each athlete's newest result for each test, within the last 12 months
+    var best = {};
+    (results || []).forEach(function (r) {
+      if (!r.test_date || r.test_date < fromStr) return;
+      TIER_AREAS.forEach(function (area) {
+        area.tests.forEach(function (t) {
+          var v = r[t[0]];
+          if (v == null || v === "" || !isFinite(Number(v))) return;
+          var row = best[r.athlete_id] || (best[r.athlete_id] = {});
+          if (!row[t[0]] || r.test_date > row[t[0]].d) row[t[0]] = { v: Number(v), d: r.test_date };
+        });
+      });
+    });
+    var placed = { 1: [], 2: [], 3: [], 4: [] }, noTier = [], notEnough = [], waitingApproval = [], noGender = [], notConsenting = 0, eligible = [];
+    (athletes || []).forEach(function (a) {
+      var row = { id: a.id, name: (a.first_name || "") + " " + (a.last_initial || ""), group: a.age_group || "", gender: a.gender || "", scores: {} };
+      if (a.compare_ok !== true) { notConsenting++; return; }
+      if (TIER_TEEN_GROUPS.indexOf(a.age_group) >= 0 && !a.parent_approved_at) { waitingApproval.push(row); return; }
+      if (!a.gender) { noGender.push(row); return; }
+      if (!a.age_group) { notEnough.push(row); return; }
+      eligible.push(row);
+    });
+    // Peers: the other eligible athletes with a result for the test, in the same gender and age group
+    function peerValues(me, test) {
+      var values = [];
+      eligible.forEach(function (o) {
+        if (o.id === me.id || o.gender !== me.gender || o.group !== me.group) return;
+        if (best[o.id] && best[o.id][test]) values.push(best[o.id][test].v);
+      });
+      return values;
+    }
+    function testPercentile(me, test, higherIsBetter) {
+      var mine = best[me.id] && best[me.id][test];
+      if (!mine) return null;
+      var peers = peerValues(me, test);
+      if (peers.length < TIER_MIN_PEERS) return null;
+      var beaten = peers.filter(function (v) { return higherIsBetter ? v < mine.v : v > mine.v; }).length;
+      return 100 * beaten / peers.length;
+    }
+    function areaScore(me, area) {
+      var parts = [];
+      area.tests.forEach(function (t) { var p = testPercentile(me, t[0], t[1]); if (p != null) parts.push(p); });
+      return parts.length ? parts.reduce(function (s, p) { return s + p; }, 0) / parts.length : null;
+    }
+    eligible.forEach(function (me) {
+      var any = false, tier = null;
+      TIER_AREAS.forEach(function (area) { me.scores[area.key] = areaScore(me, area); if (me.scores[area.key] != null) any = true; });
+      if (!any) { notEnough.push(me); return; }
+      TIER_AREAS.forEach(function (area) {
+        if (tier == null && me.scores[area.key] != null && me.scores[area.key] < TIER_CUTOFF) tier = area.tier;
+      });
+      if (tier == null) noTier.push(me); else placed[tier].push(me);
+    });
+    return { tiers: placed, noTier: noTier, notEnough: notEnough, waitingApproval: waitingApproval, noGender: noGender, notConsenting: notConsenting };
+  }
+  // TIERS-END
+  function tierOrdinal(p) {
+    var n = Math.round(p), s = n % 100;
+    return n + (s >= 11 && s <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th");
+  }
+  function tierTable(rows) {
+    var cell = function (r, k) { return r.scores && r.scores[k] != null ? tierOrdinal(r.scores[k]) : "—"; };
+    return "<div style='overflow-x:auto'><table><thead><tr><th>Athlete</th><th>Age group</th><th>Gender</th><th>Max velocity</th><th>Acceleration</th><th>Power</th><th>Change of direction</th></tr></thead><tbody>" +
+      rows.map(function (r) {
+        return "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.group) + "</td><td>" + esc(r.gender) + "</td><td>" + cell(r, "max_velocity") + "</td><td>" + cell(r, "acceleration") + "</td><td>" + cell(r, "power") + "</td><td>" + cell(r, "change_of_direction") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function renderTiers(out) {
+    var html = "";
+    TIER_AREAS.forEach(function (area) {
+      var rows = out.tiers[area.tier];
+      html += "<h3 style='margin:14px 0 4px'>Tier " + area.tier + ": " + esc(area.label) + " (" + rows.length + ")</h3>" +
+        (rows.length ? tierTable(rows) : "<p class='note'>No athletes in this tier.</p>");
+    });
+    html += "<h3 style='margin:14px 0 4px'>No tier: not in the bottom third of any area (" + out.noTier.length + ")</h3>" +
+      (out.noTier.length ? tierTable(out.noTier) : "<p class='note'>No athletes here.</p>");
+    html += "<h3 style='margin:14px 0 4px'>Not enough data yet (" + out.notEnough.length + ")</h3>" +
+      (out.notEnough.length ? tierTable(out.notEnough) : "<p class='note'>No athletes here.</p>");
+    html += "<h3 style='margin:14px 0 4px'>Waiting</h3>" +
+      "<p class='note'>Teen athletes waiting for a parent's approval (" + out.waitingApproval.length + ")</p>" + (out.waitingApproval.length ? tierTable(out.waitingApproval) : "") +
+      "<p class='note'>Gender not set yet, so they can't be compared (" + out.noGender.length + ")</p>" + (out.noGender.length ? tierTable(out.noGender) : "") +
+      "<p class='note'>Families who have not agreed to comparison, not placed (" + out.notConsenting + ")</p>";
+    $("tiers-out").innerHTML = html;
+  }
+  async function loadTiers() {
+    $("btn-tiers").disabled = true;
+    setMsg("tiers-msg", "Working out tiers...", true);
+    var a = await sb.from("athletes").select("id, first_name, last_initial, age_group, gender, compare_ok, parent_approved_at");
+    var t = a.error ? { error: null, data: [] } : await sb.from("test_results").select("athlete_id, test_date, top_speed_mph, split10, split15, split20, split30, broad, vert, ldrill, shuttle");
+    $("btn-tiers").disabled = false;
+    if (a.error || t.error) { setMsg("tiers-msg", (a.error || t.error).message, false); return; }
+    var out = computeTiers(a.data || [], t.data || [], new Date());
+    renderTiers(out);
+    var placedCount = out.tiers[1].length + out.tiers[2].length + out.tiers[3].length + out.tiers[4].length;
+    setMsg("tiers-msg", "Done: " + placedCount + " athlete(s) in a tier.", true);
+  }
+  $("btn-tiers").addEventListener("click", loadTiers);
 
   // Coaches and admins have their own sign-in box. Only logins on the admin list get in.
   async function coachSignIn() {
