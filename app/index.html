@@ -1444,7 +1444,12 @@
     if (r.error) { setMsg("auth-msg", r.error.message, false); return; }
     showApp(r.data.user);
   }
-  async function signOut() { await sb.auth.signOut(); showAuth(); }
+  async function signOut() {
+    await sb.auth.signOut();
+    // The sign-in box is on My Account. If another page is showing, go to My Account first so the box can be seen.
+    if (!$("page-account").classList.contains("show")) document.querySelector('.tab[data-page="account"]').click();
+    showAuth();
+  }
 
   // ----- What's new for coaches and admins (modeled on Stagger's What's new) -----
   // Add a new entry at the TOP each time something coaches should know about is added, with the next number in v.
@@ -2720,6 +2725,13 @@
   $("admin-side").querySelector('[data-sec="Progress and results"]').addEventListener("click", function () {
     if (resultsCoachView) loadResultsCard();
   });
+  // Opening the Athlete graphs (coaches) card refills its athlete list, so an athlete added during the visit can be picked.
+  // The graphs and the preview reload only when the athlete picked changes, so a what-if typed in the preview is kept.
+  $("admin-side").querySelector('[data-sec="Athlete graphs (coaches)"]').addEventListener("click", async function () {
+    var before = $("pg-athlete").value;
+    var picked = await fillPerformancePicker();
+    if (picked && picked !== before) loadCoachReport(picked);
+  });
   async function loadResultsCard() {
     var sess = (await sb.auth.getSession()).data.session;
     if (!sess) return;
@@ -2892,18 +2904,23 @@
     reload(athleteId);
   }
   // Coach view: any athlete. Families see the same graphs under Progress and results.
-  async function loadPerformanceAdmin() {
+  // Refills the athlete picker with every athlete, keeping the athlete picked. Returns that athlete, or null if the list did not load.
+  async function fillPerformancePicker() {
     var sel = $("pg-athlete");
-    if (!sel) return;
+    if (!sel) return null;
     var a = await sb.from("athletes").select("id, first_name, last_initial, age_group").order("first_name");
-    if (a.error) { setPerfMsg("pg-msg", "Could not load athletes: " + a.error.message, false); return; }
+    if (a.error) { setPerfMsg("pg-msg", "Could not load athletes: " + a.error.message, false); return null; }
     var rows = a.data || [];
     var keep = sel.value;
     sel.innerHTML = rows.map(function (x) {
       return "<option value='" + esc(x.id) + "' data-age='" + esc(x.age_group || "") + "'>" + esc((x.first_name || "") + " " + (x.last_initial || "")) + " (" + esc(x.age_group || "-") + ")</option>";
     }).join("");
     if (keep && rows.some(function (x) { return x.id === keep; })) sel.value = keep;
-    if (sel.value) loadCoachReport(sel.value);
+    return sel.value || null;
+  }
+  async function loadPerformanceAdmin() {
+    var picked = await fillPerformancePicker();
+    if (picked) loadCoachReport(picked);
   }
   async function loadCoachReport(athleteId) {
     var box = $("pa-report");
@@ -2985,7 +3002,7 @@
   }
   // Called by the OVR file import after it saves results (app/ovr-import.js): the coach graphs show the new numbers.
   window.sbResultsSaved = function () { if ($("pg-athlete") && $("pg-athlete").value) loadCoachReport($("pg-athlete").value); };
-  // The three sections (Overall, Categories, Measures) always show. Only the note at the bottom changes:
+  // The sections (Overall, Categories, Category shape, Percentile wheel, Measures) always show. Only the note at the bottom changes:
   // why no percentile can be shown yet, or the database's answer.
   function drawPreview(values, response, hint) {
     $("pv-box").innerHTML = "<div class='perf-report'>" + SBPerformance.previewHTML(values, response, hint) + "</div>";

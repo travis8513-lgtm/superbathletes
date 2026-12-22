@@ -478,6 +478,8 @@
     return '<div class="perf-split"><div class="perf-panel">' + ringSVG(scores.overall, "OVERALL") +
       '<p class="perf-sub" style="text-align:center">Overall percentile</p></div>' +
       '<div class="perf-panel"><h3>Categories</h3>' + tilesHTML(scores) + "</div></div>" +
+      '<div class="perf-grid"><div class="perf-panel"><h3>Category shape</h3>' + radarSVG(scores) +
+      '</div><div class="perf-panel"><h3>Percentile wheel</h3>' + wheelSVG(scores) + "</div></div>" +
       '<div class="perf-panel"><h3>Measures</h3><table class="perf-table"><tr><th>Measure</th><th>Result</th><th>Percentile</th></tr>' + rows + "</table>" +
       '<p class="perf-sub">' + esc(note) + "</p></div>";
   }
