@@ -571,6 +571,7 @@
       if (r.error) { say("Not saved: " + r.error.message, false); return; }
       await runCheck();
       say("Saved " + rows.length + " results.", true);
+      if (window.sbResultsSaved) window.sbResultsSaved();
     });
   }
 
