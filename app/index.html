@@ -844,7 +844,7 @@
     </div>
     <div class="card" data-apptab="athletes">
       <h2>Teen comparison approvals</h2>
-      <p class="note">A teen makes a code in their own login and shows it to you. Enter the code and choose why it is allowed. Choose "A parent gave permission" only after a parent has told you so. Choose "18 or older" only after you have checked the person's age. Nobody under 18 can approve themselves. Taking an approval back turns comparison off straight away. No results are shown here.</p>
+      <p class="note">A teen makes a code in their own login and shows it to you. Enter the code and choose why it is allowed. Choose "A parent gave permission" only after a parent has told you so. Choose "18 or older" only after you have checked the person's age. Nobody under 18 can approve themselves. The same approval also lets the teen turn on passport sharing. Taking an approval back turns comparison off straight away. No results are shown here.</p>
       <div class="row">
         <div><label>Code from the teen's login</label><input id="ta-code" maxlength="12" autocomplete="off" placeholder="Code" style="text-transform:uppercase"></div>
         <div><label>Why it is allowed</label><select id="ta-basis"><option value="">Choose one</option><option value="admin_parent_permission">A parent gave permission</option><option value="admin_adult_checked">The person is 18 or older (I checked)</option></select></div>
@@ -1768,7 +1768,7 @@
       var ok = await sb.rpc("approve_teen_comparison", { p_code: typed });
       if (ok.error) { setMsg("athlete-msg", ok.error.message, false); return; }
       await loadAthletes();
-      setMsg("athlete-msg", "Approved " + (ok.data || "") + ". They can now turn comparison on from their own login.", true);
+      setMsg("athlete-msg", "Approved " + (ok.data || "") + ". They can now turn on comparison and passport sharing from their own login.", true);
     } else if (btn.dataset.act === "withdraw") {
       if (!confirm("Take back approval? Comparison for this teen turns off right away.")) return;
       var gone = await sb.rpc("withdraw_teen_comparison_approval", { p_athlete: btn.dataset.id });
@@ -2286,7 +2286,7 @@
     var r = await sb.rpc("admin_approve_teen_comparison", { p_code: code, p_basis: basis });
     if (r.error) { setMsg("ta-msg", r.error.message, false); return; }
     $("ta-code").value = ""; $("ta-basis").value = "";
-    setMsg("ta-msg", "Approved " + (r.data || "") + ". Comparison can now be turned on from their own login.", true);
+    setMsg("ta-msg", "Approved " + (r.data || "") + ". Comparison and passport sharing can now be turned on from their own login.", true);
     loadTeenApprovalsAdmin();
   });
   $("ta-list").addEventListener("click", async function (e) {
@@ -2754,14 +2754,21 @@
     return r.data || [];
   }
 
+  // Messages for a teen with their own login who has no parent's approval yet. The approval is the same one comparison uses.
+  var TEEN_APPROVAL_TEEN = "Sharing needs an approval first. Under My athletes, get a code and show it to a parent. If you are 18 or older, show the code to Superb Athletes instead. The code works for 24 hours.";
+  var TEEN_APPROVAL_COACH = "This athlete has their own login, and sharing needs an approval first. The athlete makes a code under My athletes, and a parent enters it. For an adult 18 or older, Superb Athletes checks the age and approves it.";
+
   // A teen (13 or older) gets a Result card or Recruiting report only after the family turns on sharing (the passport switch).
+  // A teen with their own login also needs a parent's approval first (or an age check, for an adult 18 or older).
   // Age groups 8U, 10U and 12U are under 13. Any other athlete, or one with no age group, is treated as a teen.
   // Returns the message to show when the card or report is held back, or "" when it can be made.
   async function sharingHold(athleteId) {
-    var r = await sb.from("athletes").select("age_group, passport_shared").eq("id", athleteId).maybeSingle();
+    var r = await sb.from("athletes").select("age_group, passport_shared, is_self, parent_approved_at").eq("id", athleteId).maybeSingle();
     if (r.error) return "Could not check the sharing setting: " + r.error.message;
     if (!r.data) return "Pick an athlete first.";
-    if (["8U", "10U", "12U"].indexOf(r.data.age_group) !== -1 || r.data.passport_shared) return "";
+    if (["8U", "10U", "12U"].indexOf(r.data.age_group) !== -1) return "";
+    if (r.data.is_self && !r.data.parent_approved_at) return resultsCoachView ? TEEN_APPROVAL_COACH : TEEN_APPROVAL_TEEN;
+    if (r.data.passport_shared) return "";
     return resultsCoachView
       ? "This athlete is 13 or older. The family has to turn on sharing first, under Performance passport. Then try again."
       : "This athlete is 13 or older. Turn on \"Share this passport with a link\" under Performance passport first. Then try again.";
@@ -2804,7 +2811,7 @@
         html += "<p class='note'>" + approvalSourceText(teen) + " Turn it on or off in the table above. No names are shown.</p>";
       } else {
         var live = !!teen.approval_code && new Date(teen.approval_code_expires_at) > new Date();
-        html += "<p class='note'>Comparison needs an approval first. Get a code and show it to a parent. If you are 18 or older, show the code to Superb Athletes instead. The code works for 24 hours.</p>";
+        html += "<p class='note'>Comparison and passport sharing need an approval first. Get a code and show it to a parent. If you are 18 or older, show the code to Superb Athletes instead. The code works for 24 hours.</p>";
         if (live) html += "<p>Your code: <strong>" + esc(teen.approval_code) + "</strong></p>";
         html += "<button class='btn alt' data-act='make-code'>" + (live ? "Make a new code" : "Get a code") + "</button>";
       }
@@ -2813,7 +2820,7 @@
       html += "<p class='note' style='margin-top:16px'>This is the admin login. Teens are approved from the admin area, under Athletes: Teen comparison approvals.</p>";
     } else if (teenApprovalOpen()) {
       html += "<h3 style='margin:16px 0 6px;color:var(--navy)'>Approve a teen's comparison</h3>";
-      html += "<p class='note'>If your teen has their own login, they will show you a code. Enter it here. You can take the approval back at any time, and comparison for that teen turns off.</p>";
+      html += "<p class='note'>If your teen has their own login, they will show you a code. Enter it here. It lets them turn on comparison and share their passport link. You can take the approval back at any time, and comparison for that teen turns off.</p>";
       html += "<input id='approval-code' placeholder='Teen code' maxlength='12' autocomplete='off' style='text-transform:uppercase;max-width:200px;'> ";
       html += "<button class='btn alt' data-act='approve-code'>Approve</button>";
       var list = await sb.rpc("my_teen_approvals");
@@ -3289,7 +3296,7 @@
       rows.map(function (x) {
         return "<tr><td>" + esc(x.test_date) + "</td><td>" + (x.f40 ?? "-") + "</td><td>" + (x.split10 ?? "-") + " / " + (x.split20 ?? "-") + " / " + (x.split30 ?? "-") + "</td><td>" + (x.broad ?? "-") + "</td><td>" + (x.vert ?? "-") + "</td><td>" + (x.ldrill ?? "-") + "</td><td>" + (x.shuttle ?? "-") + "</td></tr>";
       }).join("") + "</table>" +
-      "<p style='margin-top:20px;font-size:13px;color:#555'>Shared by the parent or guardian. Use File, Print, Save as PDF to keep a copy.</p>";
+      "<p style='margin-top:20px;font-size:13px;color:#555'>" + (resultsCoachView ? "Made by Superb Athletes from test results on file." : "Shared by the athlete's family.") + " Use File, Print, Save as PDF to keep a copy.</p>";
     var html = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Recruiting report - " + esc(name) + "</title><style>body{font-family:Arial,sans-serif;margin:32px;color:#1b1b1b}h1{color:#001A33}</style></head><body>" + body + "</body></html>";
     var w = window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank");
     if (!w) setMsg("res-msg", "Your browser blocked the report. Allow pop-ups for this site and try again.", false);
@@ -4761,9 +4768,17 @@
     showPassportLink(a);
   }
   function showPassportLink(a) {
-    if (!a || !a.passport_shared) { $("pp-link").textContent = "Sharing is off. " + (resultsCoachView ? "Only the family can turn it on." : "Turn it on to get a link you can send to a coach."); return; }
+    var needsApproval = !!a && !!a.is_self && !a.parent_approved_at;
+    if (!a || !a.passport_shared) {
+      $("pp-link").textContent = "Sharing is off. " + (resultsCoachView ? "Only the family can turn it on." : "Turn it on to get a link you can send to a coach.") + (needsApproval ? " A parent's approval is needed first." : "");
+      return;
+    }
     var link = new URL("../passport/?t=" + a.passport_token, location.href).href;
-    $("pp-link").innerHTML = "Share link: <a href='" + esc(link) + "' target='_blank' rel='noopener'>" + esc(link) + "</a><br><span class='note'>Anyone with this link can see the passport. Turn sharing off to stop it.</span>";
+    var approvalNote = resultsCoachView
+      ? "This athlete has their own login and no parent's approval yet. The athlete makes a code under My athletes, and a parent enters it."
+      : "This login has no parent's approval yet. Get a code under My athletes and show it to a parent, or turn sharing off.";
+    $("pp-link").innerHTML = "Share link: <a href='" + esc(link) + "' target='_blank' rel='noopener'>" + esc(link) + "</a><br><span class='note'>Anyone with this link can see the passport. Turn sharing off to stop it.</span>" +
+      (needsApproval ? "<br><span class='note'>" + approvalNote + "</span>" : "");
   }
   $("btn-pp-print").addEventListener("click", function () {
     document.body.classList.add("print-passport");
@@ -4774,6 +4789,12 @@
     if (!ppAthleteId) return;
     if (resultsCoachView) { $("pp-share").checked = !$("pp-share").checked; setMsg("pp-msg", "Only the family can turn the passport link on or off.", false); return; }
     var on = $("pp-share").checked;
+    if (on) {
+      // A teen with their own login needs a parent's approval before the link can be turned on.
+      var who = await sb.from("athletes").select("is_self, parent_approved_at").eq("id", ppAthleteId).maybeSingle();
+      if (who.error) { $("pp-share").checked = false; setMsg("pp-msg", who.error.message, false); return; }
+      if (who.data && who.data.is_self && !who.data.parent_approved_at) { $("pp-share").checked = false; setMsg("pp-msg", TEEN_APPROVAL_TEEN, false); return; }
+    }
     var r = await sb.from("athletes").update({ passport_shared: on }).eq("id", ppAthleteId).select("*").single();
     if (r.error) { setMsg("pp-msg", r.error.message, false); $("pp-share").checked = !on; return; }
     setMsg("pp-msg", on ? "Sharing is on. The link works now." : "Sharing is off. The old link no longer works.", true);
