@@ -2754,6 +2754,19 @@
     return r.data || [];
   }
 
+  // A teen (13 or older) gets a Result card or Recruiting report only after the family turns on sharing (the passport switch).
+  // Age groups 8U, 10U and 12U are under 13. Any other athlete, or one with no age group, is treated as a teen.
+  // Returns the message to show when the card or report is held back, or "" when it can be made.
+  async function sharingHold(athleteId) {
+    var r = await sb.from("athletes").select("age_group, passport_shared").eq("id", athleteId).maybeSingle();
+    if (r.error) return "Could not check the sharing setting: " + r.error.message;
+    if (!r.data) return "Pick an athlete first.";
+    if (["8U", "10U", "12U"].indexOf(r.data.age_group) !== -1 || r.data.passport_shared) return "";
+    return resultsCoachView
+      ? "This athlete is 13 or older. The family has to turn on sharing first, under Performance passport. Then try again."
+      : "This athlete is 13 or older. Turn on \"Share this passport with a link\" under Performance passport first. Then try again.";
+  }
+
   function personalBests(rows) {
     var pb = {};
     METRICS.forEach(function (m) {
@@ -3228,6 +3241,8 @@
 
   $("btn-result-card").addEventListener("click", async function () {
     var id = $("res-athlete").value;
+    var held = await sharingHold(id);
+    if (held) { setMsg("res-msg", held, false); return; }
     var rows = await fetchResults(id);
     if (!rows.length) { setMsg("res-msg", "No results to make a card from yet.", false); return; }
     var last = rows[rows.length - 1];
@@ -3260,6 +3275,8 @@
 
   $("btn-recruit-report").addEventListener("click", async function () {
     var id = $("res-athlete").value;
+    var held = await sharingHold(id);
+    if (held) { setMsg("res-msg", held, false); return; }
     var name = $("res-athlete").selectedOptions[0] ? $("res-athlete").selectedOptions[0].textContent : "Athlete";
     var rows = await fetchResults(id);
     if (!rows.length) { setMsg("res-msg", "No results yet for a report.", false); return; }
