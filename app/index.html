@@ -319,6 +319,20 @@
       <div style="overflow-x:auto"><table id="board-table"></table></div>
       <p class="note" id="board-msg"></p>
     </div>
+    <div class="card" id="perf-board-card">
+      <h2>Performance leaderboard (percentiles)</h2>
+      <p class="note">Only athletes whose families have turned on the leaderboard and comparison appear here. Each athlete counts once, with the newest result from the last 12 months. Scores are percentiles against athletes of the same gender and age group (at least 10 athletes), rounded to the nearest 5. Names show first name and last initial only.</p>
+      <div class="row">
+        <div><label for="pb-gender">Gender</label>
+          <select id="pb-gender"><option value="all">All</option><option value="M">Male</option><option value="F">Female</option></select></div>
+        <div><label for="pb-group">Age group</label>
+          <select id="pb-group"><option value="all">All</option><option value="10 &amp; under">10 &amp; under</option><option value="11-13">11-13</option><option value="14-16">14-16</option><option value="17-19">17-19</option></select></div>
+        <div><label for="pb-rank">Rank by</label>
+          <select id="pb-rank"><option value="overall">Overall percentile</option></select></div>
+      </div>
+      <div id="pb-table" style="margin-top:12px;"></div>
+      <p class="note" id="pb-msg"></p>
+    </div>
     <div class="card">
       <h2>Season awards</h2>
       <p class="note">The top three in each age group for the dates you pick. Only athletes shown on the leaderboard are included.</p>
@@ -919,6 +933,16 @@
       <p class="msg" id="pa-msg"></p>
       <div id="pa-report" style="margin-top:12px;"></div>
     </div>
+    <div class="card" data-apptab="athletes" id="pv-card">
+      <h2>Enter a test (preview)</h2>
+      <p class="note">Type a test to see its percentiles against athletes of the same gender and age group. Max velocity is the top-speed number only. The 5-10-5 is the shuttle run. The 40-yard stands alone. <strong>Nothing is saved here.</strong> To save a result, use the Manual speed times card.</p>
+      <div class="row" style="margin-top:10px;">
+        <div><label for="pv-gender">Gender</label><select id="pv-gender"><option value="">Choose</option><option value="M">Male</option><option value="F">Female</option></select></div>
+        <div><label for="pv-age">Age code (app)</label><select id="pv-age"><option value="">Choose</option><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option><option>Adult</option></select></div>
+      </div>
+      <div class="row" id="pv-fields" style="margin-top:10px;"></div>
+      <div id="pv-box" style="margin-top:12px;"><p class="note">Choose a gender and an age code to see percentiles.</p></div>
+    </div>
     <div class="card" data-apptab="athletes" id="tiers-card">
       <h2>Athlete tiers</h2>
       <p class="note">Coaches and admins only. Each athlete with a result in the last 12 months is compared with the other athletes of the same gender and age group. An area is low when the athlete is in the bottom third (exactly one third counts). The weakest low area decides the tier: 1 Max velocity, 2 Acceleration, 3 Power, 4 Change of direction. An athlete who is not low in any area is in Tier 5. A test needs at least one other athlete with a result for it.</p>
@@ -1221,7 +1245,7 @@
       document.querySelectorAll("section.page").forEach(function (s) { s.classList.remove("show"); });
       btn.classList.add("active");
       $("page-" + btn.dataset.page).classList.add("show");
-      if (btn.dataset.page === "board") loadBoard();
+      if (btn.dataset.page === "board") { loadBoard(); loadPerfBoard(); }
       if (btn.dataset.page === "account") loadBoard("p-");
       if (btn.dataset.page === "schedule") loadSchedule();
       if (btn.dataset.page === "signup") loadPayAthletes();
@@ -2631,6 +2655,76 @@
     $("pa-gender").value = r.data.gender || "";
     SBPerformance.render(box, r.data, { role: "coach" });
   }
+  // ----- Performance leaderboard (public) and the coach's test preview -----
+  var pbRows = null;
+  var pbSeq = 0;
+  var pvTimer = null;
+  var pvSeq = 0;
+  function drawPerfBoard() {
+    if (!window.SBPerformance || !pbRows || !$("pb-table")) return;
+    $("pb-table").innerHTML = "<div class='perf-report'>" + SBPerformance.boardHTML(pbRows, $("pb-rank").value) + "</div>";
+  }
+  async function loadPerfBoard() {
+    if (!window.SBPerformance || !$("pb-table")) return;
+    var seq = ++pbSeq;
+    var g = $("pb-gender").value, grp = $("pb-group").value;
+    $("pb-msg").textContent = "Loading...";
+    var r = await sb.rpc("performance_leaderboard", { p_gender: g === "all" ? null : g, p_group: grp === "all" ? null : grp });
+    if (seq !== pbSeq) return;
+    if (r.error) {
+      pbRows = null;
+      $("pb-table").innerHTML = "";
+      $("pb-msg").textContent = "The performance leaderboard is not available right now. Refresh the page and try again.";
+      console.warn("performance_leaderboard: " + r.error.message);
+      return;
+    }
+    pbRows = r.data || [];
+    $("pb-msg").textContent = "";
+    drawPerfBoard();
+  }
+  function runPreview() {
+    var box = $("pv-box");
+    if (!window.SBPerformance || !box) return;
+    var gender = $("pv-gender").value, age = $("pv-age").value;
+    var values = {};
+    SBPerformance.METRICS.forEach(function (m) {
+      var raw = $("pv-" + m.key).value;
+      if (raw !== "" && isFinite(Number(raw))) values[m.key] = Number(raw);
+    });
+    if (!gender || !age) { box.innerHTML = "<p class='note'>Choose a gender and an age code to see percentiles.</p>"; return; }
+    if (!Object.keys(values).length) { box.innerHTML = "<p class='note'>Type at least one result to see its percentile.</p>"; return; }
+    var seq = ++pvSeq;
+    box.innerHTML = "<p class='note'>Working it out...</p>";
+    sb.rpc("performance_preview", { p_gender: gender, p_age_group: age, p_values: values }).then(function (r) {
+      if (seq !== pvSeq) return;
+      if (r.error) {
+        box.innerHTML = "<p class='note'>The preview is not available right now. Refresh the page and try again.</p>";
+        console.warn("performance_preview: " + r.error.message);
+        return;
+      }
+      box.innerHTML = "<div class='perf-report'>" + SBPerformance.previewHTML(values, r.data) + "</div>";
+    });
+  }
+  function schedulePreview() {
+    clearTimeout(pvTimer);
+    pvTimer = setTimeout(runPreview, 400);
+  }
+  (function setupPerformanceBoardAndPreview() {
+    if (!window.SBPerformance || !$("pb-table") || !$("pv-fields")) return;
+    $("pb-rank").innerHTML = "<option value='overall'>Overall percentile</option>" + SBPerformance.METRICS.map(function (m) {
+      return "<option value='" + esc(m.key) + "'>" + esc(m.label) + "</option>";
+    }).join("");
+    $("pv-fields").innerHTML = SBPerformance.METRICS.map(function (m) {
+      return "<div><label for='pv-" + esc(m.key) + "'>" + esc(m.label) + " (" + esc(m.unit) + ")</label>" +
+        "<input id='pv-" + esc(m.key) + "' type='number' inputmode='decimal' step='0.01' min='0'></div>";
+    }).join("");
+    $("pb-gender").addEventListener("change", loadPerfBoard);
+    $("pb-group").addEventListener("change", loadPerfBoard);
+    $("pb-rank").addEventListener("change", drawPerfBoard);
+    $("pv-gender").addEventListener("change", runPreview);
+    $("pv-age").addEventListener("change", runPreview);
+    $("pv-fields").addEventListener("input", schedulePreview);
+  })();
   async function loadResults() {
     var id = $("res-athlete").value;
     if (!id) { $("res-table").innerHTML = ""; $("res-pbs").textContent = ""; $("res-chart").innerHTML = ""; $("ach-box").innerHTML = ""; $("res-standing").innerHTML = ""; $("perf-box").innerHTML = ""; perfAthleteId = null; return; }

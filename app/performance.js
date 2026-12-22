@@ -396,6 +396,74 @@
     }
   }
 
+  // ----- Public leaderboard and the coach's test preview -----
+
+  // One row per athlete on the leaderboard, ranked by the overall or by one measure.
+  // rows are what performance_leaderboard returned: display_name, gender, comparison_group, test_date, percentiles.
+  // An athlete with no score for the chosen ranking is left out.
+  function boardRows(rows, rankKey) {
+    var list = (rows || []).map(function (r) {
+      var scores = scoreFromPercentiles(r.percentiles);
+      var score = rankKey === "overall" ? scores.overall : scores.metrics[rankKey];
+      return {
+        name: String(r.display_name || ""),
+        gender: r.gender || "",
+        group: r.comparison_group || "",
+        date: r.test_date,
+        scores: scores,
+        score: score
+      };
+    }).filter(function (x) { return x.score != null; });
+    list.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.name.localeCompare(b.name);
+    });
+    return list;
+  }
+
+  function boardHTML(rows, rankKey) {
+    var list = boardRows(rows, rankKey);
+    if (!list.length) {
+      return '<p class="perf-sub">Nobody to show for these choices yet. An athlete appears here when the family has turned on the leaderboard and comparison, and the group has at least 10 athletes.</p>';
+    }
+    var rankName = rankKey === "overall" ? "Overall" : metricByKey(rankKey).label;
+    var head = "<tr><th>#</th><th>Athlete</th><th>Gender " + DOT + " group</th><th>Latest test</th><th>" + esc(rankName) + "</th>" +
+      CATEGORIES.map(function (c) { return "<th>" + esc(c.label) + "</th>"; }).join("") + "</tr>";
+    var body = list.map(function (x, i) {
+      var cats = CATEGORIES.map(function (c) {
+        var v = x.scores.categories[c.key];
+        return "<td>" + (v == null ? DASH : ordinal(v)) + "</td>";
+      }).join("");
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.name) + "</td><td>" + esc(x.gender) + " " + DOT + " " + esc(x.group) + "</td>" +
+        "<td style='white-space:nowrap'>" + shortDate(x.date) + "</td><td><strong>" + ordinal(x.score) + "</strong></td>" + cats + "</tr>";
+    }).join("");
+    return '<p class="perf-sub">Percentiles are rounded to the nearest 5. The 40-yard time stands alone: it is not in a category or the overall.</p>' +
+      '<div style="overflow-x:auto"><table class="perf-table">' + head + body + "</table></div>";
+  }
+
+  // The coach's preview: the typed numbers and the database's percentiles for them. Nothing is saved here.
+  // values: the numbers typed in, keyed by measure. response: what performance_preview returned.
+  function previewHTML(values, response) {
+    var vals = values || {};
+    var minGroup = (response && response.min_group) || 10;
+    var size = response && response.group_size != null ? Number(response.group_size) : null;
+    var scores = scoreFromPercentiles(response && response.percentiles);
+    var rows = METRICS.map(function (m) {
+      var typed = vals[m.key];
+      var p = scores.metrics[m.key];
+      var text = typed == null ? DASH : p == null ? "Not enough athletes yet" : ordinal(p);
+      return "<tr><td>" + esc(m.label) + "</td><td>" + esc(typed == null ? DASH : fmtValue(typed, m)) + "</td><td>" + esc(text) + "</td></tr>";
+    }).join("");
+    var note = size != null
+      ? "Compared with " + size + " athletes in this gender and age group, using results from the last 12 months. Nothing is saved here."
+      : "Not enough athletes yet. A gender and age group needs at least " + minGroup + " athletes before percentiles are shown. Nothing is saved here.";
+    return '<div class="perf-split"><div class="perf-panel">' + ringSVG(scores.overall, "OVERALL") +
+      '<p class="perf-sub" style="text-align:center">Overall percentile</p></div>' +
+      '<div class="perf-panel"><h3>Categories</h3>' + tilesHTML(scores) + "</div></div>" +
+      '<div class="perf-panel"><h3>Measures</h3><table class="perf-table"><tr><th>Measure</th><th>Result</th><th>Percentile</th></tr>' + rows + "</table>" +
+      '<p class="perf-sub">' + esc(note) + "</p></div>";
+  }
+
   return {
     METRICS: METRICS,
     CATEGORIES: CATEGORIES,
@@ -409,6 +477,9 @@
     wheelSVG: wheelSVG,
     yScale: yScale,
     lineSVG: lineSVG,
-    render: render
+    render: render,
+    boardRows: boardRows,
+    boardHTML: boardHTML,
+    previewHTML: previewHTML
   };
 });
