@@ -459,9 +459,9 @@
   // The coach's preview: the typed numbers and the database's percentiles for them. Nothing is saved here.
   // values: the numbers typed in, keyed by measure. response: what performance_preview returned, or null.
   // hint (optional): why there are no percentiles yet. It replaces the note at the bottom; the three sections still draw.
+  // One athlete in the group gives 95 (better than that athlete) or 5 (not better); the note at the bottom says so.
   function previewHTML(values, response, hint) {
     var vals = values || {};
-    var minGroup = (response && response.min_group) || 2;
     var size = response && response.group_size != null ? Number(response.group_size) : null;
     var scores = scoreFromPercentiles(response && response.percentiles);
     var rows = METRICS.map(function (m) {
@@ -471,10 +471,10 @@
       return "<tr><td>" + esc(m.label) + "</td><td>" + esc(typed == null ? DASH : fmtValue(typed, m)) + "</td><td>" + esc(text) + "</td></tr>";
     }).join("");
     var note = hint || (size === 1
-      ? "One athlete in this gender and age group so far, so there is nothing to compare with yet. A percentile needs at least " + minGroup + " athletes. Nothing is saved here."
+      ? "Only one athlete in this gender and age group so far. A percentile here only says whether the test is better than that athlete (95th) or not (5th). Nothing is saved here."
       : size != null
       ? "Compared with " + size + " athletes in this gender and age group, using results from the last 12 months. Nothing is saved here."
-      : "Not enough athletes yet. A gender and age group needs at least " + minGroup + " athletes before percentiles are shown. Nothing is saved here.");
+      : "Not enough athletes yet. No athlete in this gender and age group has comparison turned on with a result in the last 12 months, so there is nothing to compare with. Nothing is saved here.");
     return '<div class="perf-split"><div class="perf-panel">' + ringSVG(scores.overall, "OVERALL") +
       '<p class="perf-sub" style="text-align:center">Overall percentile</p></div>' +
       '<div class="perf-panel"><h3>Categories</h3>' + tilesHTML(scores) + "</div></div>" +
