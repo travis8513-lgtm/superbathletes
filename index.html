@@ -60,10 +60,6 @@
   header h1 { font-family: Orbitron, Rajdhani, Arial, sans-serif; font-size:44px; line-height:1.1; background:linear-gradient(180deg,#FFFFFF,#A5ACAF); -webkit-background-clip:text; background-clip:text; color:transparent; }
   header p { color:#A5ACAF; font-size:18px; }
   .hero-kicker { font-family: Rajdhani, Arial, sans-serif; letter-spacing:4px; color:#69BE28; font-weight:700; }
-  .pillars { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:0; background:#002244; border-bottom:1px solid #1B3A5C; }
-  .pillars div { padding:18px 20px; border-right:1px solid #1B3A5C; font-family:Rajdhani, Arial, sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#FFFFFF; }
-  .pillars div:last-child { border-right:none; }
-  .pillars span { display:block; font-size:13px; color:#A5ACAF; font-weight:500; letter-spacing:0; text-transform:none; }
   nav { background:#001A33; border-bottom:2px solid #69BE28; }
   nav a { color:#FFFFFF; font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:.5px; }
   nav a:hover { background:#002244; color:#69BE28; }
@@ -100,7 +96,22 @@
   @media (prefers-reduced-motion: reduce) { header::before { animation:none; } html { scroll-behavior:auto; } }
   html { scroll-behavior:smooth; }
 </style>
-<header>
+<style id="top-start-style">
+  .top-start { max-width:960px; margin:0 auto; padding:14px 16px 0; text-align:center; }
+  .top-start-btns { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:0 0 10px; }
+  .top-start-btns .btn { margin-top:0; }
+  .top-start p { margin:0 0 12px; font-size:15px; line-height:1.5; }
+  .top-sections { max-width:960px; margin:0 auto; padding:8px 18px 0; }
+  @media (max-width:767px) { .top-start { padding-top:64px; } }
+</style>
+<div class="top-start" id="top-start">
+  <div class="top-start-btns">
+    <a class="btn" href="app/#account">Sign up</a>
+    <a class="btn light" href="app/#account">Log in</a>
+  </div>
+  <p>This site shows our programs, speed testing and leaderboard. Families make an account in the app, add their athlete and track progress.</p>
+</div>
+<header id="top">
   <img src="logo.png" alt="Superb Athletes logo">
   <div class="hero-kicker">TEST. RANK. PERFORM.</div>
   <h1>Unlock your athletic potential</h1>
@@ -111,81 +122,39 @@
     <a class="btn alt" href="app/">Open the app</a>
   </div>
 </header>
-
-<div class="pillars">
-  <div><svg style="width:30px;height:30px;fill:#69BE28;display:block;margin:0 auto 4px" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,2V13H10V22L17,10H13L17,2H7Z"/></svg>Speed<span>Development</span></div>
-  <div><svg style="width:30px;height:30px;fill:#69BE28;display:block;margin:0 auto 4px" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5,5.5C14.59,5.5 15.5,4.58 15.5,3.5C15.5,2.38 14.59,1.5 13.5,1.5C12.39,1.5 11.5,2.38 11.5,3.5C11.5,4.58 12.39,5.5 13.5,5.5M9.89,19.38L10.89,15L13,17V23H15V15.5L12.89,13.5L13.5,10.5C14.79,12 16.79,13 19,13V11C17.09,11 15.5,10 14.69,8.58L13.69,7C13.29,6.38 12.69,6 12,6C11.69,6 11.5,6.08 11.19,6.08L6,8.28V13H8V9.58L9.79,8.88L8.19,17L3.29,16L2.89,18L9.89,19.38Z"/></svg>Agility<span>Movement</span></div>
-  <div><svg style="width:30px;height:30px;fill:#69BE28;display:block;margin:0 auto 4px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.57,14.86L22,13.43L20.57,12L17,15.57L8.43,7L12,3.43L10.57,2L9.14,3.43L7.71,2L5.57,4.14L4.14,2.71L2.71,4.14L4.14,5.57L2,7.71L3.43,9.14L2,10.57L3.43,12L7,8.43L15.57,17L12,20.57L13.43,22L14.86,20.57L16.29,22L18.43,19.86L19.86,21.29L21.29,19.86L19.86,18.43L22,16.29L20.57,14.86Z"/></svg>Power<span>Explosiveness</span></div>
-  <div><svg style="width:30px;height:30px;fill:#69BE28;display:block;margin:0 auto 4px" viewBox="0 0 24 24" aria-hidden="true"><path d="M16,11.78L20.24,4.45L21.97,5.45L16.74,14.5L10.23,10.75L5.46,19H22V21H2V3H4V17.54L9.5,8L16,11.78Z"/></svg>Performance<span>Results</span></div>
-</div>
-
-<section id="difference" style="padding-top:28px">
-  <div class="card" style="text-align:center">
-    <h2 style="margin-bottom:4px">The Superb Athletes difference</h2>
-    <p style="margin-top:0"><strong>Built for the next level.</strong> A complete athletic development system for every young athlete.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px">
-      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px;list-style:none"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,16A3,3 0 0,1 9,13C9,11.88 9.61,10.9 10.5,10.39L20.21,4.77L14.68,14.35C14.18,15.33 13.17,16 12,16M12,3C13.81,3 15.5,3.5 16.97,4.32L14.87,5.53C14,5.19 13,5 12,5A8,8 0 0,0 4,13C4,15.21 4.89,17.21 6.34,18.65H6.35C6.74,19.04 6.74,19.67 6.35,20.06C5.96,20.45 5.32,20.45 4.93,20.07V20.07C3.12,18.26 2,15.76 2,13A10,10 0 0,1 12,3M22,13C22,15.76 20.88,18.26 19.07,20.07V20.07C18.68,20.45 18.05,20.45 17.66,20.06C17.27,19.67 17.27,19.04 17.66,18.65V18.65C19.11,17.2 20,15.21 20,13C20,12 19.81,11 19.46,10.1L20.67,8C21.5,9.5 22,11.18 22,13Z"/></svg>Speed training</div></div>
-      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5,5.5C14.59,5.5 15.5,4.58 15.5,3.5C15.5,2.38 14.59,1.5 13.5,1.5C12.39,1.5 11.5,2.38 11.5,3.5C11.5,4.58 12.39,5.5 13.5,5.5M9.89,19.38L10.89,15L13,17V23H15V15.5L12.89,13.5L13.5,10.5C14.79,12 16.79,13 19,13V11C17.09,11 15.5,10 14.69,8.58L13.69,7C13.29,6.38 12.69,6 12,6C11.69,6 11.5,6.08 11.19,6.08L6,8.28V13H8V9.58L9.79,8.88L8.19,17L3.29,16L2.89,18L9.89,19.38Z"/></svg>Agility training</div></div>
-      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,2V13H10V22L17,10H13L17,2H7Z"/></svg>Explosive power</div></div>
-      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.57,14.86L22,13.43L20.57,12L17,15.57L8.43,7L12,3.43L10.57,2L9.14,3.43L7.71,2L5.57,4.14L4.14,2.71L2.71,4.14L4.14,5.57L2,7.71L3.43,9.14L2,10.57L3.43,12L7,8.43L15.57,17L12,20.57L13.43,22L14.86,20.57L16.29,22L18.43,19.86L19.86,21.29L21.29,19.86L19.86,18.43L22,16.29L20.57,14.86Z"/></svg>Strength and conditioning</div></div>
-      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5,1C5,3.7 6.56,6.16 9,7.32V22H11V15H13V22H15V7.31C17.44,6.16 19,3.7 19,1H17A5,5 0 0,1 12,6A5,5 0 0,1 7,1M12,1C10.89,1 10,1.89 10,3C10,4.11 10.89,5 12,5C13.11,5 14,4.11 14,3C14,1.89 13.11,1 12,1Z"/></svg>Coordination and movement</div></div>
-    </div>
-  </div>
-</section>
-
-<nav>
-  <a href="#">Home</a>
-  <a href="#start">How to start</a>
-  <a href="#programs">Programs and pricing</a>
-  <a href="#tests">What we test</a>
-  <a href="#board">Leaderboard</a>
-  <a href="#shop">Shop</a>
-  <a href="#faq">FAQ</a>
-  <a href="#events">Camps and events</a>
-  <a href="#teams">Teams</a>
-  <a href="#contact">Contact</a>
-  <a href="app/#account" style="display:inline-flex;align-items:center;gap:6px"><svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7L9.6 8.4L12.2 11H2V13H12.2L9.6 15.6L11 17L16 12L11 7M20 19H12V21H20C21.1 21 22 20.1 22 19V5C22 3.9 21.1 3 20 3H12V5H20V19Z"/></svg>Log in</a>
-  <a href="app/#account" style="display:inline-flex;align-items:center;gap:6px"><svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"/></svg>Sign up</a>
-</nav>
-
-<main>
-  <!-- WHY, COACH, COMMUNITY -->
-  <section id="why" style="padding-top:28px">
+<div class="top-sections" id="top-sections">
+  <section id="board">
     <div class="card">
-      <h2>Why Superb Athletes?</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
-        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Coach-led sessions</strong><p class="note" style="margin:6px 0 0">Kory runs the training and the speed tests himself.</p></div>
-        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Real testing, real results</strong><p class="note" style="margin:6px 0 0">Every number comes from a logged test. Families choose what is shown publicly.</p></div>
-        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Progress you can see</strong><p class="note" style="margin:6px 0 0">Personal records, badges and printable reports in the app.</p></div>
+      <h2>Top 10 speed board</h2>
+      <p class="note">The ten fastest speed scores. Speed score = 100 − ((10-yard time + 15-yard time) ÷ top speed in mph × 100). Higher is better; ties go to the faster 10-yard time. Names show first name and last initial only. No splits are shown here.</p>
+      <div style="overflow-x:auto"><table id="t10-table"></table></div>
+      <p class="note" id="t10-msg"></p>
+    </div>
+    <div class="card">
+      <h2>Leaderboard</h2>
+      <p class="note">Only athletes whose parents chose to be shown appear here. Names show first name and last initial only.</p>
+      <div class="row">
+        <div><label>Show age group</label>
+          <select id="w-b-age"><option value="all">All ages</option><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option></select></div>
+        <div><label>Sort by</label>
+          <select id="w-b-sort">
+            <option value="overall">Overall score</option>
+            <option value="f40">40-yard time</option>
+            <option value="broad">Broad jump</option>
+            <option value="vert">Vertical jump</option>
+            <option value="ldrill">L-drill</option>
+            <option value="shuttle">Shuttle run</option>
+          </select></div>
+        <div><label>Show sport</label>
+          <select id="w-b-sport"><option value="all">All sports</option><option>Football</option><option>Basketball</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Track</option><option>Volleyball</option><option>Other</option><option>Not set</option></select></div>
+        <div><label>Show town</label>
+          <select id="w-b-town"><option value="all">All towns</option><option>Milan</option><option>Jackson</option><option>Dyersburg</option><option>Humboldt</option><option>Union City</option><option>Camden</option><option>Paris</option><option>McKenzie</option><option>Other</option></select></div>
       </div>
+      <p class="note">Scores: each event gets 0 to 100 points, where 100 is the best result in the same age group. Overall is the average of the events tested.</p>
+      <div style="overflow-x:auto"><table id="w-board-table"></table></div>
+      <p class="note" id="w-board-msg"></p>
     </div>
   </section>
-
-  <section id="coach" style="padding-top:28px">
-    <div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
-      <div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#69BE28,#69BE28);display:grid;place-items:center;color:#fff;font-family:Orbitron,Rajdhani,Arial,sans-serif;font-size:30px;box-shadow:0 0 18px rgba(105,190,40,.5);flex-shrink:0">KW</div>
-      <div style="flex:1;min-width:220px">
-        <h2 style="margin:0 0 4px">Meet Coach Kory</h2>
-        <p style="margin:0"><strong>Kory Wilson</strong>, owner and coach of Superb Athletes in Milan, Tennessee.</p>
-        <p class="note" style="margin:6px 0 0">Youth athletic training and speed testing across West Tennessee.</p>
-        <h3 style="margin:14px 0 4px">Coaching background</h3>
-        <ul style="margin:0 0 0 18px;padding:0">
-          <li>Camden Central High School, football WR/DB</li>
-          <li>University of Memphis, WR</li>
-          <li>Bethel University, WR and assistant WR coach</li>
-          <li>Helped Bethel University athletes become All-Americans at the collegiate level</li>
-          <li>Helped McKenzie High School athletes reach 4 state championship appearances</li>
-          <li>Helped Milan and McKenzie athletes become Mr. Football award winners and nominees</li>
-          <li>50+ athletes in West Tennessee trained to reach the collegiate level</li>
-        </ul>
-        <h3 style="margin:14px 0 4px">Athletes helped</h3>
-        <p style="margin:0"><strong>Professional:</strong> 3 athletes trained to reach the professional level, including the Indianapolis Colts and the Bay Area Panthers / San Antonio Gunslingers.</p>
-        <p style="margin:6px 0 0"><strong>Grade school and high school team training:</strong> strength and conditioning, speed development and coaching clinics at SouthSide High School (Jackson, TN), McKenzie High School, McKenzie Middle School and Milan High School.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROGRAMS AND PRICING -->
   <section id="programs">
     <div class="card">
       <h2>Programs and pricing</h2>
@@ -216,6 +185,61 @@
       <a class="btn" href="app/#signup">See plans</a>
     </div>
   </section>
+  <section id="coach" style="padding-top:28px">
+    <div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#69BE28,#69BE28);display:grid;place-items:center;color:#fff;font-family:Orbitron,Rajdhani,Arial,sans-serif;font-size:30px;box-shadow:0 0 18px rgba(105,190,40,.5);flex-shrink:0">KW</div>
+      <div style="flex:1;min-width:220px">
+        <h2 style="margin:0 0 4px">Meet Coach Kory</h2>
+        <p style="margin:0"><strong>Kory Wilson</strong>, owner and coach of Superb Athletes in Milan, Tennessee.</p>
+        <p class="note" style="margin:6px 0 0">Youth athletic training and speed testing across West Tennessee.</p>
+        <h3 style="margin:14px 0 4px">Coaching background</h3>
+        <ul style="margin:0 0 0 18px;padding:0">
+          <li>Camden Central High School, football WR/DB</li>
+          <li>University of Memphis, WR</li>
+          <li>Bethel University, WR and assistant WR coach</li>
+          <li>Helped Bethel University athletes become All-Americans at the collegiate level</li>
+          <li>Helped McKenzie High School athletes reach 4 state championship appearances</li>
+          <li>Helped Milan and McKenzie athletes become Mr. Football award winners and nominees</li>
+          <li>50+ athletes in West Tennessee trained to reach the collegiate level</li>
+        </ul>
+        <h3 style="margin:14px 0 4px">Athletes helped</h3>
+        <p style="margin:0"><strong>Professional:</strong> 3 athletes trained to reach the professional level, including the Indianapolis Colts and the Bay Area Panthers / San Antonio Gunslingers.</p>
+        <p style="margin:6px 0 0"><strong>Grade school and high school team training:</strong> strength and conditioning, speed development and coaching clinics at SouthSide High School (Jackson, TN), McKenzie High School, McKenzie Middle School and Milan High School.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="difference" style="padding-top:28px">
+  <div class="card" style="text-align:center">
+    <h2 style="margin-bottom:4px">The Superb Athletes difference</h2>
+    <p style="margin-top:0"><strong>Built for the next level.</strong> A complete athletic development system for every young athlete.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px">
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px;list-style:none"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,16A3,3 0 0,1 9,13C9,11.88 9.61,10.9 10.5,10.39L20.21,4.77L14.68,14.35C14.18,15.33 13.17,16 12,16M12,3C13.81,3 15.5,3.5 16.97,4.32L14.87,5.53C14,5.19 13,5 12,5A8,8 0 0,0 4,13C4,15.21 4.89,17.21 6.34,18.65H6.35C6.74,19.04 6.74,19.67 6.35,20.06C5.96,20.45 5.32,20.45 4.93,20.07V20.07C3.12,18.26 2,15.76 2,13A10,10 0 0,1 12,3M22,13C22,15.76 20.88,18.26 19.07,20.07V20.07C18.68,20.45 18.05,20.45 17.66,20.06C17.27,19.67 17.27,19.04 17.66,18.65V18.65C19.11,17.2 20,15.21 20,13C20,12 19.81,11 19.46,10.1L20.67,8C21.5,9.5 22,11.18 22,13Z"/></svg>Speed training</div></div>
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5,5.5C14.59,5.5 15.5,4.58 15.5,3.5C15.5,2.38 14.59,1.5 13.5,1.5C12.39,1.5 11.5,2.38 11.5,3.5C11.5,4.58 12.39,5.5 13.5,5.5M9.89,19.38L10.89,15L13,17V23H15V15.5L12.89,13.5L13.5,10.5C14.79,12 16.79,13 19,13V11C17.09,11 15.5,10 14.69,8.58L13.69,7C13.29,6.38 12.69,6 12,6C11.69,6 11.5,6.08 11.19,6.08L6,8.28V13H8V9.58L9.79,8.88L8.19,17L3.29,16L2.89,18L9.89,19.38Z"/></svg>Agility training</div></div>
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,2V13H10V22L17,10H13L17,2H7Z"/></svg>Explosive power</div></div>
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.57,14.86L22,13.43L20.57,12L17,15.57L8.43,7L12,3.43L10.57,2L9.14,3.43L7.71,2L5.57,4.14L4.14,2.71L2.71,4.14L4.14,5.57L2,7.71L3.43,9.14L2,10.57L3.43,12L7,8.43L15.57,17L12,20.57L13.43,22L14.86,20.57L16.29,22L18.43,19.86L19.86,21.29L21.29,19.86L19.86,18.43L22,16.29L20.57,14.86Z"/></svg>Strength and conditioning</div></div>
+      <div><div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><svg style="width:32px;height:32px;fill:#69BE28;display:block;margin:0 auto 6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M5,1C5,3.7 6.56,6.16 9,7.32V22H11V15H13V22H15V7.31C17.44,6.16 19,3.7 19,1H17A5,5 0 0,1 12,6A5,5 0 0,1 7,1M12,1C10.89,1 10,1.89 10,3C10,4.11 10.89,5 12,5C13.11,5 14,4.11 14,3C14,1.89 13.11,1 12,1Z"/></svg>Coordination and movement</div></div>
+    </div>
+  </div>
+</section>
+
+
+<main>
+  <!-- WHY, COACH, COMMUNITY -->
+  <section id="why" style="padding-top:28px">
+    <div class="card">
+      <h2>Why Superb Athletes?</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Coach-led sessions</strong><p class="note" style="margin:6px 0 0">Kory runs the training and the speed tests himself.</p></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Real testing, real results</strong><p class="note" style="margin:6px 0 0">Every number comes from a logged test. Families choose what is shown publicly.</p></div>
+        <div style="border:1px solid #1B3A5C;border-radius:12px;padding:14px"><strong>Progress you can see</strong><p class="note" style="margin:6px 0 0">Personal records, badges and printable reports in the app.</p></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- PROGRAMS AND PRICING -->
 
   <section id="pathways" style="padding-top:28px">
     <div class="card">
@@ -272,38 +296,6 @@
   </section>
 
   <!-- LEADERBOARD -->
-  <section id="board">
-    <div class="card">
-      <h2>Top 10 speed board</h2>
-      <p class="note">The ten fastest speed scores. Speed score = 100 − ((10-yard time + 15-yard time) ÷ top speed in mph × 100). Higher is better; ties go to the faster 10-yard time. Names show first name and last initial only. No splits are shown here.</p>
-      <div style="overflow-x:auto"><table id="t10-table"></table></div>
-      <p class="note" id="t10-msg"></p>
-    </div>
-    <div class="card">
-      <h2>Leaderboard</h2>
-      <p class="note">Only athletes whose parents chose to be shown appear here. Names show first name and last initial only.</p>
-      <div class="row">
-        <div><label>Show age group</label>
-          <select id="w-b-age"><option value="all">All ages</option><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option></select></div>
-        <div><label>Sort by</label>
-          <select id="w-b-sort">
-            <option value="overall">Overall score</option>
-            <option value="f40">40-yard time</option>
-            <option value="broad">Broad jump</option>
-            <option value="vert">Vertical jump</option>
-            <option value="ldrill">L-drill</option>
-            <option value="shuttle">Shuttle run</option>
-          </select></div>
-        <div><label>Show sport</label>
-          <select id="w-b-sport"><option value="all">All sports</option><option>Football</option><option>Basketball</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Track</option><option>Volleyball</option><option>Other</option><option>Not set</option></select></div>
-        <div><label>Show town</label>
-          <select id="w-b-town"><option value="all">All towns</option><option>Milan</option><option>Jackson</option><option>Dyersburg</option><option>Humboldt</option><option>Union City</option><option>Camden</option><option>Paris</option><option>McKenzie</option><option>Other</option></select></div>
-      </div>
-      <p class="note">Scores: each event gets 0 to 100 points, where 100 is the best result in the same age group. Overall is the average of the events tested.</p>
-      <div style="overflow-x:auto"><table id="w-board-table"></table></div>
-      <p class="note" id="w-board-msg"></p>
-    </div>
-  </section>
 
   <!-- CAMPS AND EVENTS (published by Kory) -->
   <section id="events">
@@ -346,7 +338,7 @@
   </section>
 
   <!-- UPDATES -->
-  <section>
+  <section id="updates">
     <div class="card">
       <h2>Get updates from Superb Athletes</h2>
       <p>Camp dates, testing days, and new programs. No spam.</p>
@@ -638,6 +630,110 @@
     setMsg("pi-msg", "Thank you! Kory will be in touch soon.", true);
     ["pi-org", "pi-name", "pi-email", "pi-phone", "pi-city", "pi-sport", "pi-details"].forEach(function (id) { $(id).value = ""; });
   });
+})();
+</script>
+<style>
+  .home-side { position:fixed; top:0; bottom:0; left:0; width:260px; max-width:86vw; overflow-y:auto; box-sizing:border-box; background:#002244; border-right:2px solid #69BE28; padding:14px 12px 40px; z-index:95; transform:translateX(-102%); transition:transform .2s ease; }
+  .home-side.open { transform:none; }
+  .home-side-head { display:flex; align-items:center; min-height:44px; padding-left:56px; margin:0 0 6px; }
+  .home-side-head b { font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:1.5px; font-size:16px; color:#FFFFFF; }
+  .home-side h4 { font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:1.5px; color:#69BE28; font-size:12px; margin:14px 0 4px; }
+  .home-side a { display:block; color:#FFFFFF; text-decoration:none; font-family:Inter, Arial, sans-serif; font-size:14px; padding:8px 10px; margin:2px 0; border:1px solid transparent; border-radius:8px; }
+  .home-side a:hover { border-color:#1B3A5C; background:#001A33; color:#69BE28; }
+  .home-side a.on { background:#69BE28; border-color:#69BE28; color:#001A33; font-weight:700; }
+  .home-side-tab { position:fixed; top:12px; left:12px; z-index:97; width:44px; height:44px; display:flex; align-items:center; justify-content:center; margin:0; padding:0; background:#002244; border:1px solid #69BE28; border-radius:10px; cursor:pointer; box-shadow:0 0 12px rgba(105,190,40,.35); }
+  .home-side-tab:hover { background:#001A33; }
+  .home-side-tab svg { width:22px; height:22px; fill:#69BE28; }
+  .home-side-scrim { display:none; }
+  .home-side-scrim.open { display:block; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(0,0,0,.6); z-index:94; }
+  .home-hide { display:none !important; }
+  html { overflow-anchor:none; }
+  @media (max-width:767px) { .home-side { width:min(320px, 86vw); } }
+  @media (min-width:768px) { body.home-side-open { padding-left:260px; } }
+</style>
+<button class="home-side-tab" id="home-side-tab" type="button" aria-controls="home-side" aria-expanded="false" aria-label="Show or hide the sections"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg></button>
+<div class="home-side-scrim" id="home-side-scrim"></div>
+<aside class="home-side" id="home-side" aria-label="Sections of this page">
+  <div class="home-side-head"><b>Sections</b></div>
+  <h4>Start here</h4>
+  <a href="#top">Top of the page</a>
+  <a href="#why">Why Superb Athletes?</a>
+  <a href="#coach">Meet Coach Kory</a>
+  <h4>Programs and testing</h4>
+  <a href="#programs">Programs and pricing</a>
+  <a href="#pathways">Sport-specific training pathways</a>
+  <a href="#tests">What we test</a>
+  <a href="#testing">Performance testing center</a>
+  <a href="#app-showcase">The Superb Athletes app</a>
+  <h4>Results and community</h4>
+  <a href="#board">Leaderboard and Top 10</a>
+  <a href="#progress">Track your progress</a>
+  <a href="#community">Your athletic community</a>
+  <h4>Events and shop</h4>
+  <a href="#events">Camps, combines and events</a>
+  <a href="#shop">Shop Superb Athletes</a>
+  <a href="#updates">Get updates</a>
+  <h4>Teams and help</h4>
+  <a href="#teams">Bring Superb Athletes to your team</a>
+  <a href="#faq">Questions (FAQ)</a>
+  <a href="#contact">Contact</a>
+  <a href="#start">How to get started</a>
+  <a href="#cta">Book a mini combine</a>
+</aside>
+<script>
+(function () {
+  var side = document.getElementById('home-side');
+  var tab = document.getElementById('home-side-tab');
+  var scrim = document.getElementById('home-side-scrim');
+  var wide = window.matchMedia('(min-width: 768px)');
+  // One part of the page at a time. "Top of the page" is the top group: the sign-up row and intro, the banner, the
+  // Leaderboard, Pricing and Kory sections, and the five difference cards. Every other entry shows its one section.
+  // The words of the parts not shown stay in the page (hidden on screen only).
+  var topStart = document.getElementById('top-start');
+  var headTop = document.getElementById('top');
+  var difference = document.getElementById('difference');
+  var topSections = ['board', 'programs', 'coach'].map(function (id) { return document.getElementById(id); });
+  var topGroup = [topStart, headTop].concat(topSections, [difference]);
+  var parts = topGroup.concat(Array.prototype.slice.call(document.querySelectorAll('main > section')));
+  function isPart(key) {
+    return key === 'top' || parts.some(function (el) { return el && el.id === key; });
+  }
+  function showOnly(key) {
+    var keep = key === 'top' ? topGroup : [document.getElementById(key)];
+    parts.forEach(function (el) { if (el) el.classList.toggle('home-hide', keep.indexOf(el) === -1); });
+    Array.prototype.forEach.call(side.querySelectorAll('a[href^="#"]'), function (a) {
+      a.classList.toggle('on', a.getAttribute('href') === '#' + key);
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function setOpen(open) {
+    side.classList.toggle('open', open);
+    tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('home-side-open', open && wide.matches);
+    scrim.classList.toggle('open', open && !wide.matches);
+  }
+  tab.addEventListener('click', function () { setOpen(!side.classList.contains('open')); });
+  scrim.addEventListener('click', function () { setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  // Any link to a part of this page (the bar, the top row, a button) shows that part, and the bar closes.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var key = a.getAttribute('href').slice(1);
+    if (!isPart(key)) return;
+    e.preventDefault();
+    showOnly(key);
+    try { history.replaceState(null, '', '#' + key); } catch (err) { /* some browsers refuse this on local files; the page still works */ }
+    setOpen(false);
+  });
+  window.addEventListener('hashchange', function () {
+    var key = location.hash.slice(1) || 'top';
+    if (isPart(key)) showOnly(key);
+  });
+  var start = location.hash.slice(1);
+  showOnly(start && isPart(start) ? start : 'top');
+  setOpen(wide.matches);
+  wide.addEventListener('change', function () { setOpen(wide.matches); });
 })();
 </script>
 </body>
