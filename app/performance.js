@@ -321,15 +321,20 @@
     }
 
     var latest = tests[tests.length - 1];
-    var latestPct = !!(latest.percentiles && Object.keys(latest.percentiles).length);
-    var scores = latestPct ? scoreFromPercentiles(latest.percentiles) : null;
+    // The newest value of each measure, from report.current (the database). A report without that block falls back to the newest test row.
+    var cur = report.current && report.current.values ? report.current : null;
+    var curVals = cur ? cur.values : (latest.values || {});
+    var curDates = cur ? (cur.dates || {}) : null;
+    var curPct = cur ? (cur.percentiles || {}) : (latest.percentiles || {});
+    var latestPct = !!Object.keys(curPct).length;
+    var scores = latestPct ? scoreFromPercentiles(curPct) : null;
 
     if (!compared) out.push('<p class="note">' + esc(reasonText(report.reason, isCoach)) + "</p>");
     if (smallGroup) {
       out.push('<p class="note">Not enough athletes yet. A measure needs at least ' + minGroup +
         " athletes in this gender and age group before it can be compared.</p>");
     }
-    if (compared && !smallGroup && !latestPct) {
+    if (compared && !smallGroup && !latestPct && (!cur || !Object.keys(cur.values || {}).length)) {
       out.push('<p class="note">The latest test (' + shortDate(latest.test_date) +
         ") is older than 12 months, so it is not compared. Add a newer test to see the graphs.</p>");
     }
@@ -360,14 +365,16 @@
     }
 
     var latestRows = METRICS.map(function (m) {
-      var v = latest.values ? latest.values[m.key] : null;
+      var v = curVals[m.key];
+      var taken = v == null ? DASH : shortDate(curDates && curDates[m.key] ? curDates[m.key] : latest.test_date);
       var pct;
-      if (v == null || !compared) pct = DASH;
-      else if (!latestPct) pct = smallGroup ? "Not enough athletes yet" : "Older than 12 months";
-      else if (latest.percentiles[m.key] == null) pct = "Not enough athletes yet";
-      else pct = ordinal(latest.percentiles[m.key]);
+      if (!compared) pct = DASH;
+      else if (v == null) pct = cur ? "No result in the last 12 months" : DASH;
+      else if (!latestPct) pct = smallGroup || cur ? "Not enough athletes yet" : "Older than 12 months";
+      else if (curPct[m.key] == null) pct = "Not enough athletes yet";
+      else pct = ordinal(curPct[m.key]);
       return "<tr><td>" + esc(m.label) + (m.key === "f40" ? " *" : "") + "</td><td>" +
-        esc(fmtValue(v, m)) + "</td><td>" + esc(pct) + "</td></tr>";
+        esc(fmtValue(v, m)) + "</td><td>" + esc(taken) + "</td><td>" + esc(pct) + "</td></tr>";
     }).join("");
 
     var allRows = tests.slice().reverse().map(function (t) {
@@ -379,8 +386,9 @@
       return "<tr>" + cells + "</tr>";
     }).join("");
 
-    out.push('<div class="perf-grid"><div class="perf-panel"><h3>Latest test: ' + shortDate(latest.test_date) + "</h3>" +
-      '<table class="perf-table"><tr><th>Measure</th><th>Result</th><th>Percentile</th></tr>' + latestRows + "</table>" +
+    out.push('<div class="perf-grid"><div class="perf-panel"><h3>' + (cur ? "Latest results" : "Latest test: " + shortDate(latest.test_date)) + "</h3>" +
+      (cur ? '<p class="perf-sub">Each measure shows its own newest result from the last 12 months, with the date it was taken.</p>' : "") +
+      '<table class="perf-table"><tr><th>Measure</th><th>Result</th><th>Taken</th><th>Percentile</th></tr>' + latestRows + "</table>" +
       '<p class="perf-sub">* The 40-yard time stands alone: it is not in a category or the overall.</p></div>');
     out.push('<div class="perf-panel"><h3>All tests</h3><div style="overflow-x:auto"><table class="perf-table"><tr><th>Date</th><th>Overall</th>' +
       METRICS.map(function (m) { return "<th>" + esc(m.label) + "</th>"; }).join("") + "</tr>" + allRows + "</table></div></div></div>");

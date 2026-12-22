@@ -2692,10 +2692,13 @@
     if (!window.SBPerformance || !$("pv-fields") || !$("pv-filled")) return;
     var tests = (report.tests || []).slice().sort(function (a, b) { return String(a.test_date).localeCompare(String(b.test_date)); });
     var latest = tests.length ? tests[tests.length - 1] : null;
+    // The newest value of each measure (report.current). A report without that block uses the newest test row.
+    var cur = report.current && report.current.values ? report.current : null;
+    var values = cur ? cur.values : (latest && latest.values ? latest.values : {});
     SBPerformance.METRICS.forEach(function (m) {
       var el = $("pv-" + m.key);
       if (!el) return;
-      var v = latest && latest.values ? latest.values[m.key] : null;
+      var v = values[m.key];
       el.value = v == null ? "" : String(Number(v));
     });
     var gender = report.gender === "M" || report.gender === "F" ? report.gender : "";
@@ -2703,9 +2706,16 @@
     var ageSel = $("pv-age"), age = "";
     for (var i = 0; i < ageSel.options.length; i++) if (ageCode && ageSel.options[i].value === ageCode) age = ageCode;
     ageSel.value = age;
-    var note = latest
-      ? "Filled in from this athlete's latest test (" + new Date(latest.test_date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + "). Change any number to try a what-if. Nothing is saved here."
-      : "This athlete has no tests yet. Type numbers to try a what-if. Nothing is saved here.";
+    var note;
+    if (cur) {
+      note = Object.keys(cur.values).length
+        ? "Filled in from this athlete's newest result for each measure (last 12 months). Change any number to try a what-if. Nothing is saved here."
+        : "This athlete has no results in the last 12 months. Type numbers to try a what-if. Nothing is saved here.";
+    } else if (latest) {
+      note = "Filled in from this athlete's latest test (" + new Date(latest.test_date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + "). Change any number to try a what-if. Nothing is saved here.";
+    } else {
+      note = "This athlete has no tests yet. Type numbers to try a what-if. Nothing is saved here.";
+    }
     if (!gender) note += " Gender is not set for this athlete, so choose one above.";
     if (!age) note += " Choose the age code above to see percentiles.";
     $("pv-filled").textContent = note;
