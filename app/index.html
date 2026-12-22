@@ -850,7 +850,7 @@
     </div>
     <div class="card" data-apptab="athletes" id="tiers-card">
       <h2>Athlete tiers</h2>
-      <p class="note">Coaches and admins only. Each athlete with a result in the last 12 months is placed in the first tier where their area is in the bottom third of their gender and age group: 1 Max velocity, 2 Acceleration, 3 Power, 4 Change of direction. Only athletes whose families have agreed to comparison are placed, and a group needs at least 5 other athletes before a tier is given.</p>
+      <p class="note">Coaches and admins only. Each athlete with a result in the last 12 months is compared with the other athletes of the same gender and age group. An area is low when the athlete is in the bottom third (exactly one third counts). The weakest low area decides the tier: 1 Max velocity, 2 Acceleration, 3 Power, 4 Change of direction. An athlete who is not low in any area is in Tier 5. A test needs at least one other athlete with a result for it.</p>
       <button class="btn" id="btn-tiers">Work out tiers</button>
       <p class="msg" id="tiers-msg"></p>
       <div id="tiers-out"></div>
@@ -1188,6 +1188,9 @@
   // Add a new entry at the TOP each time something coaches should know about is added, with the next number in v.
   // tab = the admin tab the item is on, target = the id of its card. "Show me" takes the coach there.
   var COACH_NEWS = [
+    { v: 3, when: "December 2026", items: [
+      { icon: "🎯", title: "Athlete tiers: new rules", text: "Every athlete with results is placed. The weakest low area decides the tier. Athletes who are not low in any area are in Tier 5. Teen athletes no longer need parent approval.", tab: "athletes", target: "tiers-card" }
+    ] },
     { v: 2, when: "December 2026", items: [
       { icon: "🎯", title: "Athlete tiers", text: "Each athlete with results is placed in a tier: 1 Max velocity, 2 Acceleration, 3 Power or 4 Change of direction. Coaches and admins only.", tab: "athletes", target: "tiers-card" }
     ] },
@@ -1244,9 +1247,11 @@
     { tier: 3, key: "power", label: "Power", tests: [["broad", true], ["vert", true]] },
     { tier: 4, key: "change_of_direction", label: "Change of direction", tests: [["ldrill", false], ["shuttle", false]] }
   ];
-  var TIER_TEEN_GROUPS = ["14U", "16U", "18U", "Adult"];
-  var TIER_MIN_PEERS = 5;
+  // Bottom third: an area at or under the cutoff counts as low. TIER_EPS is a tiny allowance for rounding,
+  // so exactly one third still counts as low.
+  var TIER_MIN_PEERS = 1;
   var TIER_CUTOFF = 100 / 3;
+  var TIER_EPS = 1e-9;
   function computeTiers(athletes, results, now) {
     var from = new Date(now.getTime());
     from.setFullYear(from.getFullYear() - 1);
@@ -1264,11 +1269,10 @@
         });
       });
     });
-    var placed = { 1: [], 2: [], 3: [], 4: [] }, noTier = [], notEnough = [], waitingApproval = [], noGender = [], notConsenting = 0, eligible = [];
+    var placed = { 1: [], 2: [], 3: [], 4: [], 5: [] }, notEnough = [], noGender = [], eligible = [];
+    // Every athlete is compared: the family's comparison setting and the age group's approval do not matter.
     (athletes || []).forEach(function (a) {
       var row = { id: a.id, name: (a.first_name || "") + " " + (a.last_initial || ""), group: a.age_group || "", gender: a.gender || "", scores: {} };
-      if (a.compare_ok !== true) { notConsenting++; return; }
-      if (TIER_TEEN_GROUPS.indexOf(a.age_group) >= 0 && !a.parent_approved_at) { waitingApproval.push(row); return; }
       if (!a.gender) { noGender.push(row); return; }
       if (!a.age_group) { notEnough.push(row); return; }
       eligible.push(row);
@@ -1296,15 +1300,21 @@
       return parts.length ? parts.reduce(function (s, p) { return s + p; }, 0) / parts.length : null;
     }
     eligible.forEach(function (me) {
-      var any = false, tier = null;
-      TIER_AREAS.forEach(function (area) { me.scores[area.key] = areaScore(me, area); if (me.scores[area.key] != null) any = true; });
-      if (!any) { notEnough.push(me); return; }
+      var any = false, low = [];
       TIER_AREAS.forEach(function (area) {
-        if (tier == null && me.scores[area.key] != null && me.scores[area.key] < TIER_CUTOFF) tier = area.tier;
+        var s = areaScore(me, area);
+        me.scores[area.key] = s;
+        if (s != null) any = true;
+        if (s != null && s <= TIER_CUTOFF + TIER_EPS) low.push({ area: area, score: s });
       });
-      if (tier == null) noTier.push(me); else placed[tier].push(me);
+      if (!any) { notEnough.push(me); return; }
+      if (!low.length) { placed[5].push(me); return; }
+      // The weakest low area (lowest score) decides. A tie goes to the earlier area in Kory's order.
+      var worst = low[0];
+      low.forEach(function (x) { if (x.score < worst.score - TIER_EPS) worst = x; });
+      placed[worst.area.tier].push(me);
     });
-    return { tiers: placed, noTier: noTier, notEnough: notEnough, waitingApproval: waitingApproval, noGender: noGender, notConsenting: notConsenting };
+    return { tiers: placed, notEnough: notEnough, noGender: noGender };
   }
   // TIERS-END
   function tierOrdinal(p) {
@@ -1325,26 +1335,24 @@
       html += "<h3 style='margin:14px 0 4px'>Tier " + area.tier + ": " + esc(area.label) + " (" + rows.length + ")</h3>" +
         (rows.length ? tierTable(rows) : "<p class='note'>No athletes in this tier.</p>");
     });
-    html += "<h3 style='margin:14px 0 4px'>No tier: not in the bottom third of any area (" + out.noTier.length + ")</h3>" +
-      (out.noTier.length ? tierTable(out.noTier) : "<p class='note'>No athletes here.</p>");
+    html += "<h3 style='margin:14px 0 4px'>Tier 5: Not low in any area (" + out.tiers[5].length + ")</h3>" +
+      (out.tiers[5].length ? tierTable(out.tiers[5]) : "<p class='note'>No athletes here.</p>");
     html += "<h3 style='margin:14px 0 4px'>Not enough data yet (" + out.notEnough.length + ")</h3>" +
       (out.notEnough.length ? tierTable(out.notEnough) : "<p class='note'>No athletes here.</p>");
-    html += "<h3 style='margin:14px 0 4px'>Waiting</h3>" +
-      "<p class='note'>Teen athletes waiting for a parent's approval (" + out.waitingApproval.length + ")</p>" + (out.waitingApproval.length ? tierTable(out.waitingApproval) : "") +
-      "<p class='note'>Gender not set yet, so they can't be compared (" + out.noGender.length + ")</p>" + (out.noGender.length ? tierTable(out.noGender) : "") +
-      "<p class='note'>Families who have not agreed to comparison, not placed (" + out.notConsenting + ")</p>";
+    html += "<h3 style='margin:14px 0 4px'>Not placed</h3>" +
+      "<p class='note'>Gender not set yet, so they can't be compared (" + out.noGender.length + ")</p>" + (out.noGender.length ? tierTable(out.noGender) : "");
     $("tiers-out").innerHTML = html;
   }
   async function loadTiers() {
     $("btn-tiers").disabled = true;
     setMsg("tiers-msg", "Working out tiers...", true);
-    var a = await sb.from("athletes").select("id, first_name, last_initial, age_group, gender, compare_ok, parent_approved_at");
+    var a = await sb.from("athletes").select("id, first_name, last_initial, age_group, gender");
     var t = a.error ? { error: null, data: [] } : await sb.from("test_results").select("athlete_id, test_date, top_speed_mph, split10, split15, split20, split30, broad, vert, ldrill, shuttle");
     $("btn-tiers").disabled = false;
     if (a.error || t.error) { setMsg("tiers-msg", (a.error || t.error).message, false); return; }
     var out = computeTiers(a.data || [], t.data || [], new Date());
     renderTiers(out);
-    var placedCount = out.tiers[1].length + out.tiers[2].length + out.tiers[3].length + out.tiers[4].length;
+    var placedCount = out.tiers[1].length + out.tiers[2].length + out.tiers[3].length + out.tiers[4].length + out.tiers[5].length;
     setMsg("tiers-msg", "Done: " + placedCount + " athlete(s) in a tier.", true);
   }
   $("btn-tiers").addEventListener("click", loadTiers);
