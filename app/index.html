@@ -184,6 +184,50 @@
   [style*="background:#e3e7ee"] { background:#1B3A5C !important; }
   [style*="color:#555"] { color:#A5ACAF !important; }
   [style*="border:1px solid #e3e7ee"] { border-color:#1B3A5C !important; }
+  /* Performance graphs (app/performance.js). Same dark palette as the cards above. */
+  .perf-report { color:#FFFFFF; margin-top:6px; }
+  .perf-report h3 { color:#FFFFFF; font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:.5px; margin:0 0 6px; font-size:17px; }
+  .perf-sub { color:#A5ACAF; font-size:13px; margin:4px 0 0; }
+  .perf-panel { background:#002244; border:1px solid #1B3A5C; border-radius:12px; padding:14px; margin-top:12px; min-width:0; }
+  .perf-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .perf-split { display:grid; grid-template-columns:200px 1fr; gap:12px; margin-top:12px; }
+  .perf-split > .perf-panel { margin-top:0; }
+  .perf-ring { width:170px; height:170px; display:block; margin:0 auto; }
+  .perf-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .perf-tile { background:#001A33; border:1px solid #1B3A5C; border-radius:10px; padding:10px; }
+  .perf-tile-label { font-size:11px; font-weight:bold; letter-spacing:.06em; text-transform:uppercase; color:#A5ACAF; }
+  .perf-tile-value { font-size:24px; font-weight:bold; color:#FFFFFF; margin:6px 0 8px; font-family:Rajdhani, Arial, sans-serif; }
+  .perf-bar { height:6px; background:#1B3A5C; border-radius:4px; overflow:hidden; }
+  .perf-bar span { display:block; height:100%; background:#69BE28; }
+  .perf-ring-track { fill:none; stroke:#1B3A5C; stroke-width:12; }
+  .perf-ring-value { fill:none; stroke:#69BE28; stroke-width:12; stroke-linecap:round; }
+  .perf-ring-num { fill:#FFFFFF; font-size:34px; font-weight:bold; font-family:Rajdhani, Arial, sans-serif; }
+  .perf-ring-sub { fill:#A5ACAF; font-size:11px; font-weight:bold; letter-spacing:.12em; }
+  .perf-radar, .perf-polar, .perf-line-chart { width:100%; height:auto; display:block; }
+  .perf-radar-ring { fill:none; stroke:#1B3A5C; }
+  .perf-radar-axis { stroke:#1B3A5C; }
+  .perf-radar-area { fill:rgba(105,190,40,.3); stroke:#69BE28; stroke-width:2.5; }
+  .perf-radar-dot { fill:#69BE28; stroke:#002244; stroke-width:2; }
+  .perf-radar-label { fill:#FFFFFF; font-size:14px; font-weight:bold; }
+  .perf-radar-scale { fill:#A5ACAF; font-size:10px; }
+  .perf-polar-ring { fill:none; stroke:#1B3A5C; stroke-dasharray:4 6; }
+  .perf-polar-divider { stroke:#1B3A5C; }
+  .perf-polar-sector { fill:#69BE28; fill-opacity:.92; stroke:#002244; stroke-width:3; }
+  .perf-polar-empty { fill:none; stroke:#A5ACAF; stroke-dasharray:6 6; }
+  .perf-polar-label { fill:#FFFFFF; font-size:14px; font-weight:bold; }
+  .perf-polar-value { fill:#69BE28; font-size:28px; font-weight:bold; font-family:Rajdhani, Arial, sans-serif; }
+  .perf-polar-center { fill:#002244; stroke:#69BE28; stroke-width:2; }
+  .perf-polar-center-num { fill:#FFFFFF; font-size:30px; font-weight:bold; font-family:Rajdhani, Arial, sans-serif; }
+  .perf-polar-center-sub { fill:#A5ACAF; font-size:10px; font-weight:bold; letter-spacing:.14em; }
+  .perf-grid-line { stroke:#1B3A5C; stroke-dasharray:3 6; }
+  .perf-axis { fill:#A5ACAF; font-size:14px; }
+  .perf-line-path { fill:none; stroke:#69BE28; stroke-width:3; }
+  .perf-line-dot { fill:#69BE28; stroke:#002244; stroke-width:2; }
+  .perf-dot-label { fill:#FFFFFF; font-size:14px; font-weight:bold; }
+  .perf-table { width:100%; border-collapse:collapse; font-size:14px; }
+  .perf-table th, .perf-table td { text-align:left; padding:6px; border-bottom:1px solid #1B3A5C; }
+  .perf-table th { color:#A5ACAF; font-size:11px; }
+  @media (max-width:700px) { .perf-grid, .perf-split { grid-template-columns:1fr; } .perf-tiles { grid-template-columns:1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -457,6 +501,14 @@
         <button class="btn alt" id="btn-result-card">Make result card (latest test)</button>
         <button class="btn alt" id="btn-recruit-report">Recruiting report</button>
         <p class="msg" id="res-msg"></p>
+        <h3 style="margin:22px 0 6px;">Performance graphs</h3>
+        <p class="note">Each test is compared with athletes of the same gender and age group, in any town, whose families turned on comparison. Only your own athletes are shown here.</p>
+        <div class="row" style="margin-top:10px;">
+          <div><label for="perf-gender">Gender (for comparisons)</label><select id="perf-gender"><option value="">Not set</option><option value="M">Male</option><option value="F">Female</option></select>
+          <button class="btn alt" id="perf-gender-save">Save gender</button></div>
+        </div>
+        <p class="msg" id="perf-msg"></p>
+        <div id="perf-box"></div>
       </div>
       <div class="card">
         <h2>Performance passport</h2>
@@ -856,6 +908,17 @@
       <button class="btn" id="btn-assign">Assign</button>
       <div style="overflow-x:auto"><table id="admin-assignments"></table></div>
     </div>
+    <div class="card" data-apptab="athletes" id="perf-admin-card">
+      <h2>Athlete graphs (coaches)</h2>
+      <p class="note">The same graphs families see, for any athlete. Comparison counts only where the family has turned it on. Gender is needed for comparisons.</p>
+      <div class="row" style="margin-top:10px;">
+        <div><label>Athlete</label><select id="pa-athlete"></select></div>
+        <div><label>Gender (for comparisons)</label><select id="pa-gender"><option value="">Not set</option><option value="M">Male</option><option value="F">Female</option></select></div>
+      </div>
+      <button class="btn alt" id="pa-gender-save">Save gender</button>
+      <p class="msg" id="pa-msg"></p>
+      <div id="pa-report" style="margin-top:12px;"></div>
+    </div>
     <div class="card" data-apptab="athletes" id="tiers-card">
       <h2>Athlete tiers</h2>
       <p class="note">Coaches and admins only. Each athlete with a result in the last 12 months is compared with the other athletes of the same gender and age group. An area is low when the athlete is in the bottom third (exactly one third counts). The weakest low area decides the tier: 1 Max velocity, 2 Acceleration, 3 Power, 4 Change of direction. An athlete who is not low in any area is in Tier 5. A test needs at least one other athlete with a result for it.</p>
@@ -1133,6 +1196,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="ovr-import.js"></script>
 <script src="schedule-admin.js"></script>
+<script src="performance.js"></script>
 <script>
 (function () {
   var SUPABASE_URL = "https://sxriqdjqlukvcvhkekzh.supabase.co";
@@ -2063,6 +2127,7 @@
     loadAdminMessages();
     loadThread();
     loadTeenApprovalsAdmin();
+    loadPerformanceAdmin();
     var firstErr = s.error || w.error || a.error || as.error || m.error;
     if (firstErr) { adminMsg("Could not load: " + firstErr.message, false); return; }
 
@@ -2481,7 +2546,7 @@
 
   async function loadStanding(athleteId) {
     var box = $("res-standing");
-    var a = await sb.from("athletes").select("first_name, compare_ok, is_self, parent_approved_at").eq("id", athleteId).maybeSingle();
+    var a = await sb.from("athletes").select("first_name, compare_ok, is_self, parent_approved_at, gender").eq("id", athleteId).maybeSingle();
     if (a.error || !a.data) { box.innerHTML = ""; return; }
     var name = esc(a.data.first_name);
     var head = "<h3 style='margin:0 0 6px;color:var(--navy)'>Where " + name + " stands</h3>";
@@ -2493,16 +2558,16 @@
       box.innerHTML = head + "<p class='note'>Comparison is off for " + name + ". Turn it on under My athletes to see where " + name + " stands. No names are shown.</p>";
       return;
     }
-    var r = await sb.rpc("child_standing", { p_athlete: athleteId });
+    if (!(a.data.gender === "M" || a.data.gender === "F")) { box.innerHTML = head + "<p class='note'>Choose Male or Female under Performance graphs below to compare " + name + " with athletes of the same gender. The graphs still show below.</p>"; return; } var r = await sb.rpc("child_standing", { p_athlete: athleteId });
     if (r.error) { box.innerHTML = head + "<p class='note'>Could not load the comparison: " + esc(r.error.message) + "</p>"; return; }
     var rows = r.data || [];
     if (!rows.length) { box.innerHTML = head + "<p class='note'>No results in the last 12 months yet.</p>"; return; }
-    var html = head + "<p class='note'>Compared with every athlete in the same age group, in any town, whose family turned on comparison. No other athlete's name or numbers are shown. For times, the top third is the fastest third.</p>";
+    var html = head + "<p class='note'>Compared with athletes of the same gender and age group, in any town, whose families turned on comparison. It uses the newest test in the last 12 months. No other athlete's name or numbers are shown. For times, the top third is the fastest third.</p>";
     html += "<div style='overflow-x:auto'><table><tr><th>Test</th><th>Latest</th><th>Where " + name + " stands</th><th>All-star standard</th><th>To reach it</th></tr>";
     var focus = [];
     rows.forEach(function (x) {
       var label = STANDING_NAME[x.measure] || x.measure;
-      var where = x.band ? STANDING_BAND[x.band] + " (of " + x.group_size + " athletes)" : "Not enough athletes yet (needs 5 in the age group)";
+      var where = x.band ? STANDING_BAND[x.band] + " (of " + x.group_size + " athletes)" : "Not enough athletes yet (needs 10 in the same gender and age group)";
       var star = (x.all_star_target === null || x.all_star_target === undefined) ? "Not set yet" : standingValue(x.measure, x.all_star_target);
       if (x.band === "bottom") focus.push(label);
       html += "<tr><td>" + esc(label) + "</td><td>" + esc(standingValue(x.measure, x.my_value)) + " (" + esc(x.my_test_date) + ")</td><td>" + esc(where) + "</td><td>" + esc(star) + "</td><td>" + esc(standingToGo(x) || "-") + "</td></tr>";
@@ -2512,9 +2577,63 @@
     box.innerHTML = html;
   }
 
+  // ----- Performance graphs (app/performance.js) -----
+  // performance_report returns only the family's own athletes (or any athlete, for a coach).
+  // The percentiles are worked out in the database; the page only draws them.
+  var perfAthleteId = null;
+  function setPerfMsg(id, text, good) {
+    var m = $(id);
+    m.textContent = text || "";
+    m.className = "msg" + (good === true ? " good" : good === false ? " bad" : "");
+  }
+  function perfUnavailable(box) {
+    box.innerHTML = "<p class='note'>The graphs are not available right now. Refresh the page and try again.</p>";
+  }
+  async function loadPerformance(athleteId) {
+    var box = $("perf-box");
+    perfAthleteId = athleteId;
+    if (!window.SBPerformance) { perfUnavailable(box); return; }
+    box.innerHTML = "<p class='note'>Loading the graphs...</p>";
+    var r = await sb.rpc("performance_report", { p_athlete: athleteId });
+    if (perfAthleteId !== athleteId) return;
+    if (r.error) { perfUnavailable(box); console.warn("performance_report: " + r.error.message); return; }
+    $("perf-gender").value = r.data.gender || "";
+    SBPerformance.render(box, r.data, { role: "family" });
+  }
+  async function savePerfGender(athleteId, selectId, msgId, reload) {
+    setPerfMsg(msgId, "Saving...");
+    var u = await sb.from("athletes").update({ gender: $(selectId).value || null }).eq("id", athleteId);
+    if (u.error) { setPerfMsg(msgId, "Could not save: " + u.error.message, false); return; }
+    setPerfMsg(msgId, "Saved.", true);
+    reload(athleteId);
+  }
+  // Coach view: any athlete. Families see the same graphs under Progress and results.
+  async function loadPerformanceAdmin() {
+    var sel = $("pa-athlete");
+    if (!sel) return;
+    var a = await sb.from("athletes").select("id, first_name, last_initial, age_group").order("first_name");
+    if (a.error) { setPerfMsg("pa-msg", "Could not load athletes: " + a.error.message, false); return; }
+    var rows = a.data || [];
+    var keep = sel.value;
+    sel.innerHTML = rows.map(function (x) {
+      return "<option value='" + esc(x.id) + "'>" + esc((x.first_name || "") + " " + (x.last_initial || "")) + " (" + esc(x.age_group || "-") + ")</option>";
+    }).join("");
+    if (keep && rows.some(function (x) { return x.id === keep; })) sel.value = keep;
+    if (sel.value) loadCoachReport(sel.value);
+  }
+  async function loadCoachReport(athleteId) {
+    var box = $("pa-report");
+    if (!window.SBPerformance) { perfUnavailable(box); return; }
+    box.innerHTML = "<p class='note'>Loading the graphs...</p>";
+    var r = await sb.rpc("performance_report", { p_athlete: athleteId });
+    if ($("pa-athlete").value !== athleteId) return;
+    if (r.error) { perfUnavailable(box); console.warn("performance_report: " + r.error.message); return; }
+    $("pa-gender").value = r.data.gender || "";
+    SBPerformance.render(box, r.data, { role: "coach" });
+  }
   async function loadResults() {
     var id = $("res-athlete").value;
-    if (!id) { $("res-table").innerHTML = ""; $("res-pbs").textContent = ""; $("res-chart").innerHTML = ""; $("ach-box").innerHTML = ""; $("res-standing").innerHTML = ""; return; }
+    if (!id) { $("res-table").innerHTML = ""; $("res-pbs").textContent = ""; $("res-chart").innerHTML = ""; $("ach-box").innerHTML = ""; $("res-standing").innerHTML = ""; $("perf-box").innerHTML = ""; perfAthleteId = null; return; }
     var rows = await fetchResults(id);
     loadPassport(id, rows);
     dashAthlete = id; dashRows = rows;
@@ -2525,6 +2644,7 @@
     $("res-pbs").textContent = names.length ? "Personal bests: " + names.join(" · ") : "No results yet.";
     loadAchievements(id, rows);
     loadStanding(id);
+    loadPerformance(id);
 
     $("res-table").innerHTML = "<tr><th>Date</th><th>40-yd</th><th>Broad</th><th>Vert</th><th>L-drill</th><th>Shuttle</th></tr>" + rows.map(function (x) {
       var cell = function (k, dec) {
@@ -2676,6 +2796,14 @@
   });
 
   $("res-athlete").addEventListener("change", loadResults);
+  $("perf-gender-save").addEventListener("click", function () {
+    if (perfAthleteId) savePerfGender(perfAthleteId, "perf-gender", "perf-msg", loadPerformance);
+  });
+  $("pa-athlete").addEventListener("change", function () { loadCoachReport(this.value); });
+  $("pa-gender-save").addEventListener("click", function () {
+    var id = $("pa-athlete").value;
+    if (id) savePerfGender(id, "pa-gender", "pa-msg", loadCoachReport);
+  });
 
   $("btn-result-card").addEventListener("click", async function () {
     var id = $("res-athlete").value;
