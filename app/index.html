@@ -594,7 +594,7 @@
         <button class="btn alt" id="btn-recruit-report">Recruiting report</button>
         <p class="msg" id="res-msg"></p>
         <h3 style="margin:22px 0 6px;">Performance graphs</h3>
-        <p class="note">Each test is compared with athletes of the same gender and age group, in any town, whose families turned on comparison. Only your own athletes are shown here.</p>
+        <p class="note" id="res-scope-note">Each test is compared with athletes of the same gender and age group, in any town, whose families turned on comparison. Only your own athletes are shown here.</p>
         <div class="row" style="margin-top:10px;">
           <div><label for="perf-gender">Gender (for comparisons)</label><select id="perf-gender"><option value="">Not set</option><option value="M">Male</option><option value="F">Female</option></select>
           <button class="btn alt" id="perf-gender-save">Save gender</button></div>
@@ -744,6 +744,7 @@
       <div class="side-group">
         <h4>Athletes and testing</h4>
         <button class="side-link" data-sec="Athlete graphs (coaches)"><span class="nm">Athlete graphs (coaches)</span></button>
+        <button class="side-link" data-sec="Progress and results"><span class="nm">Progress and results (all athletes)</span></button>
         <button class="side-link" data-sec="Enter a test (preview)"><span class="nm">Enter a test (preview)</span></button>
         <button class="side-link" data-sec="Athlete tiers"><span class="nm">Athlete tiers</span></button>
         <button class="side-link" data-sec="Manual speed times"><span class="nm">Manual speed times</span></button>
@@ -2696,12 +2697,42 @@
   var LOWER_BETTER = { f40: true, split10: true, split20: true, split30: true, ldrill: true, shuttle: true };
   var METRICS = [["f40", "40-yd"], ["split10", "10-yd"], ["split20", "20-yd"], ["split30", "30-yd"], ["broad", "Broad (in)"], ["vert", "Vertical (in)"], ["ldrill", "L-drill"], ["shuttle", "Shuttle"]];
 
+  // The Progress and results card is written once, on the family page. A coach or admin login moves that same card
+  // onto the admin page, and a family login moves it back, so its element IDs and handlers stay the same.
+  var resultsCardHome = null;
+  function placeResultsCard(forCoach) {
+    var card = $("res-athlete").closest(".card");
+    if (!card) return;
+    if (!resultsCardHome) resultsCardHome = { parent: card.parentNode, next: card.nextElementSibling };
+    var target = forCoach ? $("page-admin").querySelector(".side-main") : resultsCardHome.parent;
+    if (target && card.parentNode !== target) {
+      var next = resultsCardHome.next;
+      var before = !forCoach && next && next.parentNode === resultsCardHome.parent ? next : null;
+      card.classList.add("sec-off");
+      target.insertBefore(card, before);
+    }
+    sideRefresh(SIDE_MENUS[0]);
+    sideRefresh(SIDE_MENUS[1]);
+  }
+  // True when the signed-in login is a coach or admin. Those logins see every athlete here, not only their own.
+  var resultsCoachView = false;
+  // Opening the admin card again reloads the athlete list, so a newly added athlete shows up without a page reload.
+  $("admin-side").querySelector('[data-sec="Progress and results"]').addEventListener("click", function () {
+    if (resultsCoachView) loadResultsCard();
+  });
   async function loadResultsCard() {
     var sess = (await sb.auth.getSession()).data.session;
     if (!sess) return;
-    var a = await sb.from("athletes").select("id, first_name, last_initial").eq("parent_id", sess.user.id).order("created_at");
+    resultsCoachView = await isAdmin();
+    placeResultsCard(resultsCoachView);
+    var q = sb.from("athletes").select("id, first_name, last_initial");
+    var a = resultsCoachView ? await q.order("first_name") : await q.eq("parent_id", sess.user.id).order("created_at");
     var sel = $("res-athlete");
+    var keep = sel.value;
     sel.innerHTML = (a.data || []).map(function (x) { return "<option value='" + esc(x.id) + "'>" + esc(x.first_name) + " " + esc(x.last_initial || "") + "</option>"; }).join("");
+    if (keep && Array.prototype.some.call(sel.options, function (o) { return o.value === keep; })) sel.value = keep; // keep the athlete that was open
+    $("res-scope-note").textContent = "Each test is compared with athletes of the same gender and age group, in any town, whose families turned on comparison. " +
+      (resultsCoachView ? "As a coach or admin, you see every athlete here." : "Only your own athletes are shown here.");
     loadResults();
   }
 
@@ -2795,6 +2826,10 @@
 
   async function loadStanding(athleteId) {
     var box = $("res-standing");
+    if (resultsCoachView) {
+      box.innerHTML = "<p class='note'>Where an athlete stands is shown only on the family's own login. Coaches and admins see the percentile graphs below.</p>";
+      return;
+    }
     var a = await sb.from("athletes").select("first_name, compare_ok, is_self, parent_approved_at, gender").eq("id", athleteId).maybeSingle();
     if (a.error || !a.data) { box.innerHTML = ""; return; }
     var name = esc(a.data.first_name);
@@ -2847,7 +2882,7 @@
     if (perfAthleteId !== athleteId) return;
     if (r.error) { perfUnavailable(box); console.warn("performance_report: " + r.error.message); return; }
     $("perf-gender").value = r.data.gender || "";
-    SBPerformance.render(box, r.data, { role: "family" });
+    SBPerformance.render(box, r.data, { role: resultsCoachView ? "coach" : "family" });
   }
   async function savePerfGender(athleteId, selectId, msgId, reload) {
     setPerfMsg(msgId, "Saving...");
@@ -4687,10 +4722,11 @@
       "<h3 style='margin:12px 0 6px;color:var(--navy)'>Video history</h3>" + videos;
 
     $("pp-share").checked = !!a.passport_shared;
+    $("pp-share").disabled = resultsCoachView;
     showPassportLink(a);
   }
   function showPassportLink(a) {
-    if (!a || !a.passport_shared) { $("pp-link").textContent = "Sharing is off. Turn it on to get a link you can send to a coach."; return; }
+    if (!a || !a.passport_shared) { $("pp-link").textContent = "Sharing is off. " + (resultsCoachView ? "Only the family can turn it on." : "Turn it on to get a link you can send to a coach."); return; }
     var link = new URL("../passport/?t=" + a.passport_token, location.href).href;
     $("pp-link").innerHTML = "Share link: <a href='" + esc(link) + "' target='_blank' rel='noopener'>" + esc(link) + "</a><br><span class='note'>Anyone with this link can see the passport. Turn sharing off to stop it.</span>";
   }
@@ -4701,6 +4737,7 @@
   });
   $("pp-share").addEventListener("change", async function () {
     if (!ppAthleteId) return;
+    if (resultsCoachView) { $("pp-share").checked = !$("pp-share").checked; setMsg("pp-msg", "Only the family can turn the passport link on or off.", false); return; }
     var on = $("pp-share").checked;
     var r = await sb.from("athletes").update({ passport_shared: on }).eq("id", ppAthleteId).select("*").single();
     if (r.error) { setMsg("pp-msg", r.error.message, false); $("pp-share").checked = !on; return; }
