@@ -357,7 +357,7 @@
     </div>
     <div class="card" id="perf-board-card">
       <h2>Performance leaderboard (percentiles)</h2>
-      <p class="note">Only athletes whose families have turned on the leaderboard and comparison appear here. Each athlete counts once, with the newest result from the last 12 months. Scores are percentiles against athletes of the same gender and age group (at least 10 athletes), rounded to the nearest 5. Names show first name and last initial only.</p>
+      <p class="note">Only athletes whose families have turned on the leaderboard and comparison appear here. Each athlete counts once, with the newest result from the last 12 months. Scores are percentiles against athletes of the same gender and age group (at least 2 athletes), rounded to the nearest 5. Names show first name and last initial only.</p>
       <div class="row">
         <div><label for="pb-gender">Gender</label>
           <select id="pb-gender"><option value="all">All</option><option value="M">Male</option><option value="F">Female</option></select></div>
@@ -2816,7 +2816,7 @@
     var focus = [];
     rows.forEach(function (x) {
       var label = STANDING_NAME[x.measure] || x.measure;
-      var where = x.band ? STANDING_BAND[x.band] + " (of " + x.group_size + " athletes)" : "Not enough athletes yet (needs 10 in the same gender and age group)";
+      var where = x.band ? STANDING_BAND[x.band] + " (of " + x.group_size + " athletes)" : (x.group_size === 1 ? "Only one athlete in this gender and age group so far, so there is nothing to compare with yet" : "Not enough athletes yet (needs 2 in the same gender and age group)");
       var star = (x.all_star_target === null || x.all_star_target === undefined) ? "Not set yet" : standingValue(x.measure, x.all_star_target);
       if (x.band === "bottom") focus.push(label);
       html += "<tr><td>" + esc(label) + "</td><td>" + esc(standingValue(x.measure, x.my_value)) + " (" + esc(x.my_test_date) + ")</td><td>" + esc(where) + "</td><td>" + esc(star) + "</td><td>" + esc(standingToGo(x) || "-") + "</td></tr>";
@@ -2950,6 +2950,11 @@
   }
   // Called by the OVR file import after it saves results (app/ovr-import.js): the coach graphs show the new numbers.
   window.sbResultsSaved = function () { if ($("pg-athlete") && $("pg-athlete").value) loadCoachReport($("pg-athlete").value); };
+  // The three sections (Overall, Categories, Measures) always show. Only the note at the bottom changes:
+  // why no percentile can be shown yet, or the database's answer.
+  function drawPreview(values, response, hint) {
+    $("pv-box").innerHTML = "<div class='perf-report'>" + SBPerformance.previewHTML(values, response, hint) + "</div>";
+  }
   function runPreview() {
     var box = $("pv-box");
     if (!window.SBPerformance || !box) return;
@@ -2959,18 +2964,18 @@
       var raw = $("pv-" + m.key).value;
       if (raw !== "" && isFinite(Number(raw))) values[m.key] = Number(raw);
     });
-    if (!gender || !age) { box.innerHTML = "<p class='note'>Choose a gender and an age code to see percentiles.</p>"; return; }
-    if (!Object.keys(values).length) { box.innerHTML = "<p class='note'>Type at least one result to see its percentile.</p>"; return; }
+    if (!gender || !age) { drawPreview(values, null, "Choose a gender and an age code to see percentiles."); return; }
+    if (!Object.keys(values).length) { drawPreview(values, null, "Type at least one result to see its percentile."); return; }
     var seq = ++pvSeq;
-    box.innerHTML = "<p class='note'>Working it out...</p>";
+    drawPreview(values, null, "Working it out...");
     sb.rpc("performance_preview", { p_gender: gender, p_age_group: age, p_values: values }).then(function (r) {
       if (seq !== pvSeq) return;
       if (r.error) {
-        box.innerHTML = "<p class='note'>The preview is not available right now. Refresh the page and try again.</p>";
+        drawPreview(values, null, "The preview is not available right now. Refresh the page and try again.");
         console.warn("performance_preview: " + r.error.message);
         return;
       }
-      box.innerHTML = "<div class='perf-report'>" + SBPerformance.previewHTML(values, r.data) + "</div>";
+      drawPreview(values, r.data);
     });
   }
   function schedulePreview() {
@@ -2992,6 +2997,7 @@
     $("pv-gender").addEventListener("change", runPreview);
     $("pv-age").addEventListener("change", runPreview);
     $("pv-fields").addEventListener("input", schedulePreview);
+    runPreview();
   })();
   async function loadResults() {
     var id = $("res-athlete").value;

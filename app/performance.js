@@ -295,7 +295,7 @@
     var html = '<h3>Performance graphs</h3><p class="perf-sub">' + esc(gender) + " " + DOT + " " + esc(group) + "</p>";
     if (report.comparison_on) {
       html += '<p class="perf-sub">Compared with ' + Number(report.group_size || 0) +
-        " athletes in the same gender and age group, in any town. Only results from the last 12 months are compared. Percentiles are rounded to the nearest 5.</p>";
+        (report.group_size === 1 ? " athlete" : " athletes") + " in the same gender and age group, in any town. Only results from the last 12 months are compared. Percentiles are rounded to the nearest 5.</p>";
     }
     return '<div class="perf-head">' + html + "</div>";
   }
@@ -307,8 +307,9 @@
     if (!report) { el.innerHTML = ""; return; }
     var isCoach = !!(options && options.role === "coach");
     var compared = !!report.comparison_on;
-    var minGroup = report.min_group || 10;
+    var minGroup = report.min_group || 2;
     var smallGroup = compared && report.group_size != null && report.group_size < minGroup;
+    var few = fewText(report.group_size);
     var tests = (report.tests || []).slice().sort(function (a, b) {
       return String(a.test_date).localeCompare(String(b.test_date));
     });
@@ -331,8 +332,9 @@
 
     if (!compared) out.push('<p class="note">' + esc(reasonText(report.reason, isCoach)) + "</p>");
     if (smallGroup) {
-      out.push('<p class="note">Not enough athletes yet. A measure needs at least ' + minGroup +
-        " athletes in this gender and age group before it can be compared.</p>");
+      out.push('<p class="note">' + (report.group_size === 1
+        ? "Only one athlete in this gender and age group so far. A percentile needs at least " + minGroup + " athletes to compare with."
+        : "Not enough athletes yet. A measure needs at least " + minGroup + " athletes in this gender and age group before it can be compared.") + "</p>");
     }
     if (compared && !smallGroup && !latestPct && (!cur || !Object.keys(cur.values || {}).length)) {
       out.push('<p class="note">The latest test (' + shortDate(latest.test_date) +
@@ -370,8 +372,8 @@
       var pct;
       if (!compared) pct = DASH;
       else if (v == null) pct = cur ? "No result in the last 12 months" : DASH;
-      else if (!latestPct) pct = smallGroup || cur ? "Not enough athletes yet" : "Older than 12 months";
-      else if (curPct[m.key] == null) pct = "Not enough athletes yet";
+      else if (!latestPct) pct = smallGroup || cur ? few : "Older than 12 months";
+      else if (curPct[m.key] == null) pct = few;
       else pct = ordinal(curPct[m.key]);
       return "<tr><td>" + esc(m.label) + (m.key === "f40" ? " *" : "") + "</td><td>" +
         esc(fmtValue(v, m)) + "</td><td>" + esc(taken) + "</td><td>" + esc(pct) + "</td></tr>";
@@ -432,7 +434,7 @@
   function boardHTML(rows, rankKey) {
     var list = boardRows(rows, rankKey);
     if (!list.length) {
-      return '<p class="perf-sub">Nobody to show for these choices yet. An athlete appears here when the family has turned on the leaderboard and comparison, and the group has at least 10 athletes.</p>';
+      return '<p class="perf-sub">Nobody to show for these choices yet. An athlete appears here when the family has turned on the leaderboard and comparison, and the group has at least 2 athletes.</p>';
     }
     var rankName = rankKey === "overall" ? "Overall" : metricByKey(rankKey).label;
     var head = "<tr><th>#</th><th>Athlete</th><th>Gender " + DOT + " group</th><th>Latest test</th><th>" + esc(rankName) + "</th>" +
@@ -449,22 +451,30 @@
       '<div style="overflow-x:auto"><table class="perf-table">' + head + body + "</table></div>";
   }
 
+  // Wording for a group too small to show a percentile. One athlete is shown as "one athlete so far".
+  function fewText(size) {
+    return size === 1 ? "One athlete so far" : "Not enough athletes yet";
+  }
+
   // The coach's preview: the typed numbers and the database's percentiles for them. Nothing is saved here.
-  // values: the numbers typed in, keyed by measure. response: what performance_preview returned.
-  function previewHTML(values, response) {
+  // values: the numbers typed in, keyed by measure. response: what performance_preview returned, or null.
+  // hint (optional): why there are no percentiles yet. It replaces the note at the bottom; the three sections still draw.
+  function previewHTML(values, response, hint) {
     var vals = values || {};
-    var minGroup = (response && response.min_group) || 10;
+    var minGroup = (response && response.min_group) || 2;
     var size = response && response.group_size != null ? Number(response.group_size) : null;
     var scores = scoreFromPercentiles(response && response.percentiles);
     var rows = METRICS.map(function (m) {
       var typed = vals[m.key];
       var p = scores.metrics[m.key];
-      var text = typed == null ? DASH : p == null ? "Not enough athletes yet" : ordinal(p);
+      var text = typed == null || hint ? DASH : p == null ? fewText(size) : ordinal(p);
       return "<tr><td>" + esc(m.label) + "</td><td>" + esc(typed == null ? DASH : fmtValue(typed, m)) + "</td><td>" + esc(text) + "</td></tr>";
     }).join("");
-    var note = size != null
+    var note = hint || (size === 1
+      ? "One athlete in this gender and age group so far, so there is nothing to compare with yet. A percentile needs at least " + minGroup + " athletes. Nothing is saved here."
+      : size != null
       ? "Compared with " + size + " athletes in this gender and age group, using results from the last 12 months. Nothing is saved here."
-      : "Not enough athletes yet. A gender and age group needs at least " + minGroup + " athletes before percentiles are shown. Nothing is saved here.";
+      : "Not enough athletes yet. A gender and age group needs at least " + minGroup + " athletes before percentiles are shown. Nothing is saved here.");
     return '<div class="perf-split"><div class="perf-panel">' + ringSVG(scores.overall, "OVERALL") +
       '<p class="perf-sub" style="text-align:center">Overall percentile</p></div>' +
       '<div class="perf-panel"><h3>Categories</h3>' + tilesHTML(scores) + "</div></div>" +
