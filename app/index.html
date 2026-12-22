@@ -151,6 +151,28 @@
   .status-bar svg { width:22px; height:22px; fill:#22C55E; }
   .menu-tile { position:relative; padding-right:30px; }
   .menu-tile::after { content:"\203A"; position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#69BE28; font-size:24px; }
+  /* Side menus (admin page and signed-in family area): a column on computers, a drawer from the Sections button on phones. */
+  .sec-off { display:none !important; }
+  .side-wrap { display:flex; gap:16px; align-items:flex-start; }
+  .side-main { flex:1 1 auto; min-width:0; }
+  .side-menu { flex:0 0 240px; position:sticky; top:10px; max-height:calc(100vh - 20px); overflow-y:auto; box-sizing:border-box; background:#002244; border:1px solid #1B3A5C; border-radius:12px; padding:12px; }
+  .side-head { font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:1.5px; color:#FFFFFF; font-size:16px; margin:0 0 2px; }
+  .side-menu h4 { font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:1.5px; color:#69BE28; font-size:12px; margin:14px 0 4px; }
+  .side-link { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; box-sizing:border-box; text-align:left; background:none; border:1px solid transparent; border-radius:8px; color:#FFFFFF; font-family:Inter, Arial, sans-serif; font-size:14px; padding:8px 10px; margin:2px 0; cursor:pointer; text-decoration:none; }
+  .side-link:hover { border-color:#1B3A5C; background:#001A33; }
+  .side-link.on { background:#69BE28; border-color:#69BE28; color:#001A33; font-weight:700; }
+  .side-link.side-off { display:none !important; }
+  .side-badge { background:#E53935; color:#FFFFFF; border-radius:10px; padding:1px 7px; font-size:11px; font-weight:700; }
+  .side-badge:empty { display:none; }
+  .side-menu-btn, .side-scrim { display:none; }
+  @media (max-width:768px) {
+    .side-wrap { display:block; }
+    .side-menu-btn { display:block; width:100%; box-sizing:border-box; text-align:left; background:#002244; color:#FFFFFF; border:1px solid #69BE28; border-radius:10px; padding:10px 12px; margin:0 0 12px; font-family:Rajdhani, Arial, sans-serif; font-size:16px; letter-spacing:.5px; text-transform:uppercase; cursor:pointer; }
+    .side-menu-now { color:#69BE28; }
+    .side-menu { position:fixed; top:0; bottom:0; left:0; width:min(86vw, 320px); max-height:none; border-radius:0; border:0; border-right:2px solid #69BE28; transform:translateX(-102%); transition:transform .2s ease; z-index:95; }
+    .side-menu.open { transform:none; }
+    .side-scrim.open { display:block; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(0,0,0,.6); z-index:90; }
+  }
   .ham-btn { display:none; }
   @media (max-width:768px) {
     header { position:relative; }
@@ -380,14 +402,53 @@
 
     <!-- signed in -->
     <div id="app-box" class="hidden">
-      <nav class="bottom-tabs" id="bottom-tabs">
-        <button data-apptab="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-        <button data-apptab="challenges"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M10 14h4v3h2v3H8v-3h2z"/></svg><span>Challenges</span></button>
-        <button data-apptab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v2H3V4h1zM6 17V10h3v7zm5 0V6h3v11zm5 0v-5h3v5z"/></svg><span>Progress</span></button>
-        <button data-apptab="schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h2a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2zM5 9v10h14V9z"/></svg><span>Schedule</span></button>
-        <button data-apptab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>More</span></button>
-      </nav>
-      <div class="card">
+      <div class="side-wrap">
+      <button class="side-menu-btn" id="app-menu-btn" aria-controls="app-side" aria-expanded="false">&#9776; Sections: <span class="side-menu-now" id="app-menu-now">Home</span></button>
+      <div class="side-scrim" id="app-scrim"></div>
+      <aside class="side-menu" id="app-side" aria-label="Account sections">
+        <div class="side-head">My account sections</div>
+        <div class="side-group">
+          <h4>Start here</h4>
+          <button class="side-link" data-sec="#app-home"><span class="nm">Home</span></button>
+        </div>
+        <div class="side-group">
+          <h4>My athletes</h4>
+          <button class="side-link" data-sec="#card-add-athlete"><span class="nm">Add an athlete</span></button>
+          <button class="side-link" data-sec="My athletes"><span class="nm">My athletes</span></button>
+          <button class="side-link" data-sec="Athlete photo"><span class="nm">Athlete photo</span></button>
+        </div>
+        <div class="side-group">
+          <h4>Results and progress</h4>
+          <button class="side-link" data-sec="Enter a speed test result"><span class="nm">Enter a speed test result</span></button>
+          <button class="side-link" data-sec="Progress and results"><span class="nm">Progress and results (graphs)</span></button>
+          <button class="side-link" data-sec="Performance passport"><span class="nm">Performance passport</span></button>
+          <button class="side-link" data-sec="Goals"><span class="nm">Goals</span></button>
+          <button class="side-link" data-sec="Coach notes"><span class="nm">Coach notes</span></button>
+          <button class="side-link" data-sec="Video form check"><span class="nm">Video form check</span></button>
+        </div>
+        <div class="side-group">
+          <h4>Training</h4>
+          <button class="side-link" data-sec="Challenges"><span class="nm">Challenges</span></button>
+          <button class="side-link" data-sec="Training plans"><span class="nm">Training plans</span></button>
+          <button class="side-link" data-sec="Workouts"><span class="nm">Workouts</span></button>
+        </div>
+        <div class="side-group">
+          <h4>Schedule, waiver and payments</h4>
+          <button class="side-link" data-sec="Camps and combines"><span class="nm">Camps and combines</span></button>
+          <button class="side-link" data-sec="Session packs"><span class="nm">Session packs</span></button>
+          <button class="side-link" data-sec="Invoices and receipts"><span class="nm">Invoices and receipts</span></button>
+          <button class="side-link" data-sec="Waiver"><span class="nm">Waiver</span></button>
+        </div>
+        <div class="side-group">
+          <h4>More</h4>
+          <button class="side-link" data-sec="Invite friends and gift cards"><span class="nm">Invite friends and gift cards</span></button>
+          <button class="side-link" data-sec="Messages with Kory"><span class="nm">Messages with Kory</span></button>
+          <button class="side-link" data-sec="Leave a review"><span class="nm">Leave a review</span></button>
+          <button class="side-link" data-go-page="board"><span class="nm">Leaderboard (opens the leaderboard page)</span></button>
+        </div>
+      </aside>
+      <div class="side-main">
+      <div class="card" id="app-home">
         <p>Signed in as <strong id="who"></strong>. <button class="btn alt" id="btn-signout">Sign out</button></p>
         <div class="dash-switch">
           <button class="btn" id="dash-mode-athlete">Athlete view</button>
@@ -623,6 +684,8 @@
         <div style="overflow-x:auto"><table id="workout-table"></table></div>
         <p class="msg" id="workout-msg"></p>
       </div>
+      </div>
+      </div>
     </div>
 
     <div class="card">
@@ -650,13 +713,78 @@
 
   <!-- ADMIN (only visible to admins) -->
   <section class="page" id="page-admin">
-    <nav class="bottom-tabs" id="admin-tabs">
-      <button data-admintab="dashboard" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button>
-      <button data-admintab="athletes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6zM15 14.2c3.6.2 7 2.2 7 5.8h-5c0-2.2-.6-4-2-5.8z"/></svg><span>Athletes</span></button>
-      <button data-admintab="analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v2H3V4h1zM6 17V10h3v7zm5 0V6h3v11zm5 0v-5h3v5z"/></svg><span>Analytics</span></button>
-      <button data-admintab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.47.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg><span>Settings</span></button>
-      <button data-admintab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg><span>More</span></button>
-    </nav>
+    <div class="side-wrap">
+    <button class="side-menu-btn" id="admin-menu-btn" aria-controls="admin-side" aria-expanded="false">&#9776; Admin sections: <span class="side-menu-now" id="admin-menu-now">Business overview</span></button>
+    <div class="side-scrim" id="admin-scrim"></div>
+    <aside class="side-menu" id="admin-side" aria-label="Admin sections">
+      <div class="side-head">Admin sections</div>
+      <div class="side-group">
+        <h4>Start here</h4>
+        <button class="side-link" data-sec="#admin-overview"><span class="nm">Business overview</span></button>
+        <button class="side-link" data-sec="What's new for coaches"><span class="nm">What's new for coaches</span><span class="side-badge" id="admin-news-count"></span></button>
+      </div>
+      <div class="side-group">
+        <h4>Athletes and testing</h4>
+        <button class="side-link" data-sec="Athlete graphs (coaches)"><span class="nm">Athlete graphs (coaches)</span></button>
+        <button class="side-link" data-sec="Enter a test (preview)"><span class="nm">Enter a test (preview)</span></button>
+        <button class="side-link" data-sec="Athlete tiers"><span class="nm">Athlete tiers</span></button>
+        <button class="side-link" data-sec="Manual speed times"><span class="nm">Manual speed times</span></button>
+        <button class="side-link" data-sec="Import OVR Connect times"><span class="nm">Import OVR Connect times</span></button>
+        <button class="side-link" data-sec="Athletes"><span class="nm">Athletes</span></button>
+        <button class="side-link" data-sec="Teen comparison approvals"><span class="nm">Teen comparison approvals</span></button>
+        <button class="side-link" data-sec="Performance passports: coach notes and videos"><span class="nm">Performance passports: coach notes and videos</span></button>
+        <button class="side-link" data-sec="Coach notes"><span class="nm">Coach notes</span></button>
+        <button class="side-link" data-sec="Video form checks"><span class="nm">Video form checks</span></button>
+        <a class="side-link" href="sprint/"><span class="nm">Sprint Lab (opens its own page)</span></a>
+      </div>
+      <div class="side-group">
+        <h4>Training</h4>
+        <button class="side-link" data-sec="Workouts"><span class="nm">Workouts</span></button>
+        <button class="side-link" data-sec="Assign a workout"><span class="nm">Assign a workout</span></button>
+        <button class="side-link" data-sec="Workout videos"><span class="nm">Workout videos</span></button>
+        <button class="side-link" data-sec="Training plans"><span class="nm">Training plans</span></button>
+        <button class="side-link" data-sec="Exercise library"><span class="nm">Exercise library</span></button>
+        <button class="side-link" data-sec="Programs"><span class="nm">Programs</span></button>
+        <button class="side-link" data-sec="Challenges"><span class="nm">Challenges</span></button>
+      </div>
+      <div class="side-group">
+        <h4>Schedule and events</h4>
+        <button class="side-link" data-sec="Schedule sessions"><span class="nm">Schedule sessions</span></button>
+        <button class="side-link" data-sec="Training calendar"><span class="nm">Training calendar</span></button>
+        <button class="side-link" data-sec="Camps and combines"><span class="nm">Camps and combines</span></button>
+        <button class="side-link" data-sec="Session packs"><span class="nm">Session packs</span></button>
+        <button class="side-link" data-sec="Attendance and waitlist"><span class="nm">Attendance and waitlist</span></button>
+        <button class="side-link" data-sec="On-location requests"><span class="nm">On-location requests</span></button>
+        <button class="side-link" data-sec="On-location prices"><span class="nm">On-location prices</span></button>
+      </div>
+      <div class="side-group">
+        <h4>Money and memberships</h4>
+        <button class="side-link" data-sec="Memberships"><span class="nm">Memberships</span></button>
+        <button class="side-link" data-sec="Invoices"><span class="nm">Invoices</span></button>
+        <button class="side-link" data-sec="Gift cards"><span class="nm">Gift cards</span></button>
+        <button class="side-link" data-sec="Coupons"><span class="nm">Coupons</span></button>
+        <button class="side-link" data-sec="Reports"><span class="nm">Reports</span></button>
+      </div>
+      <div class="side-group">
+        <h4>Teams, partners and messages</h4>
+        <button class="side-link" data-sec="Teams"><span class="nm">Teams</span></button>
+        <button class="side-link" data-sec="Team partnership inquiries"><span class="nm">Team partnership inquiries</span></button>
+        <button class="side-link" data-sec="Partner discounts"><span class="nm">Partner discounts</span></button>
+        <button class="side-link" data-sec="Messages"><span class="nm">Messages</span></button>
+        <button class="side-link" data-sec="Parent reviews"><span class="nm">Parent reviews</span></button>
+        <button class="side-link" data-sec="Send an update email"><span class="nm">Send an update email</span></button>
+      </div>
+      <div class="side-group">
+        <h4>Website, shop and sign-ups</h4>
+        <button class="side-link" data-sec="Website text"><span class="nm">Website text</span></button>
+        <button class="side-link" data-sec="Pictures"><span class="nm">Pictures</span></button>
+        <button class="side-link" data-sec="Print a sign-up sign"><span class="nm">Print a sign-up sign</span></button>
+        <button class="side-link" data-sec="More downloads"><span class="nm">More downloads</span></button>
+        <button class="side-link" data-sec="Shop items and orders"><span class="nm">Shop items and orders</span></button>
+        <button class="side-link" data-sec="Sign-ups and exports"><span class="nm">Sign-ups and exports</span></button>
+      </div>
+    </aside>
+    <div class="side-main">
     <h2>Admin</h2>
     <div class="card" data-apptab="dashboard" id="coach-news">
       <h2>What's new for coaches</h2>
@@ -675,16 +803,16 @@
       </div>
       <h3 style="margin:14px 0 8px">Manage</h3>
       <div class="menu-grid">
-        <button class="menu-tile" data-scroll-to="schedule-sessions-card"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v18H3zm2 6v10h14V10zM5 6v2h14V6z"/></svg></span><strong>Schedule sessions</strong><span>Add training, one-time sessions and camps</span></button>
-        <button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6zM15 14.2c3.6.2 7 2.2 7 5.8h-5c0-2.2-.6-4-2-5.8z"/></svg></span><strong>Athlete management</strong><span>View, edit and manage athlete accounts</span></button>
-        <a class="menu-tile" href="sprint/" style="text-decoration:none"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm6 4v6l5-3z"/></svg></span><strong>Sprint Lab</strong><span>Sprint video reviews and results</span></a><button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h3v4H2zm3-2h2v8H5zm2 3h10v2H7zm10-3h2v8h-2zm2 2h3v4h-3z"/></svg></span><strong>Training programs</strong><span>Create and assign workout programs</span></button>
-        <button class="menu-tile" data-goto-admin="athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zm2 2v14h10V5zm2 3h6v2H9zm0 4h6v2H9z"/></svg></span><strong>Import OVR times</strong><span>Load gate times from an OVR Connect file</span></button>
-        <button class="menu-tile" data-goto-admin="more"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M10 14h4v3h2v3H8v-3h2z"/></svg></span><strong>Events &amp; camps</strong><span>Manage camps, combines and registrations</span></button>
-        <button class="menu-tile" data-goto-admin="more"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6H14L17.29 2.7A1 1 0 0 1 18.71 2.7L21.29 5.29A1 1 0 0 1 21.29 6.7L19 9H11V11A1 1 0 0 1 10 12A1 1 0 0 1 9 11V8A2 2 0 0 1 11 6M5 11V15L2.71 17.29A1 1 0 0 0 2.71 18.7L5.29 21.29A1 1 0 0 0 6.71 21.29L11 17H15A1 1 0 0 0 16 16V15H17A1 1 0 0 0 18 14V13H19A1 1 0 0 0 20 12V11H13V12A2 2 0 0 1 11 14H9A2 2 0 0 1 7 12V9Z"/></svg></span><strong>Team partnerships</strong><span>Handle team requests and partnerships</span></button>
-        <button class="menu-tile" data-goto-admin="analytics"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zm2 2v2h2V8zm16 0v2h2V8zM2 12h2v2H2zm16 0h2v2h-2zM8 10h8v4H8z"/></svg></span><strong>Payments &amp; memberships</strong><span>View payments, plans and invoices</span></button>
-        <button class="menu-tile" data-goto-admin="analytics"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h4V10H3zm6 0h4V4H9zm6 0h4v-7h-4z"/></svg></span><strong>Reports &amp; analytics</strong><span>View reports and business insights</span></button>
-        <button class="menu-tile" data-goto-admin="analytics"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h3v-6H3zm5 0h3V8H8zm5 0h3V4h-3zM3 6l5 4 4-3 7 6-1.5 1.3L15 9l-4 3-4-3.2L3 8.6z"/></svg></span><strong>Marketing &amp; leads</strong><span>Track leads, referrals and coupons</span></button>
-        <button class="menu-tile" data-goto-admin="settings"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.47.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></span><strong>Website &amp; shop</strong><span>Website text, pictures, prices and shop</span></button>
+        <button class="menu-tile" data-sec="Schedule sessions"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v18H3zm2 6v10h14V10zM5 6v2h14V6z"/></svg></span><strong>Schedule sessions</strong><span>Add training, one-time sessions and camps</span></button>
+        <button class="menu-tile" data-sec="Athletes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6zM15 14.2c3.6.2 7 2.2 7 5.8h-5c0-2.2-.6-4-2-5.8z"/></svg></span><strong>Athlete management</strong><span>View, edit and manage athlete accounts</span></button>
+        <a class="menu-tile" href="sprint/" style="text-decoration:none"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zm6 4v6l5-3z"/></svg></span><strong>Sprint Lab</strong><span>Sprint video reviews and results</span></a><button class="menu-tile" data-sec="Programs"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h3v4H2zm3-2h2v8H5zm2 3h10v2H7zm10-3h2v8h-2zm2 2h3v4h-3z"/></svg></span><strong>Training programs</strong><span>Create and assign workout programs</span></button>
+        <button class="menu-tile" data-sec="Import OVR Connect times"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zm2 2v14h10V5zm2 3h6v2H9zm0 4h6v2H9z"/></svg></span><strong>Import OVR times</strong><span>Load gate times from an OVR Connect file</span></button>
+        <button class="menu-tile" data-sec="Camps and combines"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M10 14h4v3h2v3H8v-3h2z"/></svg></span><strong>Events &amp; camps</strong><span>Manage camps, combines and registrations</span></button>
+        <button class="menu-tile" data-sec="Team partnership inquiries"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6H14L17.29 2.7A1 1 0 0 1 18.71 2.7L21.29 5.29A1 1 0 0 1 21.29 6.7L19 9H11V11A1 1 0 0 1 10 12A1 1 0 0 1 9 11V8A2 2 0 0 1 11 6M5 11V15L2.71 17.29A1 1 0 0 0 2.71 18.7L5.29 21.29A1 1 0 0 0 6.71 21.29L11 17H15A1 1 0 0 0 16 16V15H17A1 1 0 0 0 18 14V13H19A1 1 0 0 0 20 12V11H13V12A2 2 0 0 1 11 14H9A2 2 0 0 1 7 12V9Z"/></svg></span><strong>Team partnerships</strong><span>Handle team requests and partnerships</span></button>
+        <button class="menu-tile" data-sec="Memberships"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zm2 2v2h2V8zm16 0v2h2V8zM2 12h2v2H2zm16 0h2v2h-2zM8 10h8v4H8z"/></svg></span><strong>Payments &amp; memberships</strong><span>View payments, plans and invoices</span></button>
+        <button class="menu-tile" data-sec="Reports"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h4V10H3zm6 0h4V4H9zm6 0h4v-7h-4z"/></svg></span><strong>Reports &amp; analytics</strong><span>View reports and business insights</span></button>
+        <button class="menu-tile" data-sec="Sign-ups and exports"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h3v-6H3zm5 0h3V8H8zm5 0h3V4h-3zM3 6l5 4 4-3 7 6-1.5 1.3L15 9l-4 3-4-3.2L3 8.6z"/></svg></span><strong>Marketing &amp; leads</strong><span>Track leads, referrals and coupons</span></button>
+        <button class="menu-tile" data-sec="Website text"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.47.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></span><strong>Website &amp; shop</strong><span>Website text, pictures, prices and shop</span></button>
       </div>
       <div class="dash-panel">
         <div class="ov-head"><div class="ov-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M10 14h4v3h2v3H8v-3h2z"/></svg><span>Top performers</span></div><button class="btn alt" id="ao-board">View leaderboard</button></div>
@@ -1174,6 +1302,8 @@
       <p class="msg" id="content-msg"></p>
     </div>
     <p class="msg" id="admin-msg"></p>
+    </div>
+    </div>
   </section>
 
   <!-- SIGN UP -->
@@ -1301,9 +1431,7 @@
     return COACH_NEWS.filter(function (n) { return n.v > seen; });
   }
   function coachNewsGo(it) {
-    showAdminTab(it.tab);
-    var target = $(it.target);
-    if (target) setTimeout(function () { target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 0);
+    sideShow(SIDE_MENUS[0], "#" + it.target);
   }
   function coachNewsOpen(onlyNew) {
     var list = onlyNew ? coachNewsFresh() : COACH_NEWS, box = $("coach-news-list");
@@ -1330,10 +1458,11 @@
     $("coach-news-note").textContent = fresh.length
       ? "New since your last visit: " + fresh.map(function (n) { return n.items.map(function (it) { return it.title; }).join(", "); }).join(", ") + "."
       : "Nothing new since your last visit.";
+    $("admin-news-count").textContent = fresh.length ? "NEW" : "";
     if (fresh.length) coachNewsOpen(true);
+    return fresh.length > 0;
   }
   $("coach-news-open").addEventListener("click", function () { coachNewsOpen(false); });
-  $("tab-admin").addEventListener("click", coachNewsCheck);
 
   // ----- Athlete tiers (coaches and admins only) -----
   // TIERS-START
@@ -1475,6 +1604,7 @@
     $("auth-box").classList.add("hidden");
     $("coach-box").classList.add("hidden");
     $("app-box").classList.remove("hidden");
+    sideShow(SIDE_MENUS[1], "#app-home");
     $("who").textContent = user.email;
     $("r-date").value = new Date().toISOString().slice(0, 10);
     loadAthletes();
@@ -1511,6 +1641,7 @@
     // Teen accounts: the only athlete is their own "me" profile. They get the athlete view only.
     var teenOnly = athletes.length === 1 && athletes[0].is_self;
     $("card-add-athlete").classList.toggle("hidden", teenOnly);
+    sideRefresh(SIDE_MENUS[1]);
     $("dash-mode-parent").classList.toggle("hidden", teenOnly);
     if (teenOnly || (!athleteViewSet && athletes.some(function (a) { return a.is_self; }))) {
       athleteViewSet = true;
@@ -4129,62 +4260,73 @@
     else if (act === "reg-cancel") { await sb.from("combine_registrations").update({ status: "cancelled" }).eq("id", id); loadMyPhase(); }
   });
 
-  // ----- Signed-in bottom tabs: each section belongs to one tab -----
-  var APP_TAB_OF = {
-    "Challenges": "challenges", "Training plans": "challenges", "Workouts": "challenges",
-    "Enter a speed test result": "progress", "Progress and results": "progress", "Performance passport": "progress", "Goals": "progress", "Coach notes": "progress",
-    "Camps and combines": "schedule", "Session packs": "schedule", "Invoices and receipts": "schedule", "Waiver": "schedule",
-    "Add an athlete": "more", "My athletes": "more", "Athlete photo": "more", "Video form check": "more", "Invite friends and gift cards": "more", "Messages with Kory": "more", "Leave a review": "more"
-  };
-  document.querySelectorAll("#app-box > .card").forEach(function (c) {
-    var h = c.querySelector("h2");
-    c.dataset.apptab = (h && APP_TAB_OF[h.textContent.trim()]) || "home";
-  });
-  function showAppTab(t) {
-    document.querySelectorAll("#app-box > .card").forEach(function (c) {
-      c.classList.toggle("app-tab-off", c.dataset.apptab !== t);
+// ----- Side menus (admin page and signed-in family area): one entry per section -----
+  // A column on computers; a drawer opened from the Sections button on phones. Each entry shows one section.
+  // data-sec is "#id" or the section's heading text. An entry is greyed out of the list when its section is hidden for this login.
+  var SIDE_MENUS = [
+    { side: "admin-side", btn: "admin-menu-btn", now: "admin-menu-now", scrim: "admin-scrim", scope: "#page-admin .side-main > .card" },
+    { side: "app-side", btn: "app-menu-btn", now: "app-menu-now", scrim: "app-scrim", scope: "#app-box .side-main > .card" }
+  ];
+  function sideCardFor(m, target) {
+    if (target.charAt(0) === "#") return document.querySelector(target);
+    var cards = document.querySelectorAll(m.scope);
+    for (var i = 0; i < cards.length; i++) {
+      var h = cards[i].querySelector("h2");
+      if (h && h.textContent.trim() === target) return cards[i];
+    }
+    return null;
+  }
+  function sideRefresh(m) {
+    document.querySelectorAll("#" + m.side + " [data-sec]").forEach(function (b) {
+      var c = sideCardFor(m, b.dataset.sec);
+      b.classList.toggle("side-off", !c || c.classList.contains("hidden"));
     });
-    document.querySelectorAll("#bottom-tabs button").forEach(function (b) {
-      b.classList.toggle("on", b.dataset.apptab === t);
+  }
+  function sideClose(m) {
+    $(m.side).classList.remove("open");
+    $(m.scrim).classList.remove("open");
+    $(m.btn).setAttribute("aria-expanded", "false");
+  }
+  function sideShow(m, target) {
+    var card = sideCardFor(m, target);
+    if (!card) return;
+    document.querySelectorAll(m.scope).forEach(function (c) { c.classList.toggle("sec-off", c !== card); });
+    var now = "";
+    document.querySelectorAll("#" + m.side + " [data-sec]").forEach(function (b) {
+      var on = sideCardFor(m, b.dataset.sec) === card;
+      b.classList.toggle("on", on);
+      if (on) { now = b.querySelector(".nm").textContent; b.setAttribute("aria-current", "true"); }
+      else { b.removeAttribute("aria-current"); }
     });
+    $(m.now).textContent = now;
+    sideRefresh(m);
+    sideClose(m);
     window.scrollTo(0, 0);
   }
-  document.querySelectorAll("#bottom-tabs button").forEach(function (b) {
-    b.addEventListener("click", function () { showAppTab(b.dataset.apptab); });
+  SIDE_MENUS.forEach(function (m) {
+    $(m.btn).addEventListener("click", function () {
+      var open = $(m.side).classList.toggle("open");
+      $(m.scrim).classList.toggle("open", open);
+      this.setAttribute("aria-expanded", String(open));
+      if (open) sideRefresh(m);
+    });
+    $(m.scrim).addEventListener("click", function () { sideClose(m); });
+    document.querySelectorAll("#" + m.side + " [data-sec]").forEach(function (b) {
+      b.addEventListener("click", function () { sideShow(m, b.dataset.sec); });
+    });
+    document.querySelectorAll("#" + m.side + " [data-go-page]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = document.querySelector('.tab[data-page="' + b.dataset.goPage + '"]');
+        if (t) t.click();
+        sideClose(m);
+      });
+    });
   });
-  showAppTab("home");
+  sideShow(SIDE_MENUS[1], "#app-home");
 
-  // ----- Admin center: bottom tabs and business overview (real numbers only) -----
-  var ADMIN_TAB_OF = {
-    "Athletes": "athletes", "Performance passports: coach notes and videos": "athletes", "Coach notes": "athletes", "Video form checks": "athletes", "Workout videos": "athletes", "Workouts": "athletes", "Assign a workout": "athletes", "Challenges": "athletes", "Training plans": "athletes", "Exercise library": "athletes", "Programs": "athletes", "Training calendar": "athletes", "Manual speed times": "athletes",
-    "Reports": "analytics", "Sign-ups and exports": "analytics", "Attendance and waitlist": "analytics", "Memberships": "analytics", "Invoices": "analytics", "Session packs": "analytics", "Gift cards": "analytics", "Coupons": "analytics", "Messages": "analytics", "Parent reviews": "analytics",
-    "Website text": "settings", "Pictures": "settings", "Print a sign-up sign": "settings", "More downloads": "settings", "Send an update email": "settings", "Partner discounts": "settings", "Shop items and orders": "settings", "On-location prices": "settings", "On-location requests": "settings", "Schedule sessions": "dashboard"
-  };
-  document.querySelectorAll("#page-admin > .card").forEach(function (c) {
-    if (c.dataset.apptab) return;
-    var h = c.querySelector("h2");
-    c.dataset.apptab = (h && ADMIN_TAB_OF[h.textContent.trim()]) || "more";
-  });
-  function showAdminTab(t) {
-    document.querySelectorAll("#page-admin > .card").forEach(function (c) {
-      c.classList.toggle("app-tab-off", c.dataset.apptab !== t);
-    });
-    document.querySelectorAll("#admin-tabs button").forEach(function (b) {
-      b.classList.toggle("on", b.dataset.admintab === t);
-    });
-    window.scrollTo(0, 0);
-  }
-  document.querySelectorAll("#admin-tabs button").forEach(function (b) {
-    b.addEventListener("click", function () { showAdminTab(b.dataset.admintab); });
-  });
-  document.querySelectorAll("[data-scroll-to]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var target = $(b.dataset.scrollTo);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  });
-  document.querySelectorAll("[data-goto-admin]").forEach(function (b) {
-    b.addEventListener("click", function () { showAdminTab(b.dataset.gotoAdmin); });
+  // ----- Admin center: the tiles and side menu open one section at a time (engine above) -----
+  document.querySelectorAll("#page-admin .menu-tile[data-sec]").forEach(function (b) {
+    b.addEventListener("click", function () { sideShow(SIDE_MENUS[0], b.dataset.sec); });
   });
   try { if (window.OVRImport) { OVRImport.mount({ sb: sb }); } } catch (e) { console.error("OVR import panel did not load", e); }
   try { if (window.SBSchedule) { SBSchedule.mount({ sb: sb }); } } catch (e) { console.error("Training calendar did not load", e); }
@@ -4240,7 +4382,8 @@
   $("ao-period").addEventListener("change", function () { loadAdminOverview(); });
   $("btn-menu").addEventListener("click", function () { $("top-nav").classList.toggle("open"); });
   var adminTabBtn = document.querySelector('.tab[data-page="admin"]');
-  if (adminTabBtn) adminTabBtn.addEventListener("click", function () { loadAdminOverview(); loadAdminExtras(); showAdminTab("dashboard"); });
+  if (adminTabBtn) adminTabBtn.addEventListener("click", function () { loadAdminOverview(); loadAdminExtras(); sideShow(SIDE_MENUS[0], coachNewsCheck() ? "What's new for coaches" : "#admin-overview"); });
+  sideShow(SIDE_MENUS[0], "#admin-overview");
   if (adminTabBtn) adminTabBtn.addEventListener("click", function () { if (window.SBSchedule) { SBSchedule.refresh(); } });
 
   // ----- Dashboards: athlete view and parent view (real data only) -----
@@ -4316,7 +4459,7 @@
         statOf("Broad jump", "broad", "\"") + statOf("Shuttle", "shuttle", "s") +
         "</div>" +
         "<div class='dash-split' style='margin-top:12px'>" +
-        "<div class='dash-panel' style='margin:0'><h3>This week</h3><p style='margin:0 0 8px'><strong>" + Math.min(ach.weekDone, 3) + " of 3</strong> workouts done</p><div class='xp-bar'><div style='width:" + weekPct + "%'></div></div><button class='btn alt' style='margin-top:10px' onclick=\"document.querySelector('#bottom-tabs button[data-apptab=challenges]').click()\">View my workouts</button></div>" +
+        "<div class='dash-panel' style='margin:0'><h3>This week</h3><p style='margin:0 0 8px'><strong>" + Math.min(ach.weekDone, 3) + " of 3</strong> workouts done</p><div class='xp-bar'><div style='width:" + weekPct + "%'></div></div><button class='btn alt' style='margin-top:10px' onclick=\"document.querySelector('#app-side [data-sec=Challenges]').click()\">View my workouts</button></div>" +
         "<div class='dash-panel' style='margin:0'><h3>Badges</h3><p style='margin:0'><strong>" + ach.earned + " of " + ach.total + "</strong> earned. See them under Progress and results.</p></div>" +
         "</div>" +
         "<h3 style='margin:14px 0 8px'>Coming up</h3>" +
