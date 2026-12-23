@@ -1698,7 +1698,14 @@
         "<button class='btn alt' data-act='remove' data-id='" + esc(a.id) + "'>Remove</button></td></tr>";
     });
     $("athlete-table").innerHTML = athletes.length ? html : "<tr><td>No athletes yet. Add one above.</td></tr>";
-    $("r-athlete").innerHTML = athletes.map(function (a) {
+    // An admin login sees every athlete on this card, the same as the Progress and results card on the admin page.
+    // A family login sees its own athletes only.
+    var resultChoices = athletes;
+    if (await isAdmin()) {
+      var everyone = await sb.from("athletes").select("id, first_name, last_initial, age_group").order("first_name");
+      if (!everyone.error && everyone.data) resultChoices = everyone.data;
+    }
+    $("r-athlete").innerHTML = resultChoices.map(function (a) {
       return "<option value='" + a.id + "'>" + esc(a.first_name) + " " + esc(a.last_initial || "") + " (" + esc(a.age_group) + ")</option>";
     }).join("");
     var keepPh = $("ph-athlete").value;
