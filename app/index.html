@@ -81,7 +81,7 @@
   input, select { background:#002244; color:#FFFFFF; border:1px solid #1B3A5C; }
   input::placeholder { color:#6F7C8F; }
   .btn { background:linear-gradient(90deg,#69BE28,#69BE28); color:#002244; font-family:Rajdhani, Arial, sans-serif; font-size:17px; letter-spacing:.5px; text-transform:uppercase; box-shadow:0 0 18px rgba(105,190,40,.40); border-radius:8px; }
-  .btn.alt { background:#1B3A5C; box-shadow:none; }
+  .btn.alt { background:#1B3A5C; color:#FFFFFF; border:2px solid #69BE28; box-shadow:none; }
   table { color:#FFFFFF; }
   th { background:#002244; color:#A5ACAF; font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; }
   th, td { border-bottom:1px solid #1B3A5C; }
@@ -229,6 +229,7 @@
   .perf-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
   #res-card.details-collapsed .details-only { display:none; }
   #perf-admin-card.details-collapsed .details-only { display:none; }
+  #dash-perf.details-collapsed .details-only { display:none; }
   #res-card.coach-view .coach-hide { display:none; }
   #res-card:not(.coach-view) .coach-show { display:none; }
   .perf-split { display:grid; grid-template-columns:200px 1fr; gap:12px; margin-top:12px; }
@@ -3028,16 +3029,38 @@
   function perfUnavailable(box) {
     box.innerHTML = "<p class='note'>The graphs are not available right now. Refresh the page and try again.</p>";
   }
+  // The family's graphs also sit on the Home dashboard, which is the athlete's profile. dashPerf is the report for the athlete picked in Progress and results.
+  var dashPerf = null;
   async function loadPerformance(athleteId) {
     var box = $("perf-box");
     perfAthleteId = athleteId;
-    if (!window.SBPerformance) { perfUnavailable(box); return; }
+    if (!window.SBPerformance) { perfUnavailable(box); dashPerf = { id: athleteId, report: null }; renderDashPerf(); return; }
     box.innerHTML = "<p class='note'>Loading the graphs...</p>";
     var r = await sb.rpc("performance_report", { p_athlete: athleteId });
     if (perfAthleteId !== athleteId) return;
-    if (r.error) { perfUnavailable(box); console.warn("performance_report: " + r.error.message); return; }
+    if (r.error) { perfUnavailable(box); console.warn("performance_report: " + r.error.message); dashPerf = { id: athleteId, report: null }; renderDashPerf(); return; }
     $("perf-gender").value = r.data.gender || "";
     SBPerformance.render(box, r.data, { role: resultsCoachView ? "coach" : "family" });
+    dashPerf = { id: athleteId, report: r.data };
+    renderDashPerf();
+  }
+  // The Home dashboard's graph block: gender, See the details and the graphs. Families only; a coach's graphs stay on the graphs page.
+  function dashPerfBlock() {
+    if (resultsCoachView) return "";
+    return "<div style='margin-top:14px'>" +
+      "<div class='row'><div><label for='dash-perf-gender'>Gender (for comparisons)</label><select id='dash-perf-gender'><option value=''>Not set</option><option value='M'>Male</option><option value='F'>Female</option></select>" +
+      " <button class='btn alt' id='dash-perf-gender-save' type='button'>Save gender</button></div></div>" +
+      "<p class='msg' id='dash-perf-msg'></p>" +
+      "<button class='btn alt' id='btn-dash-details' type='button' aria-expanded='false'>See the details</button>" +
+      "<div id='dash-perf' class='details-collapsed' style='margin-top:10px'></div></div>";
+  }
+  function renderDashPerf() {
+    var el = $("dash-perf");
+    if (!el) return;
+    if (!dashPerf || dashPerf.id !== dashAthlete) { el.innerHTML = "<p class='note'>Loading the graphs...</p>"; return; }
+    if (!dashPerf.report || !window.SBPerformance) { perfUnavailable(el); return; }
+    $("dash-perf-gender").value = dashPerf.report.gender || "";
+    SBPerformance.render(el, dashPerf.report, { role: "family" });
   }
   async function savePerfGender(athleteId, selectId, msgId, reload) {
     setPerfMsg(msgId, "Saving...");
@@ -4790,6 +4813,18 @@
   }
   $("dash-mode-athlete").addEventListener("click", function () { setDashMode("athlete"); });
   $("dash-mode-parent").addEventListener("click", function () { setDashMode("parent"); });
+  // The Home dashboard's graph block: See the details, and Save gender for the athlete picked in Progress and results.
+  $("dash-box").addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === "btn-dash-details") {
+      var det = $("dash-perf");
+      var collapsed = det ? det.classList.toggle("details-collapsed") : true;
+      t.textContent = collapsed ? "See the details" : "Hide the details";
+      t.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    }
+    if (t.id === "dash-perf-gender-save" && dashAthlete) savePerfGender(dashAthlete, "dash-perf-gender", "dash-perf-msg", loadPerformance);
+  });
 
   async function upcomingBlock() {
     var now = new Date().toISOString();
@@ -4844,6 +4879,7 @@
         "<div class='dash-panel' style='margin:0'><h3>This week</h3><p style='margin:0 0 8px'><strong>" + Math.min(ach.weekDone, 3) + " of 3</strong> workouts done</p><div class='xp-bar'><div style='width:" + weekPct + "%'></div></div><button class='btn alt' style='margin-top:10px' onclick=\"document.querySelector('#app-side [data-sec=Challenges]').click()\">View my workouts</button></div>" +
         "<div class='dash-panel' style='margin:0'><h3>Badges</h3><p style='margin:0'><strong>" + ach.earned + " of " + ach.total + "</strong> earned. See them under Progress and results.</p></div>" +
         "</div>" +
+        dashPerfBlock() +
         "<h3 style='margin:14px 0 8px'>Coming up</h3>" +
         upcoming;
     } else {
@@ -4865,10 +4901,12 @@
         "<div class='dash-panel' style='margin:0;text-align:center'><h3>Training completion</h3><div class='ring' style='--p:" + pct + ";margin:10px auto'><span>" + (monthRows.length ? pct + "%" : "-") + "</span></div><p class='note' style='margin:0'>" + doneM + " of " + monthRows.length + " plans done this month</p></div>" +
         "<div class='dash-panel' style='margin:0'><h3>Performance highlights</h3>" + (last8.length ? "<div class='bars'>" + bars + "</div><p class='note' style='margin:6px 0 0'>40-yard dash, taller is faster</p>" : "<p class='note' style='margin:0'>Results appear after the first test.</p>") + "</div>" +
         "</div>" +
+        dashPerfBlock() +
         "<h3 style='margin:14px 0 8px'>Coming up</h3>" +
         upcoming +
         "<button class='btn alt' onclick=\"document.getElementById('pp-box').scrollIntoView({behavior:'smooth'})\">View full report</button>";
     }
+    renderDashPerf();
   }
 
   // ----- Phase 3: Performance Passport -----
