@@ -229,6 +229,8 @@
   .perf-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
   #res-card.details-collapsed .details-only { display:none; }
   #perf-admin-card.details-collapsed .details-only { display:none; }
+  #res-card.coach-view .coach-hide { display:none; }
+  #res-card:not(.coach-view) .coach-show { display:none; }
   .perf-split { display:grid; grid-template-columns:200px 1fr; gap:12px; margin-top:12px; }
   .perf-split > .perf-panel { margin-top:0; }
   .perf-ring { width:170px; height:170px; display:block; margin:0 auto; }
@@ -608,27 +610,28 @@
       </div>
       <div class="card details-collapsed" id="res-card">
         <h2>Progress and results</h2>
-        <div class="row">
+        <div class="row coach-hide">
           <div><label>Athlete</label><select id="res-athlete"></select></div>
         </div>
+        <p class="note coach-show" id="res-coach-note" style="margin-top:6px;"></p>
         <button class="btn alt" id="btn-res-details" type="button" aria-expanded="false">See the details</button>
         <div id="res-pbs" class="note" style="margin-top:8px;"></div>
         <div id="ach-box" style="margin-top:10px;"></div>
         <div id="ach-cert" style="display:none;"></div>
-        <div id="res-chart" style="margin-top:10px;"></div>
+        <div id="res-chart" class="coach-hide" style="margin-top:10px;"></div>
         <div class="details-only" style="overflow-x:auto"><table id="res-table"></table></div>
         <div id="res-standing" style="margin-top:16px;"></div>
         <button class="btn alt" id="btn-result-card">Make result card (latest test)</button>
         <button class="btn alt" id="btn-recruit-report">Recruiting report</button>
         <p class="msg" id="res-msg"></p>
-        <h3 style="margin:22px 0 6px;">Performance graphs</h3>
-        <p class="note" id="res-scope-note">Each test is compared with athletes of the same gender and age group, in any town, whose families turned on comparison. Only your own athletes are shown here.</p>
-        <div class="row" style="margin-top:10px;">
+        <h3 class="coach-hide" style="margin:22px 0 6px;">Performance graphs</h3>
+        <p class="note coach-hide" id="res-scope-note">Each test is compared with athletes of the same gender and age group, in any town, whose families turned on comparison. Only your own athletes are shown here.</p>
+        <div class="row coach-hide" style="margin-top:10px;">
           <div><label for="perf-gender">Gender (for comparisons)</label><select id="perf-gender"><option value="">Not set</option><option value="M">Male</option><option value="F">Female</option></select>
           <button class="btn alt" id="perf-gender-save">Save gender</button></div>
         </div>
-        <p class="msg" id="perf-msg"></p>
-        <div id="perf-box"></div>
+        <p class="msg coach-hide" id="perf-msg"></p>
+        <div id="perf-box" class="coach-hide"></div>
       </div>
       <div class="card">
         <h2>Performance passport</h2>
@@ -773,7 +776,6 @@
         <h4>Athletes and testing</h4>
         <button class="side-link" data-sec="Athlete graphs (coaches)"><span class="nm">Athlete graphs (coaches)</span></button>
         <button class="side-link" data-sec="Progress and results"><span class="nm">Progress and results (all athletes)</span></button>
-        <button class="side-link" data-sec="Enter a test (preview)"><span class="nm">Enter a test (preview)</span></button>
         <button class="side-link" data-sec="Athlete tiers"><span class="nm">Athlete tiers</span></button>
         <button class="side-link" data-sec="Manual speed times"><span class="nm">Manual speed times</span></button>
         <button class="side-link" data-sec="Import OVR Connect times"><span class="nm">Import OVR Connect times</span></button>
@@ -1099,7 +1101,7 @@
     </div>
     <div class="card details-collapsed" data-apptab="athletes" id="perf-admin-card">
       <h2>Athlete graphs (coaches)</h2>
-      <p class="note">The same graphs families see, for any athlete. Comparison counts only where the family has turned it on. Gender is needed for comparisons.</p>
+      <p class="note">The same graphs families see, for any athlete, with the 40-yard chart and the test preview on this one page. Pick the athlete here. Progress and results follows this pick. Comparison counts only where the family has turned it on. Gender is needed for comparisons.</p>
       <div class="row" style="margin-top:10px;">
         <div><label>Athlete</label><select id="pg-athlete"></select></div>
         <div><label>Gender (for comparisons)</label><select id="pa-gender"><option value="">Not set</option><option value="M">Male</option><option value="F">Female</option></select></div>
@@ -1108,9 +1110,8 @@
       <p class="msg" id="pg-msg"></p>
       <button class="btn alt" id="btn-pa-details" type="button" aria-expanded="false">See the details</button>
       <div id="pa-report" style="margin-top:12px;"></div>
-    </div>
-    <div class="card" data-apptab="athletes" id="pv-card">
-      <h2>Enter a test (preview)</h2>
+      <div id="pa-chart" style="margin-top:16px;"></div>
+      <h3 style="margin:22px 0 6px;">Enter a test (preview)</h3>
       <p class="note">Type a test to see its percentiles against athletes of the same gender and age group. Max velocity is the top-speed number only. The 5-10-5 is the shuttle run. The 40-yard stands alone. <strong>Nothing is saved here.</strong> To save a result, use the Manual speed times card.</p>
       <div class="row" style="margin-top:10px;">
         <div><label for="pv-gender">Gender</label><select id="pv-gender"><option value="">Choose</option><option value="M">Male</option><option value="F">Female</option></select></div>
@@ -1560,6 +1561,9 @@
   // Add a new entry at the TOP each time something coaches should know about is added, with the next number in v.
   // tab = the admin tab the item is on, target = the id of its card. "Show me" takes the coach there.
   var COACH_NEWS = [
+    { v: 4, when: "December 2026", items: [
+      { icon: "📈", title: "Graphs on one page", text: "Athlete graphs (coaches) now holds the graphs, the 40-yard chart and the test preview. Pick the athlete there. Progress and results keeps the tables and result tools, and follows that pick.", tab: "athletes", target: "perf-admin-card" }
+    ] },
     { v: 3, when: "December 2026", items: [
       { icon: "🎯", title: "Athlete tiers: new rules", text: "Every athlete with results is placed. The weakest low area decides the tier. Athletes who are not low in any area are in Tier 5. Teen athletes no longer need parent approval.", tab: "athletes", target: "tiers-card" }
     ] },
@@ -2825,6 +2829,7 @@
   function placeResultsCard(forCoach) {
     var card = $("res-athlete").closest(".card");
     if (!card) return;
+    card.classList.toggle("coach-view", !!forCoach);
     if (!resultsCardHome) resultsCardHome = { parent: card.parentNode, next: card.nextElementSibling };
     var target = forCoach ? $("page-admin").querySelector(".side-main") : resultsCardHome.parent;
     if (target && card.parentNode !== target) {
@@ -2847,7 +2852,7 @@
   $("admin-side").querySelector('[data-sec="Athlete graphs (coaches)"]').addEventListener("click", async function () {
     var before = $("pg-athlete").value;
     var picked = await fillPerformancePicker();
-    if (picked && picked !== before) loadCoachReport(picked);
+    if (picked && picked !== before) coachPickMoved(picked);
   });
   async function loadResultsCard() {
     var sess = (await sb.auth.getSession()).data.session;
@@ -2862,6 +2867,7 @@
     if (keep && Array.prototype.some.call(sel.options, function (o) { return o.value === keep; })) sel.value = keep; // keep the athlete that was open
     $("res-scope-note").textContent = "Each test is compared with athletes of the same gender and age group, in any town, whose families turned on comparison. " +
       (resultsCoachView ? "As a coach or admin, you see every athlete here." : "Only your own athletes are shown here.");
+    if (resultsCoachView) { await fillPerformancePicker(); followCoachPick(); }
     loadResults();
   }
 
@@ -3057,7 +3063,7 @@
   }
   async function loadPerformanceAdmin() {
     var picked = await fillPerformancePicker();
-    if (picked) loadCoachReport(picked);
+    if (picked) coachPickMoved(picked);
   }
   async function loadCoachReport(athleteId) {
     var box = $("pa-report");
@@ -3135,10 +3141,10 @@
   }
   // After a result is saved, changed or deleted, the coach graphs and the preview show that athlete's new numbers.
   function refreshCoachGraphs(athleteId) {
-    if (athleteId && $("pg-athlete") && $("pg-athlete").value === athleteId) loadCoachReport(athleteId);
+    if (athleteId && $("pg-athlete") && $("pg-athlete").value === athleteId) coachPickMoved(athleteId);
   }
   // Called by the OVR file import after it saves results (app/ovr-import.js): the coach graphs show the new numbers.
-  window.sbResultsSaved = function () { if ($("pg-athlete") && $("pg-athlete").value) loadCoachReport($("pg-athlete").value); };
+  window.sbResultsSaved = function () { if ($("pg-athlete") && $("pg-athlete").value) coachPickMoved($("pg-athlete").value); };
   // The sections (Overall, Categories, Category shape, Percentile wheel, Measures) always show. Only the note at the bottom changes:
   // why no percentile can be shown yet, or the database's answer.
   function drawPreview(values, response, hint) {
@@ -3188,9 +3194,31 @@
     $("pv-fields").addEventListener("input", schedulePreview);
     runPreview();
   })();
+  // The 40-yard chart sits on the Athlete graphs page for a coach, and in Progress and results for a family.
+  function fortyChartBox() { return resultsCoachView ? $("pa-chart") : $("res-chart"); }
+  // Coach view: the Athlete graphs (coaches) picker is the one athlete pick. Progress and results follows it.
+  function followCoachPick() {
+    var pick = $("pg-athlete"), res = $("res-athlete");
+    if (!pick || !res || !pick.value) return;
+    var listed = Array.prototype.some.call(res.options, function (o) { return o.value === pick.value; });
+    if (!listed) {
+      var src = pick.options[pick.selectedIndex];
+      res.appendChild(new Option(src ? src.textContent.replace(/ \([^)]*\)$/, "") : "", pick.value));
+    }
+    res.value = pick.value;
+  }
+  // Coach view: the pick moved (on the graphs page, or after the list refilled). The graphs, chart, tables and preview all follow it.
+  function coachPickMoved(id) {
+    if (!id) return;
+    followCoachPick();
+    loadCoachReport(id);
+    if (resultsCoachView) loadResults();
+  }
   async function loadResults() {
     var id = $("res-athlete").value;
-    if (!id) { $("res-table").innerHTML = ""; $("res-pbs").textContent = ""; $("res-chart").innerHTML = ""; $("ach-box").innerHTML = ""; $("res-standing").innerHTML = ""; $("perf-box").innerHTML = ""; perfAthleteId = null; return; }
+    var chart = fortyChartBox();
+    if (resultsCoachView) $("res-coach-note").textContent = id ? "Showing " + $("res-athlete").selectedOptions[0].textContent + ". To change the athlete, pick one at the top of Athlete graphs (coaches)." : "";
+    if (!id) { $("res-table").innerHTML = ""; $("res-pbs").textContent = ""; chart.innerHTML = ""; $("ach-box").innerHTML = ""; $("res-standing").innerHTML = ""; $("perf-box").innerHTML = ""; perfAthleteId = null; return; }
     var rows = await fetchResults(id);
     loadPassport(id, rows);
     dashAthlete = id; dashRows = rows;
@@ -3201,7 +3229,7 @@
     $("res-pbs").textContent = names.length ? "Personal bests: " + names.join(" · ") : "No results yet.";
     loadAchievements(id, rows);
     loadStanding(id);
-    loadPerformance(id);
+    if (!resultsCoachView) loadPerformance(id); // a coach's graphs are on the Athlete graphs page
 
     $("res-table").innerHTML = "<tr><th>Date</th><th>40-yd</th><th>Broad</th><th>Vert</th><th>L-drill</th><th>Shuttle</th></tr>" + rows.map(function (x) {
       var cell = function (k, dec) {
@@ -3213,7 +3241,7 @@
     }).join("");
 
     var pts = rows.filter(function (x) { return x.f40 != null; });
-    if (pts.length < 2) { $("res-chart").innerHTML = "<p class='note'>The chart shows once there are two or more 40-yard times.</p>"; return; }
+    if (pts.length < 2) { chart.innerHTML = "<p class='note'>The chart shows once there are two or more 40-yard times.</p>"; return; }
     var vals = pts.map(function (x) { return Number(x.f40); });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), W = 560, H = 160, pad = 24;
     var xy = pts.map(function (x, i) {
@@ -3221,7 +3249,7 @@
       var py = pad + (Number(x.f40) - lo) / ((hi - lo) || 1) * (H - 2 * pad);
       return px.toFixed(1) + "," + py.toFixed(1);
     });
-    $("res-chart").innerHTML = "<div class='note'>40-yard time over time (lower is faster)</div><svg viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:560px;background:#fff;border:1px solid #e3e7ee;border-radius:8px;'><polyline fill='none' stroke='#001A33' stroke-width='3' points='" + xy.join(" ") + "'/>" +
+    chart.innerHTML = "<div class='note'>40-yard time over time (lower is faster)</div><svg viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:560px;background:#fff;border:1px solid #e3e7ee;border-radius:8px;'><polyline fill='none' stroke='#001A33' stroke-width='3' points='" + xy.join(" ") + "'/>" +
       xy.map(function (p) { var c = p.split(","); return "<circle cx='" + c[0] + "' cy='" + c[1] + "' r='5' fill='#e63946'/>"; }).join("") + "</svg>";
   }
 
@@ -3368,7 +3396,7 @@
   $("perf-gender-save").addEventListener("click", function () {
     if (perfAthleteId) savePerfGender(perfAthleteId, "perf-gender", "perf-msg", loadPerformance);
   });
-  $("pg-athlete").addEventListener("change", function () { loadCoachReport(this.value); });
+  $("pg-athlete").addEventListener("change", function () { coachPickMoved(this.value); });
   $("pa-gender-save").addEventListener("click", function () {
     var id = $("pg-athlete").value;
     if (id) savePerfGender(id, "pa-gender", "pg-msg", loadCoachReport);
