@@ -526,6 +526,7 @@
 
       <div class="card">
         <h2>My athletes</h2>
+        <p class="note hidden" id="admin-athletes-note">This list shows only the athletes on your own login. Every athlete is on the Admin page, under Athletes.</p>
         <div style="overflow-x:auto"><table id="athlete-table"></table></div>
         <p class="note">Comparison shows where an athlete stands against athletes in the same age group, in every town. It is off unless you turn it on. A teen with their own login in 8U, 10U or 12U needs an approval first, from a parent. A teen in 14U or older is approved as soon as the athlete is added. No names are shown.</p>
         <div id="teen-approval" style="margin-top:14px;"></div>
@@ -1767,7 +1768,11 @@
     loadBilling();
     var pendingRef = localStorage.getItem("sb_ref");
     if (pendingRef) sb.rpc("claim_referral", { p_code: pendingRef }).then(function () { localStorage.removeItem("sb_ref"); });
-    isAdmin().then(function (yes) { $("tab-admin").classList.toggle("hidden", !yes); });
+    isAdmin().then(function (yes) {
+      $("tab-admin").classList.toggle("hidden", !yes);
+      // An admin login opens the Admin page on its own: at sign-in, and when the site opens with a saved sign-in.
+      if (yes && !$("page-admin").classList.contains("show")) $("tab-admin").click();
+    });
   }
   function showAuth() {
     $("app-box").classList.add("hidden");
@@ -1792,9 +1797,13 @@
     athletes = r.data;
     // Teen accounts: the only athlete is their own "me" profile. They get the athlete view only.
     var teenOnly = athletes.length === 1 && athletes[0].is_self;
+    // An admin login is not a family dashboard, so it gets no Athlete view or Parent view buttons. Its card says where every athlete is.
+    var adminLogin = await isAdmin();
     $("card-add-athlete").classList.toggle("hidden", teenOnly);
     sideRefresh(SIDE_MENUS[1]);
-    $("dash-mode-parent").classList.toggle("hidden", teenOnly);
+    $("dash-mode-athlete").classList.toggle("hidden", adminLogin);
+    $("dash-mode-parent").classList.toggle("hidden", adminLogin || teenOnly);
+    $("admin-athletes-note").classList.toggle("hidden", !adminLogin);
     if (teenOnly || (!athleteViewSet && athletes.some(function (a) { return a.is_self; }))) {
       athleteViewSet = true;
       setDashMode("athlete");
@@ -1810,12 +1819,12 @@
     });
     var signupSess = (await sb.auth.getSession()).data.session;
     var fromSignup = !!(signupSess && signupSess.user && signupSess.user.user_metadata && signupSess.user.user_metadata.account_for);
-    var emptyLine = fromSignup ? "The athlete from your sign-up is not on this account. Add them above." : "No athletes yet. Add one above.";
+    var emptyLine = adminLogin ? "No athletes on this login. Every athlete is on the Admin page, under Athletes." : (fromSignup ? "The athlete from your sign-up is not on this account. Add them above." : "No athletes yet. Add one above.");
     $("athlete-table").innerHTML = athletes.length ? html : "<tr><td>" + emptyLine + "</td></tr>";
     // An admin login sees every athlete on this card, the same as the Progress and results card on the admin page.
     // A family login sees its own athletes only.
     var resultChoices = athletes;
-    if (await isAdmin()) {
+    if (adminLogin) {
       var everyone = await sb.from("athletes").select("id, first_name, last_initial, age_group").order("first_name");
       if (!everyone.error && everyone.data) resultChoices = everyone.data;
     }
