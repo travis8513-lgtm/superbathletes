@@ -227,6 +227,7 @@
   .perf-sub { color:#A5ACAF; font-size:13px; margin:4px 0 0; }
   .perf-panel { background:#002244; border:1px solid #1B3A5C; border-radius:12px; padding:14px; margin-top:12px; min-width:0; }
   .perf-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  #res-card.details-collapsed .details-only { display:none; }
   .perf-split { display:grid; grid-template-columns:200px 1fr; gap:12px; margin-top:12px; }
   .perf-split > .perf-panel { margin-top:0; }
   .perf-ring { width:170px; height:170px; display:block; margin:0 auto; }
@@ -580,16 +581,17 @@
         <p class="msg" id="reg-msg"></p>
         <div style="overflow-x:auto"><table id="my-regs"></table></div>
       </div>
-      <div class="card">
+      <div class="card details-collapsed" id="res-card">
         <h2>Progress and results</h2>
         <div class="row">
           <div><label>Athlete</label><select id="res-athlete"></select></div>
         </div>
+        <button class="btn alt" id="btn-res-details" type="button" aria-expanded="false">See the details</button>
         <div id="res-pbs" class="note" style="margin-top:8px;"></div>
         <div id="ach-box" style="margin-top:10px;"></div>
         <div id="ach-cert" style="display:none;"></div>
         <div id="res-chart" style="margin-top:10px;"></div>
-        <div style="overflow-x:auto"><table id="res-table"></table></div>
+        <div class="details-only" style="overflow-x:auto"><table id="res-table"></table></div>
         <div id="res-standing" style="margin-top:16px;"></div>
         <button class="btn alt" id="btn-result-card">Make result card (latest test)</button>
         <button class="btn alt" id="btn-recruit-report">Recruiting report</button>
@@ -3243,6 +3245,12 @@
   });
 
   $("res-athlete").addEventListener("change", loadResults);
+  // The progress card keeps its graphs on show. The tables (by date, latest results, all tests) sit behind this one button.
+  $("btn-res-details").addEventListener("click", function () {
+    var collapsed = $("res-card").classList.toggle("details-collapsed");
+    this.textContent = collapsed ? "See the details" : "Hide the details";
+    this.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  });
   $("perf-gender-save").addEventListener("click", function () {
     if (perfAthleteId) savePerfGender(perfAthleteId, "perf-gender", "perf-msg", loadPerformance);
   });

@@ -388,7 +388,7 @@
       return "<tr>" + cells + "</tr>";
     }).join("");
 
-    out.push('<div class="perf-grid"><div class="perf-panel"><h3>' + (cur ? "Latest results" : "Latest test: " + shortDate(latest.test_date)) + "</h3>" +
+    out.push('<div class="perf-grid details-only"><div class="perf-panel"><h3>' + (cur ? "Latest results" : "Latest test: " + shortDate(latest.test_date)) + "</h3>" +
       (cur ? '<p class="perf-sub">Each measure shows its own newest result from the last 12 months, with the date it was taken.</p>' : "") +
       '<table class="perf-table"><tr><th>Measure</th><th>Result</th><th>Taken</th><th>Percentile</th></tr>' + latestRows + "</table>" +
       '<p class="perf-sub">* The 40-yard time stands alone: it is not in a category or the overall.</p></div>');
