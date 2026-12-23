@@ -2758,20 +2758,19 @@
   var TEEN_APPROVAL_TEEN = "Sharing needs an approval first. Under My athletes, get a code and show it to a parent. If you are 18 or older, show the code to Superb Athletes instead. The code works for 24 hours.";
   var TEEN_APPROVAL_COACH = "This athlete has their own login, and sharing needs an approval first. The athlete makes a code under My athletes, and a parent enters it. For an adult 18 or older, Superb Athletes checks the age and approves it.";
 
-  // A teen (13 or older) gets a Result card or Recruiting report only after the family turns on sharing (the passport switch).
+  // Every athlete's Result card or Recruiting report is made only after the family turns on sharing (the passport switch).
+  // This applies at every age, including 8U, 10U and 12U.
   // A teen with their own login also needs a parent's approval first (or an age check, for an adult 18 or older).
-  // Age groups 8U, 10U and 12U are under 13. Any other athlete, or one with no age group, is treated as a teen.
   // Returns the message to show when the card or report is held back, or "" when it can be made.
   async function sharingHold(athleteId) {
-    var r = await sb.from("athletes").select("age_group, passport_shared, is_self, parent_approved_at").eq("id", athleteId).maybeSingle();
+    var r = await sb.from("athletes").select("passport_shared, is_self, parent_approved_at").eq("id", athleteId).maybeSingle();
     if (r.error) return "Could not check the sharing setting: " + r.error.message;
     if (!r.data) return "Pick an athlete first.";
     if (r.data.is_self && !r.data.parent_approved_at) return resultsCoachView ? TEEN_APPROVAL_COACH : TEEN_APPROVAL_TEEN;
-    if (["8U", "10U", "12U"].indexOf(r.data.age_group) !== -1) return "";
     if (r.data.passport_shared) return "";
     return resultsCoachView
-      ? "This athlete is 13 or older. The family has to turn on sharing first, under Performance passport. Then try again."
-      : "This athlete is 13 or older. Turn on \"Share this passport with a link\" under Performance passport first. Then try again.";
+      ? "Sharing is off for this athlete. The family has to turn on sharing first, under Performance passport. Then try again."
+      : "Sharing is off for this athlete. Turn on \"Share this passport with a link\" under Performance passport first. Then try again.";
   }
 
   function personalBests(rows) {
