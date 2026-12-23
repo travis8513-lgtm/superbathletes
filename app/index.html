@@ -176,7 +176,7 @@
     .side-menu-btn .side-burger { margin:0; }
     .side-menu-text { display:none; }
     .side-main { max-width:960px; }
-    .side-wrap.collapsed .side-menu { display:none; }
+    .side-wrap.collapsed .side-menu:not(.side-menu-right) { display:none; }
     .side-wrap.collapsed .side-main { margin:0 auto; }
   }
   @media (max-width:768px) {
@@ -187,6 +187,23 @@
     .side-menu { position:fixed; top:0; bottom:0; left:0; width:min(86vw, 320px); max-height:none; border-radius:0; border:0; border-right:2px solid #69BE28; transform:translateX(-102%); transition:transform .2s ease; z-index:95; }
     .side-menu.open { transform:none; }
     .side-scrim.open { display:block; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(0,0,0,.6); z-index:90; }
+  }
+  /* Quick links: a second column on the right (computers) or a drawer from the right (phones). Same look and behaviour as the side menus. It starts folded on computers. */
+  .side-main { order:1; }
+  .side-menu-right { order:2; }
+  .side-quick-btn, .side-quick-btn .side-menu-text { display:none; }
+  @media (min-width:769px) {
+    .side-quick-btn { display:flex; position:absolute; top:0; right:0; z-index:2; height:40px; align-items:center; gap:8px; margin:0; padding:0 12px; background:#002244; border:1px solid #69BE28; border-radius:10px; color:#FFFFFF; font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:1px; font-size:13px; cursor:pointer; }
+    .side-quick-btn:hover { background:#001A33; }
+    .side-quick-btn .side-burger { margin:0; }
+    .side-quick-btn .side-menu-text { display:inline; }
+    .side-wrap.quick-collapsed .side-menu-right { display:none; }
+  }
+  @media (max-width:768px) {
+    .side-quick-btn { display:flex; position:fixed; right:12px; bottom:14px; z-index:93; align-items:center; gap:8px; height:44px; padding:0 14px; background:#002244; border:1px solid #69BE28; border-radius:22px; color:#FFFFFF; font-family:Rajdhani, Arial, sans-serif; text-transform:uppercase; letter-spacing:1px; font-size:14px; cursor:pointer; }
+    .side-quick-btn .side-menu-text { display:inline; }
+    .side-menu-right { position:fixed; top:0; bottom:0; right:0; left:auto; width:min(86vw, 320px); max-height:none; border-radius:0; border:0; border-left:2px solid #69BE28; transform:translateX(102%); transition:transform .2s ease; z-index:95; }
+    .side-menu-right.open { transform:none; }
   }
   .ham-btn { display:none; }
   @media (max-width:768px) {
@@ -229,6 +246,7 @@
   .perf-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
   #res-card.details-collapsed .details-only { display:none; }
   #perf-admin-card.details-collapsed .details-only { display:none; }
+  #pv-box.measures-hidden .pv-measures { display:none; }
   #dash-perf.details-collapsed .details-only { display:none; }
   #res-card.coach-view .coach-hide { display:none; }
   #res-card:not(.coach-view) .coach-show { display:none; }
@@ -446,7 +464,7 @@
 
     <!-- signed in -->
     <div id="app-box" class="hidden">
-      <div class="side-wrap">
+      <div class="side-wrap quick-collapsed">
       <button class="side-menu-btn" id="app-menu-btn" aria-controls="app-side" aria-expanded="false" aria-label="Show or hide the account sections"><svg class="side-burger" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg><span class="side-menu-text">Sections: <span class="side-menu-now" id="app-menu-now">Home</span></span></button>
       <div class="side-scrim" id="app-scrim"></div>
       <aside class="side-menu" id="app-side" aria-label="Account sections">
@@ -490,6 +508,28 @@
           <button class="side-link" data-sec="Messages with Kory"><span class="nm">Messages with Kory</span></button>
           <button class="side-link" data-sec="Leave a review"><span class="nm">Leave a review</span></button>
           <button class="side-link" data-go-page="board"><span class="nm">Leaderboard (opens the leaderboard page)</span></button>
+        </div>
+      </aside>
+      <button class="side-quick-btn" id="app-quick-btn" aria-controls="app-quick" aria-expanded="false" aria-label="Show or hide quick links"><svg class="side-burger" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg><span class="side-menu-text">Quick links</span></button>
+      <div class="side-scrim" id="app-quick-scrim"></div>
+      <aside class="side-menu side-menu-right" id="app-quick" aria-label="Quick links">
+        <div class="side-head">Quick links</div>
+        <div class="side-group">
+          <h4>Results</h4>
+          <button class="side-link" data-sec="Enter a speed test result"><span class="nm">Enter a speed test result</span></button>
+          <button class="side-link" data-sec="Progress and results"><span class="nm">Progress and results (graphs)</span></button>
+          <button class="side-link" data-sec="Performance passport"><span class="nm">Performance passport</span></button>
+        </div>
+        <div class="side-group">
+          <h4>My athletes</h4>
+          <button class="side-link" data-sec="#card-add-athlete"><span class="nm">Add an athlete</span></button>
+          <button class="side-link" data-sec="My athletes"><span class="nm">My athletes</span></button>
+        </div>
+        <div class="side-group">
+          <h4>Account</h4>
+          <button class="side-link" data-sec="Messages with Kory"><span class="nm">Messages with Kory</span></button>
+          <button class="side-link" data-sec="Invite friends and gift cards"><span class="nm">Invite friends and gift cards</span></button>
+          <button class="side-link" data-click="btn-signout"><span class="nm">Sign out</span></button>
         </div>
       </aside>
       <div class="side-main">
@@ -763,7 +803,7 @@
 
   <!-- ADMIN (only visible to admins) -->
   <section class="page" id="page-admin">
-    <div class="side-wrap">
+    <div class="side-wrap quick-collapsed">
     <button class="side-menu-btn" id="admin-menu-btn" aria-controls="admin-side" aria-expanded="false" aria-label="Show or hide the admin sections"><svg class="side-burger" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg><span class="side-menu-text">Admin sections: <span class="side-menu-now" id="admin-menu-now">Business overview</span></span></button>
     <div class="side-scrim" id="admin-scrim"></div>
     <aside class="side-menu" id="admin-side" aria-label="Admin sections">
@@ -782,6 +822,7 @@
         <button class="side-link" data-sec="Manual speed times"><span class="nm">Manual speed times</span></button>
         <button class="side-link" data-sec="Import OVR Connect times"><span class="nm">Import OVR Connect times</span></button>
         <button class="side-link" data-sec="Athletes"><span class="nm">Athletes</span></button>
+        <button class="side-link" data-sec="Team management"><span class="nm">Team management</span></button>
         <button class="side-link" data-sec="Teen comparison approvals"><span class="nm">Teen comparison approvals</span></button>
         <button class="side-link" data-sec="Performance passports: coach notes and videos"><span class="nm">Performance passports: coach notes and videos</span></button>
         <button class="side-link" data-sec="Coach notes"><span class="nm">Coach notes</span></button>
@@ -833,6 +874,39 @@
         <button class="side-link" data-sec="More downloads"><span class="nm">More downloads</span></button>
         <button class="side-link" data-sec="Shop items and orders"><span class="nm">Shop items and orders</span></button>
         <button class="side-link" data-sec="Sign-ups and exports"><span class="nm">Sign-ups and exports</span></button>
+      </div>
+    </aside>
+    <button class="side-quick-btn" id="admin-quick-btn" aria-controls="admin-quick" aria-expanded="false" aria-label="Show or hide quick links"><svg class="side-burger" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg><span class="side-menu-text">Quick links</span></button>
+    <div class="side-scrim" id="admin-quick-scrim"></div>
+    <aside class="side-menu side-menu-right" id="admin-quick" aria-label="Quick links">
+      <div class="side-head">Quick links</div>
+      <div class="side-group">
+        <h4>To do</h4>
+        <button class="side-link" data-sec="Sign-ups and exports"><span class="nm">Sign-ups and exports</span><span class="side-badge" id="quick-signups" title="Sign-ups not contacted yet"></span></button>
+        <button class="side-link" data-sec="Video form checks"><span class="nm">Video form checks</span><span class="side-badge" id="quick-checks" title="Video checks waiting for a reply"></span></button>
+        <button class="side-link" data-sec="Parent reviews"><span class="nm">Parent reviews</span><span class="side-badge" id="quick-reviews" title="Reviews waiting for approval"></span></button>
+      </div>
+      <div class="side-group">
+        <h4>Today</h4>
+        <button class="side-link" data-sec="#admin-overview"><span class="nm">Business overview</span></button>
+        <button class="side-link" data-sec="Athletes"><span class="nm">Athletes</span></button>
+        <button class="side-link" data-sec="Team management"><span class="nm">Team management</span></button>
+        <button class="side-link" data-sec="Athlete graphs (coaches)"><span class="nm">Athlete graphs (coaches)</span></button>
+      </div>
+      <div class="side-group">
+        <h4>Schedule</h4>
+        <button class="side-link" data-sec="Schedule sessions"><span class="nm">Schedule sessions</span></button>
+        <button class="side-link" data-sec="Attendance and waitlist"><span class="nm">Attendance and waitlist</span></button>
+      </div>
+      <div class="side-group">
+        <h4>Money</h4>
+        <button class="side-link" data-sec="Memberships"><span class="nm">Memberships</span></button>
+        <button class="side-link" data-sec="Invoices"><span class="nm">Invoices</span></button>
+        <button class="side-link" data-sec="Reports"><span class="nm">Reports</span></button>
+      </div>
+      <div class="side-group">
+        <h4>Messages</h4>
+        <button class="side-link" data-sec="Messages"><span class="nm">Messages</span></button>
       </div>
     </aside>
     <div class="side-main">
@@ -1103,7 +1177,7 @@
     </div>
     <div class="card details-collapsed" data-apptab="athletes" id="perf-admin-card">
       <h2>Athlete graphs (coaches)</h2>
-      <p class="note">The same graphs families see, for any athlete, with the 40-yard chart and the test preview on this one page. Pick the athlete here. Progress and results follows this pick. Comparison counts only where the family has turned it on. Gender is needed for comparisons.</p>
+      <p class="note">The same graphs families see, for any athlete, with the 40-yard chart on this one page. The test preview is behind its own button, below the chart. Pick the athlete here. Progress and results follows this pick. Comparison counts only where the family has turned it on. Gender is needed for comparisons.</p>
       <div class="row" style="margin-top:10px;">
         <div><label>Athlete</label><select id="pg-athlete"></select></div>
         <div><label>Gender (for comparisons)</label><select id="pa-gender"><option value="">Not set</option><option value="M">Male</option><option value="F">Female</option></select></div>
@@ -1113,6 +1187,8 @@
       <button class="btn alt" id="btn-pa-details" type="button" aria-expanded="false">See the details</button>
       <div id="pa-report" style="margin-top:12px;"></div>
       <div id="pa-chart" style="margin-top:16px;"></div>
+      <button class="btn alt" id="btn-pv-open" type="button" aria-expanded="false" aria-controls="pv-section" style="margin-top:22px;">Open the test (preview)</button>
+      <div id="pv-section" class="hidden">
       <h3 style="margin:22px 0 6px;">Enter a test (preview)</h3>
       <p class="note">Type a test to see its percentiles against athletes of the same gender and age group. Max velocity is the top-speed number only. The 5-10-5 is the shuttle run. The 40-yard stands alone. <strong>Nothing is saved here.</strong> To save a result, use the Manual speed times card.</p>
       <div class="row" style="margin-top:10px;">
@@ -1121,7 +1197,9 @@
       </div>
       <p class="note" id="pv-filled" style="margin-top:10px;"></p>
       <div class="row" id="pv-fields" style="margin-top:10px;"></div>
+      <button class="btn alt" id="btn-pv-measures" type="button" aria-expanded="true" aria-controls="pv-box" style="margin-top:12px;">Hide measures</button>
       <div id="pv-box" style="margin-top:12px;"><p class="note">Choose a gender and an age code to see percentiles.</p></div>
+      </div>
     </div>
     <div class="card" data-apptab="athletes" id="tiers-card">
       <h2>Athlete tiers</h2>
@@ -1129,6 +1207,13 @@
       <button class="btn" id="btn-tiers">Work out tiers</button>
       <p class="msg" id="tiers-msg"></p>
       <div id="tiers-out"></div>
+    </div>
+    <div class="card" id="team-card">
+      <h2>Team management</h2>
+      <p class="note">Coaches and admins only. Each athlete with the email of the family login that manages them, and every admin and coach login. Families never see this list. An athlete with their own login shows no email.</p>
+      <label for="team-search">Search by name or email</label>
+      <input id="team-search" placeholder="Type a name or email" autocomplete="off">
+      <div style="overflow-x:auto"><div id="team-list"><p class="note">Loading the team list...</p></div></div>
     </div>
     <div class="card">
       <h2>Athletes</h2>
@@ -2393,6 +2478,33 @@
 
   function adminMsg(text, ok) { setMsg("admin-msg", text, ok); }
 
+  // ----- Team management (admin and coach logins): each athlete with the email of the family login that manages them, and every staff login -----
+  var teamRows = [];
+  async function loadTeamDirectory() {
+    var box = $("team-list");
+    if (!box) return;
+    var r = await sb.rpc("admin_team_directory");
+    if (r.error) { teamRows = []; box.innerHTML = "<p class='note'>Could not load the team list: " + esc(r.error.message) + "</p>"; return; }
+    teamRows = r.data || [];
+    renderTeamDirectory();
+  }
+  function renderTeamDirectory() {
+    var box = $("team-list");
+    if (!box) return;
+    var q = ($("team-search").value || "").trim().toLowerCase();
+    var rows = teamRows.filter(function (x) {
+      return !q || ((x.person_name || "") + " " + (x.person_email || "") + " " + (x.person_role || "")).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!rows.length) { box.innerHTML = "<p class='note'>" + (teamRows.length ? "Nobody matches that search." : "No athletes or staff logins yet.") + "</p>"; return; }
+    var html = "<table><tr><th>Name</th><th>Type</th><th>Email</th><th>Notes</th></tr>";
+    rows.forEach(function (x) {
+      var mail = x.person_email ? "<a href='mailto:" + esc(x.person_email) + "'>" + esc(x.person_email) + "</a>" : "<span class='note'>Not shown</span>";
+      html += "<tr><td>" + esc(x.person_name || "Staff login") + "</td><td>" + esc(x.person_role) + "</td><td>" + mail + "</td><td>" + esc(x.person_note || "") + "</td></tr>";
+    });
+    box.innerHTML = html + "</table>";
+  }
+  $("team-search").addEventListener("input", renderTeamDirectory);
+
   // ----- Teen comparison approvals (admin): approve a teen's code with a reason; take it back -----
   var TA_WHY = { admin_parent_permission: "A parent gave permission", admin_adult_checked: "18 or older (age checked)", parent: "A parent approved", auto_teen_own_login: "Approved automatically when added (14U or older, own login)" };
   async function loadTeenApprovalsAdmin() {
@@ -2484,6 +2596,7 @@
     loadThread();
     loadTeenApprovalsAdmin();
     loadPerformanceAdmin();
+    loadTeamDirectory();
     var firstErr = s.error || w.error || a.error || as.error || m.error;
     if (firstErr) { adminMsg("Could not load: " + firstErr.message, false); return; }
 
@@ -3181,6 +3294,12 @@
   // why no percentile can be shown yet, or the database's answer.
   function drawPreview(values, response, hint) {
     $("pv-box").innerHTML = "<div class='perf-report'>" + SBPerformance.previewHTML(values, response, hint) + "</div>";
+    // The Measures heading and table get a class, so the Hide measures button can fold them away. The note under them stays.
+    var measuresHead = Array.prototype.find.call($("pv-box").querySelectorAll("h3"), function (h) { return h.textContent === "Measures"; });
+    if (measuresHead) {
+      measuresHead.classList.add("pv-measures");
+      if (measuresHead.nextElementSibling) measuresHead.nextElementSibling.classList.add("pv-measures");
+    }
   }
   function runPreview() {
     var box = $("pv-box");
@@ -3425,6 +3544,17 @@
     this.textContent = collapsed ? "See the details" : "Hide the details";
     this.setAttribute("aria-expanded", collapsed ? "false" : "true");
   });
+  // The coach's test preview stays closed until its button is pressed. Its Measures table has a hide button. Results are saved on the Manual speed times card.
+  $("btn-pv-open").addEventListener("click", function () {
+    var open = $("pv-section").classList.toggle("hidden") === false;
+    this.textContent = open ? "Close the test (preview)" : "Open the test (preview)";
+    this.setAttribute("aria-expanded", String(open));
+  });
+  $("btn-pv-measures").addEventListener("click", function () {
+    var hidden = $("pv-box").classList.toggle("measures-hidden");
+    this.textContent = hidden ? "Show measures" : "Hide measures";
+    this.setAttribute("aria-expanded", hidden ? "false" : "true");
+  });
   $("perf-gender-save").addEventListener("click", function () {
     if (perfAthleteId) savePerfGender(perfAthleteId, "perf-gender", "perf-msg", loadPerformance);
   });
@@ -3577,6 +3707,13 @@
     adminMsg("Attendance saved.", true);
   });
 
+  // Red count badges on the admin Quick links bar: how many rows wait on each card.
+  // The loaders that fill those cards set them, so each number comes from the same rows the card shows.
+  function setQuickBadge(id, n) {
+    var b = $(id);
+    if (b) b.textContent = n > 0 ? (n > 99 ? "99+" : String(n)) : "";
+  }
+
   // Lead tracking: status, notes and follow-up date for each sign-up
   async function loadLeads() {
     var r = await sb.from("leads").select("id, name, email, created_at, status, notes, follow_up_on").order("created_at", { ascending: false });
@@ -3590,6 +3727,7 @@
     }).join("");
     var due = (r.data || []).filter(function (x) { return x.follow_up_on && x.follow_up_on <= new Date().toISOString().slice(0, 10) && x.status !== "closed"; });
     if (due.length) $("admin-leads").insertAdjacentHTML("beforebegin", "<p class='msg bad'>Follow up today or overdue: " + due.map(function (x) { return esc(x.name || x.email); }).join(", ") + "</p>");
+    setQuickBadge("quick-signups", (r.data || []).filter(function (x) { return x.status === "new"; }).length);
   }
   async function saveLead(id) {
     var r = await sb.from("leads").update({
@@ -4100,6 +4238,8 @@
         "<br><input id='reply-" + esc(x.id) + "' value='" + esc(x.reply || "") + "' placeholder='Your reply'> " +
         "<button class='btn' data-act='check-reply' data-id='" + esc(x.id) + "'>Send reply</button></div>";
     }).join("") || "<p class='note'>No video checks yet.</p>";
+    setQuickBadge("quick-reviews", (r.data || []).filter(function (x) { return !x.approved; }).length);
+    setQuickBadge("quick-checks", (f.data || []).filter(function (x) { return x.status !== "answered"; }).length);
 
     var a = await sb.from("athletes").select("id, first_name, last_initial").order("first_name");
     $("cn-athlete").innerHTML = (a.data || []).map(function (x) {
@@ -4644,6 +4784,7 @@
       var c = sideCardFor(m, b.dataset.sec);
       b.classList.toggle("side-off", !c || c.classList.contains("hidden"));
     });
+    if (typeof QUICK_MENUS !== "undefined") QUICK_MENUS.forEach(function (q) { if (q.m === m) quickRefresh(q); });
   }
   function sideClose(m) {
     $(m.side).classList.remove("open");
@@ -4662,6 +4803,7 @@
       else { b.removeAttribute("aria-current"); }
     });
     $(m.now).textContent = now;
+    if (typeof QUICK_MENUS !== "undefined") QUICK_MENUS.forEach(function (q) { if (q.m === m) quickHighlight(q, target); });
     sideRefresh(m);
     if (fromBar) sideHide(m); else sideClose(m);
     window.scrollTo(0, 0);
@@ -4731,6 +4873,59 @@
         sideHide(m);
       });
     });
+  });
+  // Quick links: a second column on the right (computers) or a drawer from the right (phones). Each uses the sections of its side menu.
+  // It starts folded on computers, so the page keeps its width. Picking a link shows that section and closes the drawer on phones.
+  // Picking a link never folds the left side menu. The highlight follows whichever menu was used (see sideShow).
+  var QUICK_MENUS = [
+    { m: SIDE_MENUS[0], bar: "admin-quick", btn: "admin-quick-btn", scrim: "admin-quick-scrim" },
+    { m: SIDE_MENUS[1], bar: "app-quick", btn: "app-quick-btn", scrim: "app-quick-scrim" }
+  ];
+  function quickRefresh(q) {
+    $(q.bar).querySelectorAll("[data-sec]").forEach(function (b) {
+      var c = sideCardFor(q.m, b.dataset.sec);
+      b.classList.toggle("side-off", !c || c.classList.contains("hidden"));
+    });
+  }
+  function quickHighlight(q, target) {
+    var card = sideCardFor(q.m, target);
+    $(q.bar).querySelectorAll("[data-sec]").forEach(function (b) {
+      var on = !!card && sideCardFor(q.m, b.dataset.sec) === card;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+  }
+  function quickClose(q) {
+    $(q.bar).classList.remove("open");
+    $(q.scrim).classList.remove("open");
+    $(q.btn).setAttribute("aria-expanded", String(wideSide.matches && !$(q.bar).parentNode.classList.contains("quick-collapsed")));
+  }
+  QUICK_MENUS.forEach(function (q) {
+    $(q.btn).setAttribute("aria-expanded", String(wideSide.matches && !$(q.bar).parentNode.classList.contains("quick-collapsed")));
+    $(q.btn).addEventListener("click", function () {
+      if (wideSide.matches) {
+        var fold = !$(q.bar).parentNode.classList.contains("quick-collapsed");
+        $(q.bar).parentNode.classList.toggle("quick-collapsed", fold);
+        this.setAttribute("aria-expanded", String(!fold));
+        if (!fold) quickRefresh(q);
+        return;
+      }
+      var open = $(q.bar).classList.toggle("open");
+      $(q.scrim).classList.toggle("open", open);
+      this.setAttribute("aria-expanded", String(open));
+      if (open) quickRefresh(q);
+    });
+    $(q.scrim).addEventListener("click", function () { quickClose(q); });
+    $(q.bar).querySelectorAll("[data-sec]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        sideShow(q.m, b.dataset.sec, false);
+        quickClose(q);
+      });
+    });
+    $(q.bar).querySelectorAll("[data-click]").forEach(function (b) {
+      b.addEventListener("click", function () { var t = $(b.dataset.click); if (t) t.click(); });
+    });
+    quickRefresh(q);
   });
   sideShow(SIDE_MENUS[1], "#app-home");
 
