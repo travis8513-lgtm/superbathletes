@@ -2766,8 +2766,8 @@
     var r = await sb.from("athletes").select("age_group, passport_shared, is_self, parent_approved_at").eq("id", athleteId).maybeSingle();
     if (r.error) return "Could not check the sharing setting: " + r.error.message;
     if (!r.data) return "Pick an athlete first.";
-    if (["8U", "10U", "12U"].indexOf(r.data.age_group) !== -1) return "";
     if (r.data.is_self && !r.data.parent_approved_at) return resultsCoachView ? TEEN_APPROVAL_COACH : TEEN_APPROVAL_TEEN;
+    if (["8U", "10U", "12U"].indexOf(r.data.age_group) !== -1) return "";
     if (r.data.passport_shared) return "";
     return resultsCoachView
       ? "This athlete is 13 or older. The family has to turn on sharing first, under Performance passport. Then try again."
