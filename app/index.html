@@ -394,12 +394,36 @@
     <!-- signed out: two separate sign-in boxes -->
     <div class="card" id="auth-box">
       <h3 style="margin:0 0 10px">Parents and athletes</h3>
-      <p>Parents sign in here to add your athletes and enter their speed test results. Athletes 13 and older can make their own account.</p>
+      <p>Parents sign in here to add your athletes and enter their speed test results. New here? Create an account for yourself (13 or older) or for your child, and the athlete is added for you.</p>
       <div class="row">
         <div><label>Email</label><input id="a-email" type="email" autocomplete="email"></div>
         <div><label>Password (at least 6 characters)</label><input id="a-pass" type="password" autocomplete="current-password"></div>
       </div>
-      <label class="check"><input type="checkbox" id="a-age"> I am 13 or older, or I am a parent or guardian creating this account for my child.</label>
+      <div id="signup-details">
+        <p class="note">These boxes are used only when you create an account. Sign in ignores them.</p>
+        <label>Is this account for you, or for your child?</label>
+        <label class="check"><input type="radio" name="a-for" value="me"> Me</label>
+        <label class="check"><input type="radio" name="a-for" value="child"> My child</label>
+        <p class="note">Me: you must be 13 or older. My child: a parent or guardian creates the account for the child.</p>
+        <div class="row">
+          <div><label>First name</label><input id="a-first"></div>
+          <div><label>Last initial</label><input id="a-initial" maxlength="1"></div>
+          <div><label>Age group</label>
+            <select id="a-age-group"><option value="">Choose</option><option>8U</option><option>10U</option><option>12U</option><option>14U</option><option>16U</option><option>18U</option></select></div>
+          <div><label>Sport</label>
+            <select id="a-sport"><option>Not set</option><option>Football</option><option>Basketball</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Track</option><option>Volleyball</option><option>Other</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>Gender (for comparisons, optional)</label>
+            <select id="a-gender"><option value="">Not set</option><option value="M">Male</option><option value="F">Female</option></select></div>
+        </div>
+        <label class="check" id="a-13-row" style="display:none"><input type="checkbox" id="a-13"> I am 13 or older, and this is my own login (the athlete view opens for me).</label>
+        <p class="note" id="a-me-note" style="display:none">You are approved as soon as your profile is added, because you are 14 or older. Passport sharing stays off until you turn it on.</p>
+        <p class="note" id="a-child-note" style="display:none">Unless you untick these, your child's first name, last initial, age group, sport and results show on the public leaderboard, and their results count in comparisons with no name shown. You can turn either off later in My athletes.</p>
+        <label class="check"><input type="checkbox" id="a-show"> Show on the public leaderboard</label>
+        <label class="check"><input type="checkbox" id="a-compare"> Include in comparisons, no name shown</label>
+        <p class="note" id="a-defaults-note" style="display:none">The choices could not be loaded, so both boxes are unticked. Refresh the page to try again.</p>
+      </div>
       <button class="btn" id="btn-signin">Sign in</button>
       <button class="btn alt" id="btn-signup">Create account</button>
       <p class="msg" id="auth-msg"></p>
@@ -492,7 +516,7 @@
         </div>
         <label class="check"><input type="checkbox" id="n-show"> Show my athlete on the public leaderboard</label>
         <label class="check"><input type="checkbox" id="n-show-town"> Also show my athlete's town on the leaderboard (off unless you turn it on)</label>
-        <label class="check"><input type="checkbox" id="n-self"> This is me. I am 13 or older and this is my own login (the athlete view opens for me).</label>
+        <label class="check"><input type="checkbox" id="n-self"> This is me. I am 13 or older and this is my own login (the athlete view opens for me). If I pick 14U or older, this athlete is approved as soon as it is added. For 8U to 12U, a parent must approve it first.</label>
         <button class="btn" id="btn-add-athlete">Add athlete</button>
         <p class="msg" id="athlete-msg"></p>
       </div>
@@ -500,7 +524,7 @@
       <div class="card">
         <h2>My athletes</h2>
         <div style="overflow-x:auto"><table id="athlete-table"></table></div>
-        <p class="note">Comparison shows where an athlete stands against athletes in the same age group, in every town. It is off unless you turn it on. Teens with their own login need an approval first: a parent, or Superb Athletes for a teen who is 18 or older. No names are shown.</p>
+        <p class="note">Comparison shows where an athlete stands against athletes in the same age group, in every town. It is off unless you turn it on. A teen with their own login in 8U, 10U or 12U needs an approval first, from a parent. A teen in 14U or older is approved as soon as the athlete is added. No names are shown.</p>
         <div id="teen-approval" style="margin-top:14px;"></div>
       </div>
 
@@ -847,7 +871,7 @@
     </div>
     <div class="card" data-apptab="athletes">
       <h2>Teen comparison approvals</h2>
-      <p class="note">A teen makes a code in their own login and shows it to you. Enter the code and choose why it is allowed. Choose "A parent gave permission" only after a parent has told you so. Choose "18 or older" only after you have checked the person's age. Nobody under 18 can approve themselves. The same approval also lets the teen turn on passport sharing. Taking an approval back turns comparison off straight away. No results are shown here.</p>
+      <p class="note">A teen in 8U, 10U or 12U makes a code in their own login and shows it to you. Enter the code and choose why it is allowed. Choose "A parent gave permission" only after a parent has told you so. Choose "18 or older" only after you have checked the person's age. A teen in 14U or older on their own login is approved as soon as the athlete is added, so nobody waits here for them. The same approval also lets the teen turn on passport sharing. Taking an approval back turns comparison off straight away. No results are shown here.</p>
       <div class="row">
         <div><label>Code from the teen's login</label><input id="ta-code" maxlength="12" autocomplete="off" placeholder="Code" style="text-transform:uppercase"></div>
         <div><label>Why it is allowed</label><select id="ta-basis"><option value="">Choose one</option><option value="admin_parent_permission">A parent gave permission</option><option value="admin_adult_checked">The person is 18 or older (I checked)</option></select></div>
@@ -1436,13 +1460,89 @@
   if (location.hash && startTab) startTab.click();
 
   // ----- Auth -----
+  // Sign-up. "Me" needs the 13-or-older box and an age group of 14U or older. "My child" can use any age group.
+  // The details go with the sign-up, and the database makes the athlete from them (see the trigger SQL).
+  function signupChoiceChanged() {
+    var who = document.querySelector("input[name='a-for']:checked");
+    var forMe = !!who && who.value === "me";
+    $("a-13-row").style.display = forMe ? "" : "none";
+    if (!forMe) $("a-13").checked = false;
+    var sel = $("a-age-group");
+    Array.prototype.forEach.call(sel.options, function (o) { o.disabled = forMe && ["8U", "10U", "12U"].indexOf(o.value) !== -1; });
+    if (forMe && ["8U", "10U", "12U"].indexOf(sel.value) !== -1) sel.value = "";
+    applySignupChoices();
+  }
+  // The sign-up details, checked before anything is sent. Returns the message to show, or "" when the details are fine.
+  function signupProblem(d) {
+    if (!d.email || d.pass.length < 6) return "Enter an email and a password of at least 6 characters.";
+    if (d.forWho !== "me" && d.forWho !== "child") return "Choose Me or My child.";
+    if (!d.first) return "Enter the athlete's first name.";
+    if (["8U", "10U", "12U", "14U", "16U", "18U"].indexOf(d.age) === -1) return "Choose the athlete's age group.";
+    if (d.forWho === "me" && !d.thirteen) return "Tick the box that says you are 13 or older.";
+    if (d.forWho === "me" && ["8U", "10U", "12U"].indexOf(d.age) !== -1) return "An account for you needs an age group of 14U or older. For a child under 13, choose My child.";
+    return "";
+  }
+  // The details sent with the sign-up. The database makes the athlete from them.
+  function signupMetadata(d) {
+    return {
+      account_for: d.forWho,
+      first_name: d.first,
+      last_initial: (d.initial || "").toUpperCase(),
+      age_group: d.age,
+      sport: d.sport || "Not set",
+      gender: d.gender || "",
+      thirteen_or_older: !!d.thirteen,
+      show_on_board: !!d.showBoard,
+      include_compare: !!d.includeCompare
+    };
+  }
+  // The two boxes start ticked or unticked as the database switches say (signup_athlete_defaults).
+  // If the switches cannot be loaded, both boxes stay unticked, so the athlete is private until the family ticks them.
+  var signupDefaults = null;
+  var signupDefaultsTried = false;
+  function signupChoices(forWho) {
+    var key = forWho === "me" ? "me" : "child";
+    if (!signupDefaults) return { board: false, compare: false };
+    return { board: signupDefaults[key + "_board"] === true, compare: signupDefaults[key + "_compare"] === true };
+  }
+  function applySignupChoices() {
+    var who = document.querySelector("input[name='a-for']:checked");
+    var forWhoValue = who ? who.value : "";
+    var c = signupChoices(forWhoValue);
+    $("a-show").checked = c.board;
+    $("a-compare").checked = c.compare;
+    $("a-me-note").style.display = forWhoValue === "me" ? "" : "none";
+    $("a-child-note").style.display = forWhoValue === "child" ? "" : "none";
+    $("a-defaults-note").style.display = signupDefaultsTried && !signupDefaults ? "" : "none";
+  }
+  async function loadSignupDefaults() {
+    try {
+      var r = await sb.rpc("signup_athlete_defaults");
+      signupDefaults = (!r.error && r.data && typeof r.data === "object") ? r.data : null;
+    } catch (e) {
+      signupDefaults = null;
+    }
+    signupDefaultsTried = true;
+    applySignupChoices();
+  }
   async function signUp() {
-    var email = $("a-email").value.trim(), pass = $("a-pass").value;
-    if (!email || pass.length < 6) { setMsg("auth-msg", "Enter an email and a password of at least 6 characters.", false); return; }
-    if (!$("a-age").checked) { setMsg("auth-msg", "Tick the age box first. Accounts are for people 13 and older, or parents creating one for a child.", false); return; }
-    var r = await sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: new URL("./", location.href).href } });
+    var who = document.querySelector("input[name='a-for']:checked");
+    var d = {
+      email: $("a-email").value.trim(), pass: $("a-pass").value,
+      forWho: who ? who.value : "", first: $("a-first").value.trim(), initial: $("a-initial").value.trim(),
+      age: $("a-age-group").value, sport: $("a-sport").value, gender: $("a-gender").value, thirteen: $("a-13").checked,
+      showBoard: $("a-show").checked, includeCompare: $("a-compare").checked
+    };
+    var problem = signupProblem(d);
+    if (problem) { setMsg("auth-msg", problem, false); return; }
+    var r = await sb.auth.signUp({ email: d.email, password: d.pass, options: { data: signupMetadata(d), emailRedirectTo: new URL("./", location.href).href } });
     if (r.error) { setMsg("auth-msg", r.error.message, false); return; }
-    setMsg("auth-msg", "Account created. Check your email to confirm it, then sign in.", true);
+    // An email that already has an account can come back without an error and without a new login. Do not say the athlete was added.
+    if (r.data && r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) {
+      setMsg("auth-msg", "An account with this email already exists. Sign in instead.", false);
+      return;
+    }
+    setMsg("auth-msg", "Account created. Check your email to confirm it, then sign in. If the athlete is not on your account after you sign in, add them under Add an athlete.", true);
   }
   async function signIn() {
     var r = await sb.auth.signInWithPassword({ email: $("a-email").value.trim(), password: $("a-pass").value });
@@ -1674,6 +1774,8 @@
   }
   $("btn-signin").addEventListener("click", signIn);
   $("btn-signup").addEventListener("click", signUp);
+  document.querySelectorAll("input[name='a-for']").forEach(function (r) { r.addEventListener("change", signupChoiceChanged); });
+  loadSignupDefaults();
   $("btn-signout").addEventListener("click", signOut);
   $("btn-coach-signin").addEventListener("click", coachSignIn);
 
@@ -1701,7 +1803,10 @@
         "<button class='btn alt' data-act='edit' data-id='" + esc(a.id) + "'>Edit</button> " +
         "<button class='btn alt' data-act='remove' data-id='" + esc(a.id) + "'>Remove</button></td></tr>";
     });
-    $("athlete-table").innerHTML = athletes.length ? html : "<tr><td>No athletes yet. Add one above.</td></tr>";
+    var signupSess = (await sb.auth.getSession()).data.session;
+    var fromSignup = !!(signupSess && signupSess.user && signupSess.user.user_metadata && signupSess.user.user_metadata.account_for);
+    var emptyLine = fromSignup ? "The athlete from your sign-up is not on this account. Add them above." : "No athletes yet. Add one above.";
+    $("athlete-table").innerHTML = athletes.length ? html : "<tr><td>" + emptyLine + "</td></tr>";
     // An admin login sees every athlete on this card, the same as the Progress and results card on the admin page.
     // A family login sees its own athletes only.
     var resultChoices = athletes;
@@ -2275,7 +2380,7 @@
   function adminMsg(text, ok) { setMsg("admin-msg", text, ok); }
 
   // ----- Teen comparison approvals (admin): approve a teen's code with a reason; take it back -----
-  var TA_WHY = { admin_parent_permission: "A parent gave permission", admin_adult_checked: "18 or older (age checked)", parent: "A parent approved" };
+  var TA_WHY = { admin_parent_permission: "A parent gave permission", admin_adult_checked: "18 or older (age checked)", parent: "A parent approved", auto_teen_own_login: "Approved automatically when added (14U or older, own login)" };
   async function loadTeenApprovalsAdmin() {
     var box = $("ta-list");
     if (!box) return;
@@ -2805,6 +2910,7 @@
   // Who approved a teen's comparison, in plain words (never a name)
   function approvalSourceText(teen) {
     var when = esc(String(teen.parent_approved_at).slice(0, 10));
+    if (teen.approval_basis === "auto_teen_own_login") return "Approved automatically on " + when + " when this athlete was added (14U or older, own login).";
     if (teen.approval_basis === "admin_parent_permission") return "Superb Athletes approved comparison on " + when + " after a parent gave permission.";
     if (teen.approval_basis === "admin_adult_checked") return "Superb Athletes approved comparison on " + when + " because this athlete is 18 or older (age checked).";
     return "A parent approved comparison on " + when + ".";
