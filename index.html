@@ -87,6 +87,15 @@
   .track div::before { content:"\2713"; color:#69BE28; font-weight:900; margin-right:10px; }
   footer { color:#A5ACAF; background:#001A33; border-top:1px solid #1B3A5C; }
 </style>
+<style id="news-style">
+  /* News board: plain text posts, shown as written. Colours follow the page, so it works in light and dark themes. */
+  .news-head { margin:0 0 6px; font-size:18px; }
+  .news-item { border-top:1px solid rgba(127,127,127,.3); padding:10px 0; }
+  .news-item:first-child { border-top:0; padding-top:2px; }
+  .news-title { font-weight:700; }
+  .news-date { font-size:13px; opacity:.75; margin-top:2px; }
+  .news-body { white-space:pre-line; margin-top:6px; }
+</style>
 </head>
 <body>
 
@@ -125,6 +134,12 @@
   </div>
 </header>
 <div class="top-sections" id="top-sections">
+  <section id="news-box" style="display:none">
+    <div class="card">
+      <h2>News</h2>
+      <div id="news-list"></div>
+    </div>
+  </section>
   <section id="board">
     <div class="card">
       <h2>Top 10 speed board</h2>
@@ -600,6 +615,34 @@
     $("t10-msg").textContent = rows.length ? "" : "No speed scores shown yet.";
   }
   loadTop10();
+
+  // News (public): live website and "both" posts, newest first, up to three. Hidden and ended posts are left out.
+  // Plain text only, shown as written. The database also keeps these from visitors who are not signed in.
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function newsDate(iso) {
+    if (!iso) return "";
+    var d = new Date(String(iso).length === 10 ? iso + "T12:00:00" : iso);
+    return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  }
+  function liveNews(rows, audiences) {
+    var today = todayIso();
+    return (rows || []).filter(function (p) {
+      return !p.is_hidden && audiences.indexOf(p.audience) !== -1 && (!p.show_until || p.show_until >= today);
+    }).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); }).slice(0, 3);
+  }
+  function newsItemHtml(p) {
+    return "<div class='news-item'><div class='news-title'>" + esc(p.title) + "</div><div class='news-date'>" + esc(newsDate(p.created_at)) + "</div><div class='news-body'>" + esc(p.body) + "</div></div>";
+  }
+  async function loadNews() {
+    var r = await sb.from("news_posts").select("id, title, body, audience, show_until, is_hidden, created_at").eq("is_hidden", false).order("created_at", { ascending: false }).limit(20);
+    var rows = liveNews(r.data, ["website", "both"]);
+    $("news-box").style.display = rows.length ? "" : "none";
+    $("news-list").innerHTML = rows.map(newsItemHtml).join("");
+  }
+  loadNews();
 
   // Community: approved family reviews and an athlete spotlight (opted-in leaderboard only)
   async function loadCommunity() {

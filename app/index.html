@@ -291,6 +291,15 @@
   .perf-table th { color:#A5ACAF; font-size:11px; }
   @media (max-width:700px) { .perf-grid, .perf-split { grid-template-columns:1fr; } .perf-tiles { grid-template-columns:1fr 1fr; } }
 </style>
+<style id="news-style">
+  /* News board: plain text posts, shown as written. Colours follow the page, so it works in light and dark themes. */
+  .news-head { margin:0 0 6px; font-size:18px; }
+  .news-item { border-top:1px solid rgba(127,127,127,.3); padding:10px 0; }
+  .news-item:first-child { border-top:0; padding-top:2px; }
+  .news-title { font-weight:700; }
+  .news-date { font-size:13px; opacity:.75; margin-top:2px; }
+  .news-body { white-space:pre-line; margin-top:6px; }
+</style>
 </head>
 <body>
 
@@ -536,6 +545,10 @@
       </aside>
       <div class="side-main">
       <div class="card" id="app-home">
+        <div id="family-news" style="display:none">
+          <h3 class="news-head">News from Super Bathletes</h3>
+          <div id="family-news-list"></div>
+        </div>
         <p>Signed in as <strong id="who"></strong>. <button class="btn alt" id="btn-signout">Sign out</button></p>
         <div class="dash-switch">
           <button class="btn" id="dash-mode-athlete">Athlete view</button>
@@ -870,6 +883,7 @@
       </div>
       <div class="side-group">
         <h4>Website, shop and sign-ups</h4>
+        <button class="side-link" data-sec="News board"><span class="nm">News board</span></button>
         <button class="side-link" data-sec="Website text"><span class="nm">Website text</span></button>
         <button class="side-link" data-sec="Pictures"><span class="nm">Pictures</span></button>
         <button class="side-link" data-sec="Print a sign-up sign"><span class="nm">Print a sign-up sign</span></button>
@@ -893,6 +907,7 @@
         <button class="side-link" data-sec="#admin-overview"><span class="nm">Business overview</span></button>
         <button class="side-link" data-sec="Athletes"><span class="nm">Athletes</span></button>
         <button class="side-link" data-sec="Team management"><span class="nm">Team management</span></button>
+        <button class="side-link" data-sec="News board"><span class="nm">News board</span></button>
         <button class="side-link" data-sec="Athlete graphs (coaches)"><span class="nm">Athlete graphs (coaches)</span></button>
       </div>
       <div class="side-group">
@@ -1449,6 +1464,29 @@
       <div id="pic-current" class="row" style="margin-top:14px;"></div>
       <p class="msg" id="pic-msg"></p>
     </div>
+    <div class="card hidden" id="news-card">
+      <h2>News board</h2>
+      <p class="note">Short news for the Super Bathletes website home page, for families when they sign in, or both. Only Kory's login can post, hide or delete news, and only that login sees this card. Posting sends no email. Plain text only: no pictures and no links. Do not put athlete names, photos or results in a post unless that family has said yes.</p>
+      <label>Headline (up to 120 letters)</label>
+      <input id="news-title" maxlength="120">
+      <label>Message (up to 1,500 letters)</label>
+      <textarea id="news-body" rows="5" maxlength="1500" style="width:100%;padding:9px;font-size:16px;border:1px solid #bbb;border-radius:6px;"></textarea>
+      <div class="row">
+        <div><label>Show on</label>
+          <select id="news-audience">
+            <option value="website">Website home page</option>
+            <option value="families">Families (when they sign in)</option>
+            <option value="both">Website and families</option>
+          </select>
+        </div>
+        <div><label>Show until (optional)</label><input id="news-until" type="date"></div>
+      </div>
+      <button class="btn" id="btn-news-post">Post news</button>
+      <p class="msg" id="news-msg"></p>
+      <h3>Posts</h3>
+      <p class="note">Newest first. Hide keeps a post but stops it showing. Delete removes it for good.</p>
+      <div style="overflow-x:auto"><table id="admin-news"></table></div>
+    </div>
     <div class="card">
       <h2>Website text</h2>
       <p class="note">Edit the wording on the public pages, then click Save. Changes show on the site right away. Prices are not here, because they must match Stripe. Plain text only.</p>
@@ -1846,6 +1884,7 @@
     $("who").textContent = user.email;
     $("r-date").value = new Date().toISOString().slice(0, 10);
     loadAthletes();
+    loadFamilyNews();
     loadWorkouts();
     loadWaivers();
     loadResultsCard();
@@ -3870,6 +3909,87 @@
     $("nl-subject").value = ""; $("nl-body").value = "";
   });
 
+  // ----- News board (only Kory's login posts; families and visitors read) -----
+  // Plain text only: every post is written with esc() or textContent, never as HTML. The database rules are the real guard.
+  var NEWS_WHERE = { website: "the website home page", families: "families' Home (when they sign in)", both: "the website and families' Home" };
+  var NEWS_SHOWN = { website: "Website home page", families: "Families' Home", both: "Website and families' Home" };
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function newsDate(iso) {
+    if (!iso) return "";
+    var d = new Date(String(iso).length === 10 ? iso + "T12:00:00" : iso);
+    return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  }
+  function newsStatus(p) {
+    if (p.is_hidden) return "Hidden";
+    if (p.show_until && p.show_until < todayIso()) return "Ended " + newsDate(p.show_until);
+    return "Showing";
+  }
+  // Live posts for the given audiences, newest first, up to three. The database hides these already; this is a second check.
+  function liveNews(rows, audiences) {
+    var today = todayIso();
+    return (rows || []).filter(function (p) {
+      return !p.is_hidden && audiences.indexOf(p.audience) !== -1 && (!p.show_until || p.show_until >= today);
+    }).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); }).slice(0, 3);
+  }
+  function newsItemHtml(p) {
+    return "<div class='news-item'><div class='news-title'>" + esc(p.title) + "</div><div class='news-date'>" + esc(newsDate(p.created_at)) + "</div><div class='news-body'>" + esc(p.body) + "</div></div>";
+  }
+  async function loadNewsBoard() {
+    var r = await sb.from("news_posts").select("id, title, body, audience, show_until, is_hidden, created_at").order("created_at", { ascending: false }).limit(60);
+    if (r.error) { $("admin-news").innerHTML = ""; setMsg("news-msg", "Could not load the news posts: " + r.error.message, false); return; }
+    var rows = r.data || [];
+    $("admin-news").innerHTML = rows.length ? "<tr><th>Posted</th><th>Headline and message</th><th>Shown on</th><th>Status</th><th></th></tr>" + rows.map(function (p) {
+      return "<tr><td>" + esc(newsDate(p.created_at)) + "</td><td><strong>" + esc(p.title) + "</strong><br><span class='note' style='white-space:pre-line'>" + esc(p.body) + "</span></td><td>" + esc(NEWS_SHOWN[p.audience] || p.audience) + "</td><td>" + esc(newsStatus(p)) + "</td><td><button class='btn alt' data-news-act='" + (p.is_hidden ? "show" : "hide") + "' data-id='" + esc(p.id) + "'>" + (p.is_hidden ? "Show again" : "Hide") + "</button> <button class='btn alt' data-news-act='delete' data-id='" + esc(p.id) + "'>Delete</button></td></tr>";
+    }).join("") : "<tr><td colspan='5'>No news posts yet.</td></tr>";
+  }
+  $("btn-news-post").addEventListener("click", async function () {
+    var title = $("news-title").value.trim(), body = $("news-body").value.trim();
+    var audience = $("news-audience").value, until = $("news-until").value;
+    if (!title) { setMsg("news-msg", "Type a headline first.", false); return; }
+    if (!body) { setMsg("news-msg", "Type the message first.", false); return; }
+    if (until && until < todayIso()) { setMsg("news-msg", "That end date has already passed. Pick today or a later date, or leave it empty.", false); return; }
+    if (!confirm('Post "' + title + '" on ' + NEWS_WHERE[audience] + ' now? It shows right away. No email is sent.')) return;
+    var r = await sb.from("news_posts").insert({ title: title, body: body, audience: audience, show_until: until || null });
+    if (r.error) { setMsg("news-msg", "Could not post: " + r.error.message, false); return; }
+    $("news-title").value = ""; $("news-body").value = ""; $("news-until").value = "";
+    setMsg("news-msg", "Posted. No email was sent.", true);
+    loadNewsBoard();
+  });
+  $("admin-news").addEventListener("click", async function (e) {
+    var b = e.target.closest("button[data-news-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-news-act"), id = b.getAttribute("data-id");
+    if (act === "delete") {
+      if (!confirm("Delete this news post? It cannot be undone.")) return;
+      var d = await sb.from("news_posts").delete().eq("id", id);
+      if (d.error) { setMsg("news-msg", "Could not delete: " + d.error.message, false); return; }
+      setMsg("news-msg", "Deleted.", true);
+    } else {
+      var u = await sb.from("news_posts").update({ is_hidden: act === "hide" }).eq("id", id);
+      if (u.error) { setMsg("news-msg", "Could not change it: " + u.error.message, false); return; }
+      setMsg("news-msg", act === "hide" ? "Hidden. It no longer shows." : "Showing again.", true);
+    }
+    loadNewsBoard();
+  });
+  // Only Kory's login sees the News board card. The database decides (is_news_editor): true for Kory's login, false for every
+  // other login. sideRefresh then greys out the card's links in both side menus. If the check fails, the card stays hidden.
+  async function loadNewsEditorCard() {
+    var r = await sb.rpc("is_news_editor");
+    var isEditor = !r.error && r.data === true;
+    if (isEditor) $("news-card").classList.remove("hidden"); else $("news-card").classList.add("hidden");
+    if (isEditor) loadNewsBoard();
+    sideRefresh(SIDE_MENUS[0]);
+  }
+  // Families: live family posts at the top of Home, after sign-in.
+  async function loadFamilyNews() {
+    var r = await sb.from("news_posts").select("id, title, body, audience, show_until, is_hidden, created_at").eq("is_hidden", false).order("created_at", { ascending: false }).limit(20);
+    var rows = liveNews(r.data, ["families", "both"]);
+    $("family-news").style.display = rows.length ? "" : "none";
+    $("family-news-list").innerHTML = rows.map(newsItemHtml).join("");
+  }
   // ----- Videos and programs (admin) -----
   async function loadVideosAndPrograms() {
     var w = await sb.from("workouts").select("id, title").order("title");
@@ -4985,6 +5105,7 @@
     var n = bell.error ? 0 : (bell.count || 0);
     $("ao-bell-count").textContent = n ? n : "";
     $("ao-bell").title = n ? n + " new lead" + (n === 1 ? "" : "s") : "No new leads";
+    loadNewsEditorCard();
   }
   $("ao-period").addEventListener("change", function () { loadAdminOverview(); });
   $("btn-menu").addEventListener("click", function () {
