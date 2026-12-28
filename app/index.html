@@ -1466,7 +1466,7 @@
     </div>
     <div class="card hidden" id="news-card">
       <h2>News board</h2>
-      <p class="note">Short news for the Super Bathletes website home page, for families when they sign in, or both. Only Kory's login can post, hide or delete news, and only that login sees this card. Posting sends no email. Plain text only: no pictures and no links. Do not put athlete names, photos or results in a post unless that family has said yes.</p>
+      <p class="note">Short news for the Super Bathletes website home page, for families when they sign in, or both. Only Kory's login and Travis's login can post, hide or delete news, and only those two logins see this card. Posting sends no email. Plain text only: no pictures and no links. Do not put athlete names, photos or results in a post unless that family has said yes.</p>
       <label>Headline (up to 120 letters)</label>
       <input id="news-title" maxlength="120">
       <label>Message (up to 1,500 letters)</label>
@@ -3909,7 +3909,7 @@
     $("nl-subject").value = ""; $("nl-body").value = "";
   });
 
-  // ----- News board (only Kory's login posts; families and visitors read) -----
+  // ----- News board (only Kory's and Travis's logins post; families and visitors read) -----
   // Plain text only: every post is written with esc() or textContent, never as HTML. The database rules are the real guard.
   var NEWS_WHERE = { website: "the website home page", families: "families' Home (when they sign in)", both: "the website and families' Home" };
   var NEWS_SHOWN = { website: "Website home page", families: "Families' Home", both: "Website and families' Home" };
@@ -3974,7 +3974,7 @@
     }
     loadNewsBoard();
   });
-  // Only Kory's login sees the News board card. The database decides (is_news_editor): true for Kory's login, false for every
+  // Only Kory's and Travis's logins see the News board card. The database decides (is_news_editor): true for those two logins, false for every
   // other login. sideRefresh then greys out the card's links in both side menus. If the check fails, the card stays hidden.
   async function loadNewsEditorCard() {
     var r = await sb.rpc("is_news_editor");
