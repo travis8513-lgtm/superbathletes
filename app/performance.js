@@ -398,26 +398,21 @@
   }
 
   // ----- Estimates for comparison only: boys, ages 14 to 18 -----
-  // The ESTIMATE rows of the reference sheet's high school section, for the measures this app records. The sheet worked each
-  // band out from a published average and spread, assuming a bell curve; the papers do not print them. Source: Gillen and
-  // colleagues, International Journal of Exercise Science, 2019: about 7,000 boys at 12 football recruiting combines, mostly
-  // freshmen through juniors, laser timed. Left out on purpose: the college rows (college football players, by position) and
-  // the top speed rows (a different measure from this app's max velocity). Each row runs from its lowest value to its
-  // highest. For times the lowest value is the fastest, which is the 90th percentile.
-  var EST_TIMED_POINTS = [90, 75, 50, 25, 10];
+  // The ESTIMATE row for the broad jump in the reference sheet's high school section. The sheet worked the band out from a
+  // published average and spread, assuming a bell curve; the papers do not print it. Source: Gillen and colleagues,
+  // International Journal of Exercise Science, 2019: about 7,000 boys at 12 football recruiting combines, mostly freshmen
+  // through juniors. Left out on purpose: the two sprint rows (10-yard and 5-10-5), because this app's sprint times mix hand
+  // and gate times; the college rows (college football players, by position); and the top speed rows (a different measure
+  // from this app's max velocity).
   var EST_DISTANCE_POINTS = [10, 25, 50, 75, 90];
   var EST_BOYS_14_18 = [
-    { key: "split_10yd", label: "10-yard time", unit: "sec", decimals: 2, timed: true,
-      values: [1.64, 1.77, 1.90, 2.03, 2.16], points: EST_TIMED_POINTS },
-    { key: "shuttle", label: "5-10-5 shuttle run", unit: "sec", decimals: 2, timed: true,
-      values: [4.22, 4.40, 4.60, 4.80, 4.98], points: EST_TIMED_POINTS },
     { key: "broad_in", label: "Broad jump", unit: "in", decimals: 1, timed: false,
       values: [83, 90, 97, 104, 110], points: EST_DISTANCE_POINTS }
   ];
   var EST_IN_BAND = "All of ages 14 to 16 fall inside the sheet's band, which is ages 14 to 18.";
   var EST_PART_BAND = "The sheet's band is ages 14 to 18. Ages 17 and 18 are inside it. Age 19 is not, so it has no estimate.";
   var EST_UNDER_14 = "The estimates used here start at age 14, so there are none for ages 10 and under.";
-  var EST_MIDDLE = "The estimates used here have no numbers for ages 11 to 13 on these measures. The sheet's sprint and agility numbers for that age are placeholders only.";
+  var EST_MIDDLE = "The estimates used here have no numbers for ages 11 to 13.";
   var EST_ADULT = "The estimates used here cover ages 14 to 18, so there are none for adults.";
   // The groups that have a band, and the note under each. Other groups get the text in EST_NO_BAND instead.
   var EST_BAND_NOTE = {
@@ -429,7 +424,7 @@
     "11-13": EST_MIDDLE, "12U": EST_MIDDLE,
     "Adult": EST_ADULT
   };
-  var EST_BOYS_ONLY = "The sheet's sprint and agility estimates are for boys only, so none are shown for girls.";
+  var EST_BOYS_ONLY = "The sheet's estimates here are for boys only, so none are shown for girls.";
   var EST_NO_GENDER = "Set the athlete's gender to see the estimates for this athlete.";
 
   // The estimates for this athlete's newest results. Returns { text } when none apply; otherwise { note, measures }.
@@ -463,7 +458,7 @@
   // The estimates panel. curVals is the newest value of each measure, as render() uses it.
   function publishedEstimatesHTML(report, curVals) {
     var head = '<h3>Estimates for comparison only (not published norms)</h3>' +
-      '<p class="perf-sub">The speed sheet marks these ESTIMATE. Each one is worked out from a published average and spread, assuming a bell curve. They come from boys at football recruiting combines (Gillen and colleagues, International Journal of Exercise Science, 2019). Those boys run faster than a typical high school team. Combine sprints start from a three-point stance and the clock starts on first movement. Only compare times taken the same way.</p>';
+      '<p class="perf-sub">The speed sheet marks these ESTIMATE. Each one is worked out from a published average and spread, assuming a bell curve. They come from boys at football recruiting combines (Gillen and colleagues, International Journal of Exercise Science, 2019). Those boys run faster than a typical high school team.</p>';
     var e = publishedEstimates(report, curVals);
     if (!e.measures) return '<div class="perf-panel published-ref estimate-ref">' + head + '<p class="note">' + esc(e.text) + "</p></div>";
     var rows = [10, 25, 50, 75, 90].map(function (p) {
@@ -474,7 +469,7 @@
     }).join("");
     return '<div class="perf-panel published-ref estimate-ref">' + head +
       '<ul class="published-ages">' + e.measures.map(estimateLine).join("") + "</ul>" +
-      '<p class="perf-sub">' + esc(e.note) + " For times, the 90th percentile is the fastest.</p>" +
+      '<p class="perf-sub">' + esc(e.note) + (e.measures.some(function (it) { return it.m.timed; }) ? " For times, the 90th percentile is the fastest." : "") + "</p>" +
       '<details><summary>See the estimate numbers</summary><div style="overflow-x:auto"><table class="perf-table"><tr><th>Percentile</th>' +
       e.measures.map(function (it) { return "<th>" + esc(it.m.label) + "</th>"; }).join("") + "</tr>" + rows + "</table></div></details></div>";
   }
