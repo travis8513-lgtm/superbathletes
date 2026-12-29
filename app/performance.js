@@ -300,6 +300,185 @@
     return '<div class="perf-head">' + html + "</div>";
   }
 
+  // ----- Published reference: standing broad jump -----
+  // Ordinary school kids, not trained athletes. Source: Tomkinson and colleagues, British Journal of Sports Medicine, 2018
+  // (464,900 jumps from 29 European countries). Centimetres converted to inches in the reference sheet "Speed Testing
+  // Percentile Reference" (27 Dec 2026). This is the only measure with solid, age-specific published numbers.
+  // Each row is the jump in inches at each percentile point, lowest to highest.
+  var REF_POINTS = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95];
+  var REF_BROAD_JUMP = {
+    M: {
+      11: [45, 49, 52, 55, 58, 60, 62, 64, 67, 71, 74],
+      12: [48, 52, 56, 58, 61, 63, 66, 68, 71, 75, 78],
+      13: [51, 55, 59, 62, 64, 67, 69, 72, 75, 79, 83],
+      14: [55, 58, 63, 66, 69, 71, 74, 77, 80, 84, 88],
+      15: [58, 62, 67, 70, 73, 76, 79, 82, 85, 90, 94],
+      16: [61, 65, 70, 73, 76, 79, 82, 85, 88, 93, 97],
+      17: [62, 66, 71, 75, 78, 81, 84, 87, 91, 96, 100]
+    },
+    F: {
+      11: [42, 45, 48, 51, 53, 55, 57, 60, 62, 66, 69],
+      12: [44, 47, 51, 53, 56, 58, 60, 62, 65, 69, 72],
+      13: [45, 48, 52, 55, 57, 59, 61, 64, 67, 71, 74],
+      14: [46, 49, 53, 55, 58, 60, 62, 65, 68, 72, 75],
+      15: [46, 49, 53, 56, 58, 61, 63, 65, 68, 72, 75],
+      16: [46, 49, 53, 56, 59, 61, 63, 66, 68, 72, 76],
+      17: [47, 50, 54, 57, 59, 62, 64, 66, 69, 73, 77]
+    }
+  };
+  // The app keeps an age group, not an exact age. Each group lists every single age it covers.
+  var REF_AGES = { "11-13": [11, 12, 13], "12U": [11, 12, 13], "14-16": [14, 15, 16], "14U": [14, 15, 16], "16U": [14, 15, 16], "17-19": [17], "18U": [17] };
+  // Groups with no published numbers yet. The text is shown in place of the percentiles.
+  var REF_NO_UNDER_11 = "The published numbers start at age 11, so there are none for ages 10 and under yet.";
+  var REF_NONE = {
+    "10 & under": REF_NO_UNDER_11, "8U": REF_NO_UNDER_11, "10U": REF_NO_UNDER_11,
+    "Adult": "The published numbers stop at age 17, so there are none for adults yet."
+  };
+  // Groups where only some of the ages have published numbers. Their ages are shown from REF_AGES, with this note under them.
+  var REF_PARTIAL = {
+    "17-19": "The published numbers stop at age 17, so there are none for ages 18 and up yet.",
+    "18U": "The published numbers stop at age 17, so there are none for ages 18 and up yet."
+  };
+
+  // Where one result sits in one published row: between two points it is worked out as a straight line;
+  // outside the row it is below the 5th or above the 95th.
+  // points gives the percentile for each value in the row (default: the broad jump points).
+  function refPlace(row, x, points) {
+    var pts = points || REF_POINTS;
+    if (x < row[0]) return { below: true };
+    if (x > row[row.length - 1]) return { above: true };
+    for (var i = 0; i < row.length - 1; i++) {
+      if (x === row[i]) return { pct: pts[i] };
+      if (x < row[i + 1]) {
+        return { pct: pts[i] + (x - row[i]) / (row[i + 1] - row[i]) * (pts[i + 1] - pts[i]) };
+      }
+    }
+    return { pct: pts[row.length - 1] };
+  }
+
+  // The published numbers for this athlete's newest standing broad jump (value, in inches, or null).
+  // Returns { text } when there is nothing to show; otherwise { gender, ages: [{ age, place }] }, one entry per single age in the group.
+  function publishedBroadJump(report, value) {
+    var gender = report.gender === "M" || report.gender === "F" ? report.gender : null;
+    if (!gender) return { text: "Set the athlete's gender to see the published numbers for this athlete." };
+    var ages = REF_AGES[report.group];
+    if (!ages) return { text: REF_NONE[report.group] || "There are no published numbers for this athlete's age group yet." };
+    if (value == null || isNaN(Number(value))) return { text: "No broad jump result yet." };
+    var x = Number(value);
+    return {
+      gender: gender,
+      ages: ages.map(function (age) { return { age: age, place: refPlace(REF_BROAD_JUMP[gender][age], x) }; }),
+      note: REF_PARTIAL[report.group] || null
+    };
+  }
+
+  // The published-reference panel for the standing broad jump. value is the newest result in inches, or null.
+  function publishedBroadJumpHTML(report, value) {
+    var head = '<h3>Published reference: standing broad jump</h3>' +
+      '<p class="perf-sub">These numbers come from ordinary school kids, not trained athletes (Tomkinson and colleagues, British Journal of Sports Medicine, 2018). They are a general guide, not a score.</p>';
+    var pb = publishedBroadJump(report, value);
+    if (!pb.ages) return '<div class="perf-panel published-ref">' + head + '<p class="note">' + esc(pb.text) + "</p></div>";
+    var lines = pb.ages.map(function (a) {
+      var pl = a.place;
+      var text = pl.below ? "below the 5th percentile" : pl.above ? "above the 95th percentile" :
+        "about the " + ordinal(round5(pl.pct)) + " percentile";
+      return "<li>Age " + a.age + ": " + text + "</li>";
+    }).join("");
+    var rows = REF_POINTS.map(function (p, i) {
+      return "<tr><td>" + ordinal(p) + "</td>" + pb.ages.map(function (a) {
+        return "<td>" + REF_BROAD_JUMP[pb.gender][a.age][i] + " in</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    return '<div class="perf-panel published-ref">' + head +
+      "<p><strong>Newest result:</strong> " + esc(fmtValue(value, metricByKey("broad_in"))) + "</p>" +
+      '<ul class="published-ages">' + lines + "</ul>" + (pb.note ? '<p class="perf-sub">' + esc(pb.note) + "</p>" : "") +
+      '<p class="perf-sub">The app keeps an age group, not an exact age, so every age in the group is shown. Use the line for this athlete\'s age.</p>' +
+      '<details><summary>See the reference numbers</summary><div style="overflow-x:auto"><table class="perf-table"><tr><th>Percentile</th>' +
+      pb.ages.map(function (a) { return "<th>Age " + a.age + "</th>"; }).join("") + "</tr>" + rows + "</table></div></details></div>";
+  }
+
+  // ----- Estimates for comparison only: boys, ages 14 to 18 -----
+  // The ESTIMATE rows of the reference sheet's high school section, for the measures this app records. The sheet worked each
+  // band out from a published average and spread, assuming a bell curve; the papers do not print them. Source: Gillen and
+  // colleagues, International Journal of Exercise Science, 2019: about 7,000 boys at 12 football recruiting combines, mostly
+  // freshmen through juniors, laser timed. Left out on purpose: the college rows (college football players, by position) and
+  // the top speed rows (a different measure from this app's max velocity). Each row runs from its lowest value to its
+  // highest. For times the lowest value is the fastest, which is the 90th percentile.
+  var EST_TIMED_POINTS = [90, 75, 50, 25, 10];
+  var EST_DISTANCE_POINTS = [10, 25, 50, 75, 90];
+  var EST_BOYS_14_18 = [
+    { key: "split_10yd", label: "10-yard time", unit: "sec", decimals: 2, timed: true,
+      values: [1.64, 1.77, 1.90, 2.03, 2.16], points: EST_TIMED_POINTS },
+    { key: "shuttle", label: "5-10-5 shuttle run", unit: "sec", decimals: 2, timed: true,
+      values: [4.22, 4.40, 4.60, 4.80, 4.98], points: EST_TIMED_POINTS },
+    { key: "broad_in", label: "Broad jump", unit: "in", decimals: 1, timed: false,
+      values: [83, 90, 97, 104, 110], points: EST_DISTANCE_POINTS }
+  ];
+  var EST_IN_BAND = "All of ages 14 to 16 fall inside the sheet's band, which is ages 14 to 18.";
+  var EST_PART_BAND = "The sheet's band is ages 14 to 18. Ages 17 and 18 are inside it. Age 19 is not, so it has no estimate.";
+  var EST_UNDER_14 = "The estimates used here start at age 14, so there are none for ages 10 and under.";
+  var EST_MIDDLE = "The estimates used here have no numbers for ages 11 to 13 on these measures. The sheet's sprint and agility numbers for that age are placeholders only.";
+  var EST_ADULT = "The estimates used here cover ages 14 to 18, so there are none for adults.";
+  // The groups that have a band, and the note under each. Other groups get the text in EST_NO_BAND instead.
+  var EST_BAND_NOTE = {
+    "14-16": EST_IN_BAND, "14U": EST_IN_BAND, "16U": EST_IN_BAND,
+    "17-19": EST_PART_BAND, "18U": EST_PART_BAND
+  };
+  var EST_NO_BAND = {
+    "10 & under": EST_UNDER_14, "8U": EST_UNDER_14, "10U": EST_UNDER_14,
+    "11-13": EST_MIDDLE, "12U": EST_MIDDLE,
+    "Adult": EST_ADULT
+  };
+  var EST_BOYS_ONLY = "The sheet's sprint and agility estimates are for boys only, so none are shown for girls.";
+  var EST_NO_GENDER = "Set the athlete's gender to see the estimates for this athlete.";
+
+  // The estimates for this athlete's newest results. Returns { text } when none apply; otherwise { note, measures }.
+  function publishedEstimates(report, curVals) {
+    var gender = report.gender === "M" || report.gender === "F" ? report.gender : null;
+    if (!gender) return { text: EST_NO_GENDER };
+    if (gender === "F") return { text: EST_BOYS_ONLY };
+    if (!EST_BAND_NOTE[report.group]) return { text: EST_NO_BAND[report.group] || "There are no estimates for this age group." };
+    return {
+      note: EST_BAND_NOTE[report.group],
+      measures: EST_BOYS_14_18.map(function (m) {
+        var v = curVals[m.key];
+        var value = v == null || isNaN(Number(v)) ? null : Number(v);
+        return { m: m, value: value, place: value == null ? null : refPlace(m.values, value, m.points) };
+      })
+    };
+  }
+
+  // One line per measure: the newest result, and where it falls in the sheet's row.
+  function estimateLine(item) {
+    var m = item.m;
+    var name = "<strong>" + esc(m.label) + "</strong>";
+    if (item.value == null) return "<li>" + name + ": no result yet</li>";
+    var pl = item.place;
+    var text = pl.below ? (m.timed ? "faster than the 90th percentile" : "below the 10th percentile") :
+      pl.above ? (m.timed ? "slower than the 10th percentile" : "above the 90th percentile") :
+      "about the " + ordinal(round5(pl.pct)) + " percentile";
+    return "<li>" + name + " (" + esc(fmtValue(item.value, m)) + "): " + text + "</li>";
+  }
+
+  // The estimates panel. curVals is the newest value of each measure, as render() uses it.
+  function publishedEstimatesHTML(report, curVals) {
+    var head = '<h3>Estimates for comparison only (not published norms)</h3>' +
+      '<p class="perf-sub">The speed sheet marks these ESTIMATE. Each one is worked out from a published average and spread, assuming a bell curve. They come from boys at football recruiting combines (Gillen and colleagues, International Journal of Exercise Science, 2019). Those boys run faster than a typical high school team. Combine sprints start from a three-point stance and the clock starts on first movement. Only compare times taken the same way.</p>';
+    var e = publishedEstimates(report, curVals);
+    if (!e.measures) return '<div class="perf-panel published-ref estimate-ref">' + head + '<p class="note">' + esc(e.text) + "</p></div>";
+    var rows = [10, 25, 50, 75, 90].map(function (p) {
+      return "<tr><td>" + ordinal(p) + "</td>" + e.measures.map(function (it) {
+        var v = it.m.values[it.m.points.indexOf(p)];
+        return "<td>" + (it.m.timed ? Number(v).toFixed(2) + " sec" : v + " in") + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    return '<div class="perf-panel published-ref estimate-ref">' + head +
+      '<ul class="published-ages">' + e.measures.map(estimateLine).join("") + "</ul>" +
+      '<p class="perf-sub">' + esc(e.note) + " For times, the 90th percentile is the fastest.</p>" +
+      '<details><summary>See the estimate numbers</summary><div style="overflow-x:auto"><table class="perf-table"><tr><th>Percentile</th>' +
+      e.measures.map(function (it) { return "<th>" + esc(it.m.label) + "</th>"; }).join("") + "</tr>" + rows + "</table></div></details></div>";
+  }
+
   // The whole report for one athlete. el is the element to fill; report is what performance_report returned.
   // options.role is "coach" or "family" (only changes the wording of the notes).
   function render(el, report, options) {
@@ -349,6 +528,9 @@
       out.push('<div class="perf-grid"><div class="perf-panel"><h3>Category shape</h3>' + radarSVG(scores) +
         '</div><div class="perf-panel"><h3>Percentile wheel</h3>' + wheelSVG(scores) + "</div></div>");
     }
+
+    out.push(publishedBroadJumpHTML(report, curVals.broad_in == null ? null : Number(curVals.broad_in)));
+    out.push(publishedEstimatesHTML(report, curVals));
 
     var lineFor = function (key) {
       if (key === "overall") return lineSVG(progressSeries(tests, "overall"), "Overall percentile", "pct", 0);
@@ -498,6 +680,14 @@
     yScale: yScale,
     lineSVG: lineSVG,
     render: render,
+    publishedBroadJump: publishedBroadJump,
+    publishedBroadJumpHTML: publishedBroadJumpHTML,
+    publishedEstimates: publishedEstimates,
+    publishedEstimatesHTML: publishedEstimatesHTML,
+    EST_BOYS_14_18: EST_BOYS_14_18,
+    refPlace: refPlace,
+    REF_POINTS: REF_POINTS,
+    REF_BROAD_JUMP: REF_BROAD_JUMP,
     boardRows: boardRows,
     boardHTML: boardHTML,
     previewHTML: previewHTML
